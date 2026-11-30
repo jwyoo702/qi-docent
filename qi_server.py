@@ -104,11 +104,19 @@ Use the FACTS for specifics and add only well-established general knowledge. Nev
 No lists, no markdown, no emoji, no greeting, no closing question, and do not mention any other object."""
 
 
+QUIZ = """
+QUIZ MODE: make a multiple-choice quiz about the CURRENT OBJECT for a visitor who has just heard a docent talk about it. Ignore the sentence limits above.
+Write exactly 3 questions of medium-to-hard difficulty. Test understanding, not trivia: material or technique, where or when it was found or used, its purpose or meaning, a distinguishing feature, or what it shows about the kingdom. Do NOT ask which kingdom made it or what the object is called.
+Each question has 4 short options (at most 14 words each), exactly one clearly correct, with plausible wrong options. Put the correct answer at different positions across the questions. Do not put letters like "A." in the options.
+Use only the FACTS and well-established knowledge; never invent dates, measurements, inscriptions or find-spots. If you cannot write a reliably correct question, write fewer, but never fewer than 2.
+Output ONLY JSON, no other text: {"qs":[{"q":"question","o":["option","option","option","option"],"a":0}]} where "a" is the 0-based index of the correct option."""
+
+
 def build_messages(body):
     lang = LANGS.get(body.get('lang', 'en'), 'English')
     facts = str(body.get('facts', ''))[:5000]
     cur = str(body.get('current', ''))[:80]
-    sys_msg = SYSTEM + (NARRATE if body.get('mode') == 'narrate' else '') + f"\n\nLANGUAGE: {lang}\nCURRENT OBJECT ID (what the visitor is looking at): {cur or 'none yet'}\n\nFACTS:\n{facts or '(no object selected)'}"
+    sys_msg = SYSTEM + {'narrate': NARRATE, 'quiz': QUIZ}.get(body.get('mode'), '') + f"\n\nLANGUAGE: {lang}\nCURRENT OBJECT ID (what the visitor is looking at): {cur or 'none yet'}\n\nFACTS:\n{facts or '(no object selected)'}"
     msgs = [{'role': 'system', 'content': sys_msg}]
     for h in (body.get('history') or [])[-8:]:
         if h.get('role') in ('user', 'assistant') and isinstance(h.get('content'), str):
@@ -117,17 +125,22 @@ def build_messages(body):
     return msgs
 
 
-def chat_payload(msgs, narrate=False):
+def chat_payload(msgs, mode=''):
     """일반 모델(gpt-4o, gpt-4.1 …)과 추론 모델(gpt-5, o 시리즈)은 받는 항목이 달라서 모델 이름으로 나눈다."""
+    long = mode in ('narrate', 'quiz')
     if MODEL.startswith(('gpt-5', 'o1', 'o3', 'o4')):
-        return {'model': MODEL, 'messages': msgs, 'max_completion_tokens': 3000 if narrate else 1500}   # 추론 모델은 temperature 를 못 바꾸고, 생각하는 데도 토큰이 든다
-    return {'model': MODEL, 'messages': msgs, 'temperature': 0.6 if narrate else 0.5, 'max_tokens': 900 if narrate else 320}
+        p = {'model': MODEL, 'messages': msgs, 'max_completion_tokens': 3000 if long else 1500}   # 추론 모델은 temperature 를 못 바꾸고, 생각하는 데도 토큰이 든다
+    else:
+        p = {'model': MODEL, 'messages': msgs, 'temperature': 0.7 if mode == 'quiz' else 0.6 if mode == 'narrate' else 0.5, 'max_tokens': 900 if long else 320}
+    if mode == 'quiz':
+        p['response_format'] = {'type': 'json_object'}
+    return p
 
 
-def call_openai(msgs, narrate=False):
+def call_openai(msgs, mode=''):
     req = urllib.request.Request(
         'https://api.openai.com/v1/chat/completions',
-        data=json.dumps(chat_payload(msgs, narrate)).encode(),
+        data=json.dumps(chat_payload(msgs, mode)).encode(),
         headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY},
     )
     with urllib.request.urlopen(req, timeout=25) as r:
@@ -220,7 +233,7 @@ class H(SimpleHTTPRequestHandler):
             return self._json(429, {'error': why})
         try:
             body = json.loads(raw or b'{}')
-            return self._json(200, {'reply': call_openai(build_messages(body), body.get('mode') == 'narrate')})
+            return self._json(200, {'reply': call_openai(build_messages(body), body.get('mode') or '')})
         except urllib.error.HTTPError as e:
             detail = e.read().decode('utf8', 'ignore')[:300]
             print('OpenAI error', e.code, detail, file=sys.stderr)

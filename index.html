@@ -387,7 +387,7 @@ button:focus-visible, input:focus-visible { outline:2px solid var(--primary-mid)
 .card-get { padding:24px; display:flex; flex-direction:column; align-items:center; gap:16px; text-align:center; } .card-get em { font-style:normal; font-size:12px; line-height:18px; font-weight:600; color:var(--primary-strong); } .card-get .art { width:200px; height:200px; border-radius:24px; background:var(--line); overflow:hidden; } .card-get .art img { width:100%; height:100%; object-fit:cover; display:block; }
 .card-get small { display:block; font-size:12px; line-height:18px; color:var(--mut); } .card-get p { margin:4px 0 0; font-size:14px; line-height:21px; color:var(--body); }
 .card-quiz { padding:20px; display:flex; flex-direction:column; gap:16px; } .card-quiz .qimg { width:100%; height:132px; border-radius:12px; object-fit:contain; background:#E8F3FF; display:block; } .qh { display:flex; justify-content:space-between; align-items:center; font-size:12px; line-height:18px; color:var(--mut); } .qh em { font-style:normal; font-weight:600; color:var(--primary-strong); }
-.opts { display:flex; flex-direction:column; gap:8px; } .opt { display:flex; align-items:center; gap:12px; height:48px; padding:0 16px; border-radius:12px; background:var(--chip); text-align:left; font-size:17px; letter-spacing:-.2px; } .opt i { font-style:normal; font-size:12px; font-weight:600; color:var(--mut); width:12px; } .opt.sel { background:var(--primary-soft); color:var(--primary-strong); } .opt.sel i { color:var(--primary); }
+.opts { display:flex; flex-direction:column; gap:8px; } .opt { display:flex; align-items:center; gap:12px; min-height:48px; padding:10px 16px; border-radius:12px; background:var(--chip); text-align:left; font-size:17px; letter-spacing:-.2px; } .opt i { font-style:normal; font-size:12px; font-weight:600; color:var(--mut); width:12px; } .opt.sel { background:var(--primary-soft); color:var(--primary-strong); } .opt.sel i { color:var(--primary); }
 .opt.ok { background:#E6F7EF; color:#027648; } .opt.ok i { color:var(--ok); } .opt.bad { background:#FFEEEE; color:#BC1B2A; } .opt.bad i { color:var(--danger); } .fbk { min-height:0; font-size:14px; font-weight:600; color:var(--mut); } .fbk:empty { display:none; }
 .qsum { display:flex; justify-content:space-between; align-items:center; font-size:14px; } .qsum em { font-style:normal; font-weight:600; color:var(--primary-strong); } .qsum b { font-size:17px; }
 .card-puz { padding:20px; display:flex; flex-direction:column; gap:16px; } .card-puz .qh2 em { display:block; font-style:normal; font-size:12px; line-height:18px; font-weight:600; color:var(--primary-strong); } .card-puz .qh2 b { font-size:20px; line-height:29px; font-weight:600; letter-spacing:-.3px; }
@@ -1694,7 +1694,10 @@ function makeQuiz(id) {                 // quiz built from the exhibit data itse
   const same = EXH.filter(x => x.id !== id && x.nation === e.nation), other = EXH.filter(x => x.id !== id && x.nation !== e.nation), pool = (same.length >= 2 ? same : same.concat(other)).sort(() => Math.random() - .5).slice(0, 2);
   const names = [e].concat(pool).sort(() => Math.random() - .5), q1 = { q: { en: 'Which kingdom made this?', ko: '이 유물은 어느 나라의 것일까요?', ja: 'これはどの国のものでしょう？', zh: '这件文物属于哪个国家？' }, o: {}, a: KS.indexOf(e.nation) };
   const q2 = { q: { en: 'What is this object called?', ko: '이 유물의 이름은 무엇일까요?', ja: 'この遺物の名前は？', zh: '这件文物叫什么？' }, o: {}, a: names.indexOf(e) };
-  LG.forEach(l => { q1.o[l] = KS.map(k => T[l].nations[k]); q2.o[l] = names.map(x => x.name[l] || x.name.en); }); return [q1, q2];
+  LG.forEach(l => { q1.o[l] = KS.map(k => T[l].nations[k]); q2.o[l] = names.map(x => x.name[l] || x.name.en); });
+  const peers = e.note ? EXH.filter(x => x.id !== id && x.nation === e.nation && x.note).sort(() => Math.random() - .5).slice(0, 3) : [];
+  if (peers.length >= 2) { const ds = [e].concat(peers).sort(() => Math.random() - .5), q3 = { q: { en: 'Which description fits this object?', ko: '이 유물을 가장 잘 설명한 것은?', ja: 'この遺物の説明として正しいものは？', zh: '哪一项最符合这件文物的描述？' }, o: {}, a: ds.indexOf(e) }; LG.forEach(l => { q3.o[l] = ds.map(x => x.note[l] || x.note.en); }); return [q1, q3, q2]; }
+  return [q1, q2];
 }
 const ASKKEYS = [['who', 'chipWho'], ['why', 'chipWhy'], ['simple', 'chipSimple'], ['fun', 'chipFun']];
 function askChips(id, lead) {
@@ -1783,8 +1786,19 @@ function prepSquare(id, cb) {
   im.onerror = () => cb && cb(); im.src = src;
 }
 function pickMiss(id) { const cv = COV[id]; if (!cv) return [4, 6].sort(() => Math.random() - .5); const top = cv.map((v, k) => [v, k]).sort((x, y) => y[0] - x[0]).slice(0, 4).map(x => x[1]).sort(() => Math.random() - .5); return top.slice(0, 2); }
-function startQuiz(id) {
-  prepSquare(id); stopSpeak(); S.quiz = { id, i: 0, sel: -1, right: 0, checked: false, done: false, qs: makeQuiz(id) }; addMsg('qa', t('quizLead')); speak(t('quizLead'), null, voiceOf(id)); S.quiz.card = put(mk('div', 'tcard card-quiz')); drawQuiz();
+const QUIZC = {};
+async function getQuizAI(id) {   // a harder, content-based quiz written from the exhibit's facts (AI); the simple built-in quiz is the fallback
+  const key = id + '|' + S.set.lang; if (QUIZC[key]) return QUIZC[key];
+  const r = await askLLM('Make the quiz.', id, 'quiz'); if (r === 'NEEDCODE') { promptCodeOnce(); return null; } if (!r) return null;
+  let j; try { j = JSON.parse(r.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim()); } catch (e) { return null; }
+  const lg = S.set.lang, clean = o => String(o).replace(/^\s*[A-Da-d][\.\)]\s+/, '').trim();
+  const qs = (j.qs || []).filter(x => x && typeof x.q === 'string' && x.q.trim() && Array.isArray(x.o) && x.o.length === 4 && x.o.every(o => typeof o === 'string' && o.trim()) && Number.isInteger(x.a) && x.a >= 0 && x.a < 4).slice(0, 3).map(x => ({ q: { en: x.q.trim(), [lg]: x.q.trim() }, o: { en: x.o.map(clean), [lg]: x.o.map(clean) }, a: x.a }));
+  return qs.length >= 2 ? (QUIZC[key] = qs) : null;
+}
+async function startQuiz(id) {
+  prepSquare(id); stopSpeak(); S.focus = id; addMsg('qa', t('quizLead')); speak(t('quizLead'), null, voiceOf(id)); let qs = null;
+  if (llmOn()) { const ty = addMsg('qa typing', '···'); qs = await getQuizAI(id); ty.remove(); }
+  S.quiz = { id, i: 0, sel: -1, right: 0, checked: false, done: false, qs: qs || makeQuiz(id) }; S.quiz.card = put(mk('div', 'tcard card-quiz')); drawQuiz();
 }
 function drawQuiz() {
   const z = S.quiz, q = z.qs[z.i], n = z.qs.length, im = iconImg(z.id) || dexImg(z.id), c = z.card; z.sel = -1; z.checked = false;
@@ -1885,6 +1899,6 @@ $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
 
 </script>
-<script type="module" src="world.js?v=20261130b"></script>
+<script type="module" src="world.js?v=20261130d"></script>
 </body>
 </html>
