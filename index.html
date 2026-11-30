@@ -1058,7 +1058,7 @@ function startFree() {   // no time question any more: the visitor walks freely 
   S.minutes = 0; S.free = true; S.remaining = 0; S.warned10 = false; S.done = new Set(); S.unlockedGaya = true; S.course = ['gogu', 'baek', 'absent', 'gaya', 'silla']; S.started = true; S.clockOn = false; S.near = null; S.rec = null;
   setSub('main'); setState('idle'); renderCourse(); renderTime(); renderLab(); const g = t('hello'); $('#msgs').innerHTML = ''; addMsg('qa', g + ' ' + t('exploreFree'));
   say(g, t('exploreFree')); speak(g + ' ' + t('exploreFree'), () => { if (S.state === 'idle' && !S.near && S.view === 'agent') say(...idleMsg()); });
-  if (S.set.cam && !S.camOn && !S.camConsentAsked) setTimeout(askConsent, 2600); renderSim(); log('free tour started');
+  /* no automatic camera prompt */ renderSim(); log('free tour started');
 }
 const enterAgent = startFree;
 $('#btn-start').onclick = startFree;
@@ -1071,7 +1071,7 @@ function plan(min) {
     S.started = true; S.clockOn = !S.free; setState('idle'); renderCourse(); renderTime();
     const msg = t('planned')(S.course.filter(x => x !== 'gaya').length), f = nextPending();
     say(msg, f ? t('firstUp')(L(ART[f].name)) : ''); speak(msg + (f ? ' ' + t('firstUp')(L(ART[f].name)) : ''), () => { if (S.state === 'idle' && !S.near && S.view === 'agent' && S.sub === 'main') say(...idleMsg()); });
-    if (S.set.cam && !S.camOn && !S.camConsentAsked) setTimeout(askConsent, 2600); else renderSim();
+    renderSim();   // no automatic camera prompt any more (turn the camera on from Settings if you want it)
     if (S.near) setNear(S.near);
   }, 1200);
 }
@@ -1604,7 +1604,7 @@ function setActions(list) {          // the old "question" prompt becomes a card
 function showConsent() {
   if (consentEl) consentEl.remove(); const c = mk('div', 'tcard card-nudge'); c.appendChild(mk('div', 'ntxt', esc(t('consentTitle')))); c.appendChild(mk('p', 'nsub', esc(t('consentBody'))));
   const row = mk('div', 'acts'); row.appendChild(mkBtn(t('later'), 'weak', () => { consentEl.remove(); consentEl = null; }));
-  row.appendChild(mkBtn(t('allow'), 'primary', async () => { consentEl.remove(); consentEl = null; addMsg('hint', t('camStart')); const ok = await startCamera(); addMsg('hint', ok ? t('camOk') : (S.camErr === 'model' ? t('camNoModel') : t('camFail'))); renderSim(); }));
+  row.appendChild(mkBtn(t('allow'), 'primary', async () => { consentEl.remove(); consentEl = null; addMsg('hint', t('camStart')); const ok = await startCamera(); if (ok) addMsg('hint', t('camOk')); else { S.set.cam = false; save(); } renderSim(); }));
   c.appendChild(row); consentEl = put(c);
 }
 function askConsent() { if (S.camConsentAsked || S.camOn || S.view !== 'agent') return; S.camConsentAsked = true; showConsent(); }
@@ -1638,7 +1638,7 @@ function startFree() {
   unlockAudio(); play('greet'); haptic([30], .2); stopSpeak(); setView('agent');
   S.minutes = 0; S.free = true; S.remaining = 0; S.warned10 = false; S.done = new Set(); S.unlockedGaya = true; S.course = ['gogu', 'baek', 'absent', 'gaya', 'silla']; S.started = true; S.clockOn = false; S.near = null; S.rec = null; S.chat = null; S.quiz = null; S.puz = null; S.asks = {};
   progEl = {}; setState('idle'); renderCourse(); renderTime(); renderLab(); phone.dataset.started = '1'; $('#msgs').innerHTML = ''; removeNudge();
-  const g = t('hello') + ' ' + t('exploreFree'); addMsg('qa', g); speak(g); if (S.set.cam && !S.camOn && !S.camConsentAsked) setTimeout(askConsent, 2600); renderSim(); log('free tour started');
+  const g = t('hello') + ' ' + t('exploreFree'); addMsg('qa', g); speak(g); /* no automatic camera prompt */ renderSim(); log('free tour started');
 }
 function plan() { startFree(); }
 
