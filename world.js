@@ -267,7 +267,7 @@ import * as THREE from './vendor/three/three.module.js';
     else { const prof = [[0, 0], [.3, 0], [.38, .08], [.18, .22], [.14, .4], [.3, .6], [.22, .78], [.04, .9]].map(p => new THREE.Vector2(p[0], p[1])); const v = new THREE.Mesh(new THREE.LatheGeometry(prof, 30), new THREE.MeshStandardMaterial({ color: c1, transparent: true, opacity: .55, emissive: c2, emissiveIntensity: .6, roughness: .3 })); g.add(v); g.position.y = -.4; }
     return g;
   }
-  const MAINIMG = new Set(['baek', 'silla', 'absent']);
+  const MAINIMG = new Set(['gogu', 'baek', 'silla', 'absent']);
   for (const id of Object.keys(STN)) {
     const { x, z } = STN[id]; const th = THEME[ROOMS.find(r => z <= r.z0 && z > r.z1).theme]; vitrine(x, z, 1.5, .9, 1.9, th.frame); const face = x > 20 ? -PI2 : PI2;
     const g = new THREE.Group(); g.position.set(x, ART_Y, z); scene.add(g); const base = procedural(id); g.add(base);

@@ -97,11 +97,18 @@ How to answer:
 - Stay on museum, history, art and visiting topics. Politely steer back otherwise."""
 
 
+NARRATE = """
+NARRATION MODE: the visitor said yes to hearing about the CURRENT OBJECT. Ignore the 2-4 sentence limit above.
+Speak like a warm, expert museum docent, 7 to 9 sentences, flowing like a spoken story, covering in this order: what it is and how it looks; when and where it was made or found; how it was made (material, technique); what it tells us about the kingdom and the people who made it; one memorable detail to look for.
+Use the FACTS for specifics and add only well-established general knowledge. Never invent dates, measurements, inscriptions, find-spots or museum numbers; if unsure, say "it is thought that" or leave it out.
+No lists, no markdown, no emoji, no greeting, no closing question, and do not mention any other object."""
+
+
 def build_messages(body):
     lang = LANGS.get(body.get('lang', 'en'), 'English')
     facts = str(body.get('facts', ''))[:5000]
     cur = str(body.get('current', ''))[:80]
-    sys_msg = SYSTEM + f"\n\nLANGUAGE: {lang}\nCURRENT OBJECT ID (what the visitor is looking at): {cur or 'none yet'}\n\nFACTS:\n{facts or '(no object selected)'}"
+    sys_msg = SYSTEM + (NARRATE if body.get('mode') == 'narrate' else '') + f"\n\nLANGUAGE: {lang}\nCURRENT OBJECT ID (what the visitor is looking at): {cur or 'none yet'}\n\nFACTS:\n{facts or '(no object selected)'}"
     msgs = [{'role': 'system', 'content': sys_msg}]
     for h in (body.get('history') or [])[-8:]:
         if h.get('role') in ('user', 'assistant') and isinstance(h.get('content'), str):
@@ -110,17 +117,17 @@ def build_messages(body):
     return msgs
 
 
-def chat_payload(msgs):
+def chat_payload(msgs, narrate=False):
     """일반 모델(gpt-4o, gpt-4.1 …)과 추론 모델(gpt-5, o 시리즈)은 받는 항목이 달라서 모델 이름으로 나눈다."""
     if MODEL.startswith(('gpt-5', 'o1', 'o3', 'o4')):
-        return {'model': MODEL, 'messages': msgs, 'max_completion_tokens': 1500}   # 추론 모델은 temperature 를 못 바꾸고, 생각하는 데도 토큰이 든다
-    return {'model': MODEL, 'messages': msgs, 'temperature': 0.5, 'max_tokens': 320}
+        return {'model': MODEL, 'messages': msgs, 'max_completion_tokens': 3000 if narrate else 1500}   # 추론 모델은 temperature 를 못 바꾸고, 생각하는 데도 토큰이 든다
+    return {'model': MODEL, 'messages': msgs, 'temperature': 0.6 if narrate else 0.5, 'max_tokens': 900 if narrate else 320}
 
 
-def call_openai(msgs):
+def call_openai(msgs, narrate=False):
     req = urllib.request.Request(
         'https://api.openai.com/v1/chat/completions',
-        data=json.dumps(chat_payload(msgs)).encode(),
+        data=json.dumps(chat_payload(msgs, narrate)).encode(),
         headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + KEY},
     )
     with urllib.request.urlopen(req, timeout=25) as r:
@@ -213,7 +220,7 @@ class H(SimpleHTTPRequestHandler):
             return self._json(429, {'error': why})
         try:
             body = json.loads(raw or b'{}')
-            return self._json(200, {'reply': call_openai(build_messages(body))})
+            return self._json(200, {'reply': call_openai(build_messages(body), body.get('mode') == 'narrate')})
         except urllib.error.HTTPError as e:
             detail = e.read().decode('utf8', 'ignore')[:300]
             print('OpenAI error', e.code, detail, file=sys.stderr)

@@ -1652,10 +1652,11 @@ function renderNP() { const c = S.chat; if (!c || !c.bar) return; const total = 
 function openChat(id) {
   const a = ART[id]; S.last = id; S.near = id; stopSpeak(); removeNudge(); setView('agent');
   const c = S.chat = { id, idx: 0, total: a.story.en.length, finished: false, dur: 0, cur: null }; S.chatMini = false; setPP(true); chatDivider(id); addMsg('hint', `${EYE}<span>${esc(L(a.hint))}</span>`, false);
-  c.bar = put(npBar(c)); renderNP(); log('story: ' + id); setTimeout(() => narrateNext(c), 600);
+  c.bar = put(npBar(c)); renderNP(); log('story: ' + id);
+  if (llmOn()) { const ty = addMsg('qa typing', '···'); getNarration(id).then(ls => { ty.remove(); if (S.chat !== c) return; if (ls) { c.lines = ls; c.total = ls.length; renderNP(); } setTimeout(() => narrateNext(c), 400); }); } else setTimeout(() => narrateNext(c), 600);
 }
 function narrateNext(c) {
-  if (S.chat !== c) return; const a = ART[c.id], lines = a.story[S.set.lang] || a.story.en; if (c.idx >= lines.length) return storyDone(c);
+  if (S.chat !== c) return; const a = ART[c.id], lines = c.lines || a.story[S.set.lang] || a.story.en; if (c.idx >= lines.length) return storyDone(c);
   const txt = lines[c.idx]; addMsg('qa', txt); put(c.bar); renderNP(); if (c.idx === 0) { play(a.sound, .5); haptic(a.vib, a.shake * .5); } if (c.idx + 1 >= Math.ceil(lines.length / 2) && c.idx > 0) addPiece(c.id, 'listen');
   c.cur = { start: performance.now(), est: speechEst(txt) }; c.dur += speechEst(txt);
   const vp = a.voice && a.nation === 'gogu' && c.idx === lines.length - 1 ? { ...a.voice, rate: a.voice.rate + .07, pitch: a.voice.pitch + .1 } : a.voice;
@@ -1733,9 +1734,23 @@ function factsRaw(id) {
   const e = EXHMAP[id], a = ART[id]; if (a) return [`Name: ${L(a.name)} (${a.name.en})`, `Room/kingdom: ${t('nations')[id] || a.nation}`, a.absent ? 'Note: this object is held at another institution; the museum shows a replica or panel.' : '', `Story: ${(a.story[S.set.lang] || a.story.en).join(' ')}`, `Who made it: ${L(a.who)}`, `Why it matters: ${L(a.why)}`, `In simple words: ${L(a.simple)}`, `Fun fact: ${L(a.fun)}`].filter(Boolean).join('\n');
   if (e) return [`Name: ${L(e.name)} (${e.name.en})`, `Kingdom: ${t('nations')[e.nation]}`, `Museum label note: ${L(e.note)}`].join('\n'); return '';
 }
-async function askLLM(text, id) {
+async function askLLM(text, id, mode) {
   let ep = window.QI_LLM_ENDPOINT; try { ep = ep || localStorage.getItem('qi_llm'); } catch (x) {} if (!ep && LLM.ok) ep = '/api/qi'; if (!ep) return null; id = id || curId(); if (LLM.hid !== id) { LLM.hist = []; LLM.hid = id; } if (LLM.needCode && !getCode()) return 'NEEDCODE';
-  try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-QI-Code': encodeURIComponent(getCode()) }, body: JSON.stringify({ text, lang: S.set.lang, current: id || '', facts: factsFor(id), history: LLM.hist.slice(-8) }) }); if (r.status === 401) { try { localStorage.removeItem('qi_code'); } catch (x) {} return 'NEEDCODE'; } if (!r.ok) return null; const j = await r.json(); if (j.reply) { LLM.hist.push({ role: 'user', content: text }, { role: 'assistant', content: j.reply }); return j.reply; } } catch (x) {} return null;
+  try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-QI-Code': encodeURIComponent(getCode()) }, body: JSON.stringify({ text, lang: S.set.lang, current: id || '', facts: factsFor(id), history: mode ? [] : LLM.hist.slice(-8), mode: mode || '' }) }); if (r.status === 401) { try { localStorage.removeItem('qi_code'); } catch (x) {} return 'NEEDCODE'; } if (!r.ok) return null; const j = await r.json(); if (j.reply) { if (!mode) LLM.hist.push({ role: 'user', content: text }, { role: 'assistant', content: j.reply }); return j.reply; } } catch (x) {} return null;
+}
+/* ---- docent narration: a proper 40-second explanation of the exhibit's key points (AI), curated text as the fallback ---- */
+const NARR = {};
+async function getNarration(id) {
+  const key = id + '|' + S.set.lang; if (NARR[key]) return NARR[key];
+  const r = await askLLM('Narrate this object as a museum docent.', id, 'narrate');
+  if (r === 'NEEDCODE') { promptCodeOnce(); return null; } if (!r) return null;
+  const sents = sentSplit(r.replace(/\s+/g, ' ').trim()).slice(0, 10), out = []; for (let i = 0; i < sents.length; i += 2) out.push(sents.slice(i, i + 2).join(' '));
+  return out.length ? (NARR[key] = out) : null;
+}
+function narrateLines(id, lines, done, tok) {   // one bubble + voice per short paragraph; the stop button cancels the voice callback, which ends the loop
+  let i = 0; const nm = EXHMAP[id] ? L(EXHMAP[id].name) : '';
+  const next = () => { if (S.introTok !== tok) return; if (i >= lines.length) return done(); const txt = lines[i++]; addMsg('qa', txt); speak(i === 1 && nm ? nm + '. ' + txt : txt, () => setTimeout(next, 300), voiceOf(id)); };
+  next();
 }
 function showCodeCard(after, lead) {   // access-code card: needed for AI answers and for the ElevenLabs voice
   const TX = { en: ['Enter the access code to turn on AI answers and the voice.', 'Access code', 'Confirm'], ko: ['AI 답변과 목소리를 쓰려면 접속 코드를 입력해 주세요.', '접속 코드', '확인'], ja: ['AI回答と音声を使うにはアクセスコードを入力してください。', 'アクセスコード', '確認'], zh: ['请输入访问码以开启AI回答和语音。', '访问码', '确认'] }[S.set.lang] || ['Enter the access code.', 'Code', 'OK'];
@@ -1830,13 +1845,14 @@ function askCurious(id) {
   const c = mk('div', 'tcard card-nudge'); c.appendChild(mk('div', 'ntxt', esc(t('q')))); const row = mk('div', 'acts');
   row.appendChild(mkBtn(t('no'), 'weak', () => { c.remove(); stopSpeak(); const m = t('laterOk'); addMsg('qa', m); speak(m, null, voiceOf(id)); })); row.appendChild(mkBtn(t('yes'), 'primary', () => { c.remove(); stopSpeak(); explainFree(id); })); c.appendChild(row); put(c); speak(t('q'), null, voiceOf(id));
 }
-function explainFree(id) {
-  const e = EXHMAP[id]; if (!e) return; S.focus = id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; const txt = L(e.note); addMsg('qa', txt);
-  speak(L(e.name) + '. ' + txt, () => { if (S.introTok === tok) S.intro = false; addPiece(id, 'listen'); setTimeout(() => offerNext(id, 'listen'), 500); }, voiceOf(id));
+async function explainFree(id) {
+  const e = EXHMAP[id]; if (!e) return; S.focus = id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; let lines = null;
+  if (llmOn()) { const ty = addMsg('qa typing', '···'); lines = await getNarration(id); ty.remove(); if (S.introTok !== tok) return; }
+  narrateLines(id, lines || [L(e.note)], () => { if (S.introTok === tok) S.intro = false; addPiece(id, 'listen'); setTimeout(() => offerNext(id, 'listen'), 500); }, tok);
 }
 
 /* ---- Dex screen + detail ---- */
-const ICONS = new Set(['baek','silla','absent']); EXH.forEach(e => ICONS.add(e.id));
+const ICONS = new Set(['gogu','baek','silla','absent']); EXH.forEach(e => ICONS.add(e.id));
 function iconImg(id) { return ICONS.has(id) ? 'assets/icons/' + id + '.webp' : null; }
 const icoTag = id => `<img class="ico" src="${iconImg(id)}" alt="" draggable="false">`;
 function openDex() { closeSheets(); setView('dex'); renderDex(); }
@@ -1869,6 +1885,6 @@ $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
 
 </script>
-<script type="module" src="world.js?v=20261126a"></script>
+<script type="module" src="world.js?v=20261130a"></script>
 </body>
 </html>
