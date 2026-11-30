@@ -1728,6 +1728,9 @@ function userAsk(text, forced, noEcho, idOverride) {
 /* ---- AI answers (OpenAI via qi_server.py proxy; falls back to the curated rule-based answers when no key) ---- */
 const LLM = { ok: false, hist: [], needCode: false };
 const getCode = () => { try { return localStorage.getItem('qi_code') || ''; } catch (x) { return ''; } };
+(function () {   // open the app once with ?code=YOURCODE (e.g. in the Quest browser): the code is saved on that device, removed from the address bar, and never asked again
+  try { const u = new URL(location.href), c = u.searchParams.get('code'); if (!c) return; localStorage.setItem('qi_code', c.trim()); u.searchParams.delete('code'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+})();
 fetch('/api/qi/health').then(r => r.json()).then(j => { LLM.ok = !!j.ok; LLM.needCode = !!j.needCode; if (j.tts) window.QI_TTS_ENDPOINT = '/api/tts'; log('LLM ' + (LLM.ok ? 'on (' + j.model + ')' : 'off (no key)')); if (LLM.ok && S.started) addMsg('hint', t('llmOn')); }).catch(() => {});
 function llmOn() { let e = window.QI_LLM_ENDPOINT; try { e = e || localStorage.getItem('qi_llm'); } catch (x) {} return !!(LLM.ok || e); }
 const curId = () => (S.chat && S.chat.id) || S.focus || S.near || S.last;   // the object QI is talking about right now
