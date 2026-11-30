@@ -1852,7 +1852,7 @@ async function explainFree(id) {
 }
 
 /* ---- Dex screen + detail ---- */
-const ICONS = new Set(['gogu','baek','silla','absent']); EXH.forEach(e => ICONS.add(e.id));
+const ICONS = new Set(['gogu','gaya','baek','silla','absent']); EXH.forEach(e => ICONS.add(e.id));
 function iconImg(id) { return ICONS.has(id) ? 'assets/icons/' + id + '.webp' : null; }
 const icoTag = id => `<img class="ico" src="${iconImg(id)}" alt="" draggable="false">`;
 function openDex() { closeSheets(); setView('dex'); renderDex(); }
@@ -1885,6 +1885,6 @@ $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
 
 </script>
-<script type="module" src="world.js?v=20261130a"></script>
+<script type="module" src="world.js?v=20261130b"></script>
 </body>
 </html>
