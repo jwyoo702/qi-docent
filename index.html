@@ -924,7 +924,7 @@ function _renderVoiceCheck() {
     box.appendChild(row);
   }
   const note = document.createElement('div'); note.className = 'vc'; note.style.cssText = 'display:block;font-size:12px;line-height:1.55;opacity:.85';   // required notices: AI-generated speech + model credit/license
-  note.innerHTML = 'ⓘ All character voices are <b>AI-generated</b> speech. The voice runs on this device with <a href="https://huggingface.co/Supertone/supertonic-3" target="_blank" rel="noopener">Supertonic 3</a> by Supertone Inc. (<a href="licenses/supertonic-3-LICENSE.txt" target="_blank">BigScience OpenRAIL-M</a>) — status: ' + localNote() + '.';
+  note.innerHTML = 'ⓘ All character voices are <b>AI-generated</b> speech. The voice runs on this device with <a href="https://huggingface.co/Supertone/supertonic-3" target="_blank" rel="noopener">Supertonic 3</a> by Supertone Inc. (<a href="licenses/supertonic-3-LICENSE.txt" target="_blank">BigScience OpenRAIL-M</a>) — status: ' + localNote() + '. <span style="opacity:.6">build ' + QI_BUILD + '</span>';
   box.appendChild(note);
 }
 function fillVoiceSelect() { /* voices are fixed per nation: nothing to pick */ }
@@ -934,25 +934,32 @@ const speechEst = txt => Math.max(1400, txt.length * ({ en: 62, ko: 105, ja: 120
    Runs in tts-worker.js so the 3D/WebXR frame loop is never blocked. English, Korean and Japanese (one shared voice); any failure falls back to the old path (ElevenLabs → browser voices).
    URL flags: ?tts=off (disable) · ?tts=wasm (skip WebGPU) · ?tts=now (start loading immediately). Notice + license: Settings → voice check, licenses/, THIRD_PARTY_NOTICES.md */
 const LOCAL = { st: /[?&]tts=off\b/.test(location.search) ? 'off' : 'idle', w: null, backend: '', prog: 0, rtf: 0, err: '', rid: 0, h: {}, total: 0 };   // st: idle | loading | ready | failed | off
+const QI_BUILD = '20261201b';   // shown in Settings → voice check, so you can tell which version a device is running
+const LOCAL_MSG = {
+  loading: { en: 'Downloading the new on-device voice (about 400 MB). QI keeps the current voice until it is ready.', ko: '기기 안에서 말하는 새 목소리를 내려받는 중이에요 (약 400MB). 준비될 때까지는 지금 목소리로 말해요.', ja: '端末内で話す新しい音声をダウンロード中です（約400MB）。準備ができるまで今の音声で話します。', zh: '正在下载设备内置的新语音（约400MB）。准备好之前继续使用当前语音。' },
+  ready: { en: 'The new on-device voice is ready. QI speaks with it from now on.', ko: '새 목소리가 준비됐어요. 지금부터 이 목소리로 말해요.', ja: '新しい音声の準備ができました。これからこの音声で話します。', zh: '新语音已准备好，从现在起使用它。' },
+  failed: { en: 'The on-device voice could not be loaded, so the standard voice stays on.', ko: '새 목소리를 불러오지 못해서 기본 목소리를 계속 써요.', ja: '新しい音声を読み込めなかったため、標準の音声を使い続けます。', zh: '无法加载新语音，继续使用标准语音。' },
+};
+const localSay = k => { try { toast((LOCAL_MSG[k][S.set.lang] || LOCAL_MSG[k].en)); } catch (e) {} };
 const LOCAL_VOICE = 'F1';   // one voice for every character for now; per-gallery voices (M1–M3, F1–F2 are already loaded in the worker) are a later feature
 const LOCAL_LANGS = ['en', 'ko', 'ja'];   // Supertonic has no Chinese: zh keeps the old path
 const LOCAL_FLAG = (() => { try { return new URLSearchParams(location.search).get('tts') || ''; } catch (e) { return ''; } })();
 const localNote = () => { const s = { idle: 'queued', loading: 'downloading ' + Math.round(LOCAL.prog * 100) + '%', ready: 'ready (' + LOCAL.backend + (LOCAL.source ? ', model from ' + LOCAL.source : '') + (LOCAL.rtf ? ', last speed ' + LOCAL.rtf.toFixed(2) + '× real time' : '') + ')', failed: 'unavailable (' + LOCAL.err + ')', off: 'off' }[LOCAL.st]; return s; };
 function localInit() {
   if (LOCAL.st !== 'idle' || LOCAL_FLAG === 'off' || !window.Worker) { if (LOCAL.st === 'idle') { LOCAL.st = 'off'; renderVoiceCheck(); } return; }
-  LOCAL.st = 'loading'; const sizes = {}; renderVoiceCheck();
+  LOCAL.st = 'loading'; const sizes = {}; renderVoiceCheck(); localSay('loading');
   try { LOCAL.w = new Worker('./tts-worker.js', { type: 'module' }); } catch (e) { LOCAL.st = 'failed'; LOCAL.err = 'no module worker'; renderVoiceCheck(); return; }
-  LOCAL.w.onerror = e => { if (LOCAL.st === 'loading') { LOCAL.st = 'failed'; LOCAL.err = 'worker error'; log('local TTS worker error: ' + (e.message || '')); renderVoiceCheck(); } };
+  LOCAL.w.onerror = e => { if (LOCAL.st === 'loading') { LOCAL.st = 'failed'; LOCAL.err = 'worker error'; log('local TTS worker error: ' + (e.message || '')); renderVoiceCheck(); localSay('failed'); } };
   LOCAL.w.onmessage = e => {
     const m = e.data;
     if (m.type === 'progress') { sizes[m.stage] = m.done; const done = Object.values(sizes).reduce((a, b) => a + b, 0); LOCAL.prog = Math.min(.99, done / 398e6); if (Math.round(LOCAL.prog * 20) !== LOCAL.last) { LOCAL.last = Math.round(LOCAL.prog * 20); renderVoiceCheck(); } }
-    else if (m.type === 'ready') { LOCAL.st = 'ready'; LOCAL.backend = m.backend; LOCAL.source = m.source; log('local TTS ready: ' + m.backend + ', warm-up ' + m.warmMs + ' ms'); renderVoiceCheck(); }
-    else if (m.type === 'error' && !m.id && LOCAL.st === 'loading') { LOCAL.st = 'failed'; LOCAL.err = m.message.slice(0, 80); log('local TTS init failed: ' + m.message); renderVoiceCheck(); }
+    else if (m.type === 'ready') { LOCAL.st = 'ready'; LOCAL.backend = m.backend; LOCAL.source = m.source; localSay('ready'); log('local TTS ready: ' + m.backend + ', warm-up ' + m.warmMs + ' ms'); renderVoiceCheck(); }
+    else if (m.type === 'error' && !m.id && LOCAL.st === 'loading') { LOCAL.st = 'failed'; LOCAL.err = m.message.slice(0, 80); log('local TTS init failed: ' + m.message); renderVoiceCheck(); localSay('failed'); }
     else { const h = LOCAL.h[m.id]; if (h) h[m.type] && h[m.type](m); }
   };
   LOCAL.w.postMessage({ type: 'init', backend: LOCAL_FLAG === 'wasm' ? 'wasm' : 'auto', noCache: false });
 }
-if (LOCAL_FLAG !== 'off') setTimeout(localInit, LOCAL_FLAG === 'now' ? 0 : 6000);   // let the 3D scene load first
+if (LOCAL_FLAG !== 'off') setTimeout(localInit, LOCAL_FLAG === 'now' ? 0 : 1500);   // let the 3D scene load first
 let sp = { id: 0, fbRemain: 0, fbCb: null, paused: false };
 /* speak text; calls onend when done. Falls back to a reading-speed timer when speech is off / unavailable. */
 function speak(text, onend, prof) {
