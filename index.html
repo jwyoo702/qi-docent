@@ -937,7 +937,7 @@ const LOCAL = { st: /[?&]tts=off\b/.test(location.search) ? 'off' : 'idle', w: n
 const LOCAL_VOICE = 'F1';   // one voice for every character for now; per-gallery voices (M1–M3, F1–F2 are already loaded in the worker) are a later feature
 const LOCAL_LANGS = ['en', 'ko', 'ja'];   // Supertonic has no Chinese: zh keeps the old path
 const LOCAL_FLAG = (() => { try { return new URLSearchParams(location.search).get('tts') || ''; } catch (e) { return ''; } })();
-const localNote = () => { const s = { idle: 'queued', loading: 'downloading ' + Math.round(LOCAL.prog * 100) + '%', ready: 'ready (' + LOCAL.backend + (LOCAL.rtf ? ', last speed ' + LOCAL.rtf.toFixed(2) + '× real time' : '') + ')', failed: 'unavailable (' + LOCAL.err + ')', off: 'off' }[LOCAL.st]; return s; };
+const localNote = () => { const s = { idle: 'queued', loading: 'downloading ' + Math.round(LOCAL.prog * 100) + '%', ready: 'ready (' + LOCAL.backend + (LOCAL.source ? ', model from ' + LOCAL.source : '') + (LOCAL.rtf ? ', last speed ' + LOCAL.rtf.toFixed(2) + '× real time' : '') + ')', failed: 'unavailable (' + LOCAL.err + ')', off: 'off' }[LOCAL.st]; return s; };
 function localInit() {
   if (LOCAL.st !== 'idle' || LOCAL_FLAG === 'off' || !window.Worker) { if (LOCAL.st === 'idle') { LOCAL.st = 'off'; renderVoiceCheck(); } return; }
   LOCAL.st = 'loading'; const sizes = {}; renderVoiceCheck();
@@ -946,7 +946,7 @@ function localInit() {
   LOCAL.w.onmessage = e => {
     const m = e.data;
     if (m.type === 'progress') { sizes[m.stage] = m.done; const done = Object.values(sizes).reduce((a, b) => a + b, 0); LOCAL.prog = Math.min(.99, done / 398e6); if (Math.round(LOCAL.prog * 20) !== LOCAL.last) { LOCAL.last = Math.round(LOCAL.prog * 20); renderVoiceCheck(); } }
-    else if (m.type === 'ready') { LOCAL.st = 'ready'; LOCAL.backend = m.backend; log('local TTS ready: ' + m.backend + ', warm-up ' + m.warmMs + ' ms'); renderVoiceCheck(); }
+    else if (m.type === 'ready') { LOCAL.st = 'ready'; LOCAL.backend = m.backend; LOCAL.source = m.source; log('local TTS ready: ' + m.backend + ', warm-up ' + m.warmMs + ' ms'); renderVoiceCheck(); }
     else if (m.type === 'error' && !m.id && LOCAL.st === 'loading') { LOCAL.st = 'failed'; LOCAL.err = m.message.slice(0, 80); log('local TTS init failed: ' + m.message); renderVoiceCheck(); }
     else { const h = LOCAL.h[m.id]; if (h) h[m.type] && h[m.type](m); }
   };
@@ -1057,8 +1057,9 @@ function markSeen(id) {     // heard (part of) an artifact's story: it counts fo
 function softWithdraw() {   // the visitor simply walked away: no penalty, no learning
   stopSpeak(); setActions([]); setSub('main'); phone.dataset.watch = '0'; phone.dataset.hold = '0'; setOrb(null); setState('cooldown'); S.near = null; renderLab(); say(...idleMsg()); log('walked away → QI stepped back (no penalty)');
 }
+const exhOf = id => EXHMAP[id] || (ART[id] ? { id, nation: ART[id].nation, name: ART[id].name, note: ART[id].simple } : null);   // the five staged artifacts can be introduced like free-browse items too
 function qiIntroduce(id) {   // free-browsing exhibit: QI herself introduces it (orb takes the kingdom colour, text + voice), instead of a caption card
-  const e = EXHMAP[id]; if (!e || !S.started || S.view !== 'agent') return false;
+  const e = exhOf(id); if (!e || !S.started || S.view !== 'agent') return false;
   if (S.chatMini || !['idle', 'observe', 'cooldown', 'quiet'].includes(S.state) || (S.speaking && !S.intro)) return false;   // never cut off a story or a staged artifact
   const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; if (ART[e.nation]) setOrb(e.nation); phone.dataset.talk = '1'; setSub('main');
   const txt = L(e.note); say(L(e.name), txt); addMsg('qa', `<img class="mimg" src="${EXH_IMG(id)}" alt=""><b>${L(e.name)}</b><br>${txt}`, false);
@@ -1953,6 +1954,6 @@ $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
 
 </script>
-<script type="module" src="world.js?v=20261130d"></script>
+<script type="module" src="world.js?v=20261201a"></script>
 </body>
 </html>

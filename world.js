@@ -326,6 +326,7 @@ import * as THREE from './vendor/three/three.module.js';
     teleportRoom(no) { const r = ROOMS.find(x => x.no === no); if (!r) return; place(20, r.z0 - 3, 0); P.pitch = 0; },
     state: () => ({ x: P.x, z: P.z, yaw: P.yaw, locked }), items: () => ITEMS.map(i => i.id),
     introduce: id => showItemCard(id),
+    debug: () => ({ ITEMS, STN, STAND, ART_Y, EYE, P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch } }),   // read-only snapshot for tests
   };
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; const k = e.code; keys[k] = true; if (S.view === 'chat' && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) miniChat(); if (k === 'KeyF') { S.manualLook = true; renderLab(); clearTimeout(window._flook); window._flook = setTimeout(() => { S.manualLook = false; renderLab(); }, 1600); log('F: looked at phone'); } if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k) && S.view === 'agent' && e.target === document.body) e.preventDefault(); });
   addEventListener('keyup', e => { keys[e.code] = false; });
@@ -336,10 +337,12 @@ import * as THREE from './vendor/three/three.module.js';
   $('#hud-lab').onclick = () => $('#lab').classList.toggle('open');
 
   /* ------------------------------------------------------------ gaze / proximity → phone app */
+  const GAZE_R = 9.5, ITEM_R = 12.5;   // reach (m) for station gaze / free-browse items: the corridor centre is 7 m from the stations and 11.6 m from the wall cases
+  const STAGED = Object.keys(STN).map(id => ({ id, nation: (ART[id] && ART[id].nation) || id, x: STN[id].x, y: ART_Y, z: STN[id].z, staged: true }));
   const FWD = new THREE.Vector3(); const dwell = { id: null, t: 0 }; const shownAt = {}; let cardTimer = 0;
   const HP = new THREE.Vector3(); const angTo = (x, y, z) => { const cx = x - HP.x, cy = y - HP.y, cz = z - HP.z, len = Math.hypot(cx, cy, cz); return Math.acos(Math.min(1, Math.max(-1, (FWD.x * cx + FWD.y * cy + FWD.z * cz) / len))); };
   function showItemCard(id) {   // no corner card any more: QI explains in the chat thread
-    const e = EXHMAP[id]; if (!e) return; shownAt[id] = performance.now();
+    const e = typeof exhOf === 'function' ? exhOf(id) : EXHMAP[id]; if (!e) return; shownAt[id] = performance.now();
     if (!S.prog[id]) { S.prog[id] = { seen: true }; save(); log('seen: ' + id); }
     const fresh = !S.started; if (fresh) { try { startFree(); } catch (x) {} }          // looking at an exhibit before pressing Start: open the conversation first
     let tries = 0; const go = () => { if (window.qiIntroduce && qiIntroduce(id)) return; if (++tries < 14) setTimeout(go, 500); };
@@ -348,17 +351,18 @@ import * as THREE from './vendor/three/three.module.js';
   function updateAgentLink(dt) {
     camera.getWorldDirection(FWD); if (renderer.xr.isPresenting) camera.getWorldPosition(HP); else HP.set(P.x, EYE, P.z);
     let nearest = null, nd = 1e9, gazeId = null, gazeAng = 1e9;
-    for (const id of Object.keys(STN)) { const a = STN[id], d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; nearest = id; } const ang = angTo(a.x, ART_Y, a.z); if (d < 8.5 && ang < .2 && ang < gazeAng) { gazeAng = ang; gazeId = id; } }
+    for (const id of Object.keys(STN)) { const a = STN[id], d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; nearest = id; } const ang = angTo(a.x, ART_Y, a.z); if (d < GAZE_R && ang < .2 && ang < gazeAng) { gazeAng = ang; gazeId = id; } }
     const okState = S.started && S.view === 'agent' && ['idle', 'observe', 'cooldown', 'quiet'].includes(S.state);
     if (okState) { const cur = S.near; let want = cur; const dCur = cur && STN[cur] ? Math.hypot(STN[cur].x - P.x, STN[cur].z - P.z) : 1e9;
-      if (cur && dCur < 10 && !(nearest !== cur && nd < 4.2 && dCur > nd + 3)) want = cur; else want = nd < 6.5 ? nearest : null;
+      if (gazeId && gazeId !== cur) want = gazeId;   // what the visitor is looking at wins over what is merely closest
+      else if (cur && dCur < 10 && !(nearest !== cur && nd < 4.2 && dCur > nd + 3)) want = cur; else want = nd < 6.5 ? nearest : null;
       if (want !== cur) setNear(want); }
     if (S.near && STN[S.near] && ['signal', 'guide', 'question'].includes(S.state) && Math.hypot(STN[S.near].x - P.x, STN[S.near].z - P.z) > 11) softWithdraw();
     const gz = !!(gazeId && S.near === gazeId && S.view === 'agent' && !document.hidden);
     if (gz !== S.worldGaze) { S.worldGaze = gz; log(gz ? 'view locked on artifact' : 'view left artifact'); renderLab(); }
     // free-browsing exhibits: look at one for ~1.6 s and QI introduces it
     let best = null, ba = 1e9; const free = S.view === 'agent' && !gz && (!S.started || S.chatMini || ['idle', 'observe', 'cooldown', 'quiet'].includes(S.state));
-    if (free) for (const it of ITEMS) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > 7.5) continue; const ang = angTo(it.x, it.y, it.z); if (ang < .17 && ang < ba) { ba = ang; best = it; } }
+    if (free) for (const it of ITEMS.concat(S.started ? [] : STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const ang = angTo(it.x, it.y, it.z); if (ang < (d > 8 ? .12 : .17) && ang < ba) { ba = ang; best = it; } }
     if (best && best.id === dwell.id) dwell.t += dt; else { dwell.id = best ? best.id : null; dwell.t = 0; }
     if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000; if (dwell.t > 1.6 && (!shownAt[best.id] || performance.now() - shownAt[best.id] > 600000)) showItemCard(best.id); }
     const xh = $('#xhair'); const thr = threshold(); xh.classList.toggle('on', gz || !!best);

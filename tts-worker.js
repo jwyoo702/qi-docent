@@ -2,10 +2,20 @@
    Protocol — main → worker: {type:'init', backend, noCache} · {type:'speak', id, text, voice, lang, steps} · {type:'cancel'}
               worker → main: {type:'progress', stage, done, total} · {type:'ready', backend, warmMs} · {type:'chunk', id, wav:ArrayBuffer, audioSec, ms} · {type:'done', id} · {type:'error', id?, message} */
 import * as ort from './vendor/ort/ort.all.min.mjs';
-import { LocalTTS, MODEL_BASE, floatToWav } from './supertonic.js';
+import { LocalTTS, MODEL_BASE as HF_BASE, floatToWav } from './supertonic.js';
 
 const CACHE = 'qi-supertonic-v1', VOICES = ['M1', 'M2', 'M3', 'F1', 'F2'];
-let tts = null, backend = '', want = 0, chain = Promise.resolve();
+let tts = null, backend = '', want = 0, chain = Promise.resolve(), MODEL_BASE = HF_BASE;
+const OWN_BASE = new URL('./models/supertonic-3/', self.location.href).href;   // same-origin copy made by qi_server.py (QI_MIRROR_MODEL=1); only usable once its READY file exists
+
+async function pickBase(noCache) {   // keep whichever origin is already cached (no second 400 MB download); else prefer our own server, else Hugging Face
+  try {
+    const c = !noCache && typeof caches !== 'undefined' ? await caches.open(CACHE) : null;
+    if (c) { if (await c.match(HF_BASE + 'onnx/vector_estimator.onnx')) return HF_BASE; if (await c.match(OWN_BASE + 'onnx/vector_estimator.onnx')) return OWN_BASE; }
+    const r = await fetch(OWN_BASE + 'READY', { cache: 'no-store' }); if (r.ok) return OWN_BASE;
+  } catch (e) { /* no mirror */ }
+  return HF_BASE;
+}
 const post = (m, t) => self.postMessage(m, t || []);
 
 async function getBytes(url, stage, noCache) {   // Cache Storage first (needs https / localhost), then network with progress
@@ -24,6 +34,7 @@ async function getBytes(url, stage, noCache) {   // Cache Storage first (needs h
 }
 
 async function init({ backend: want_, noCache }) {
+  MODEL_BASE = await pickBase(noCache);
   ort.env.wasm.wasmPaths = new URL('./vendor/ort/', self.location.href).href;
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, self.navigator.hardwareConcurrency || 2) : 1;   // threads need cross-origin isolation
   let eps = ['wasm'];
@@ -36,7 +47,7 @@ async function init({ backend: want_, noCache }) {
   catch (e) { if (eps[0] === 'wasm') throw e; tts = await make(['wasm']); backend = 'wasm'; }
   for (const v of VOICES) tts.setVoice(v, await json('voice_styles/' + v + '.json'));
   const t0 = performance.now(); for await (const c of tts.stream('Hello.', { voice: 'M1', steps: 2 })) void c;   // warm-up: compiles kernels
-  post({ type: 'ready', backend, warmMs: Math.round(performance.now() - t0) });
+  post({ type: 'ready', backend, warmMs: Math.round(performance.now() - t0), source: MODEL_BASE === OWN_BASE ? 'render' : 'huggingface' });
 }
 
 async function speak({ id, text, voice, lang, steps }) {

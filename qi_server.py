@@ -7,7 +7,7 @@
 브라우저에는 키가 절대 들어가지 않습니다. 앱은 /api/qi 로만 호출하고, 이 서버가 OpenAI 로 전달합니다.
 키가 없으면 /api/qi/health 가 ok:false 를 돌려주고, 앱은 기존 규칙 기반 답변으로 자동 전환됩니다.
 """
-import hashlib, hmac, json, os, sys, time, threading, urllib.request, urllib.error, urllib.parse
+import hashlib, hmac, json, os, shutil, sys, time, threading, urllib.request, urllib.error, urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -148,6 +148,34 @@ def call_openai(msgs, mode=''):
     return j['choices'][0]['message']['content'].strip()
 
 
+# 온디바이스 음성 모델(Supertonic 3, ~400MB)을 이 서버가 직접 내려받아 /models/supertonic-3/ 로 제공한다. (QI_MIRROR_MODEL=1 일 때만, Render 에서 켠다)
+# 다 받으면 READY 파일을 만든다. 그 전에는 앱이 Hugging Face 에서 직접 받는다. 무료 Render 는 디스크가 임시라 재시작할 때마다 다시 받는다.
+MIRROR = os.environ.get('QI_MIRROR_MODEL') == '1'
+MODEL_REV = '3cadd1ee6394adea1bd021217a0e650ede09a323'     # tts-worker.js / supertonic.js 와 같은 커밋이어야 함
+MODEL_FILES = ['LICENSE', 'onnx/tts.json', 'onnx/unicode_indexer.json'] + [f'voice_styles/{v}.json' for v in ('M1', 'M2', 'M3', 'F1', 'F2')] + \
+              [f'onnx/{n}.onnx' for n in ('duration_predictor', 'text_encoder', 'vocoder', 'vector_estimator')]
+
+
+def mirror_model():
+    base = os.path.join(ROOT, 'models', 'supertonic-3')
+    try:
+        for rel in MODEL_FILES:
+            dst = os.path.join(base, rel)
+            if os.path.exists(dst) and os.path.getsize(dst) > 0:
+                continue
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            req = urllib.request.Request(f'https://huggingface.co/Supertone/supertonic-3/resolve/{MODEL_REV}/{rel}', headers={'User-Agent': 'qi-docent-model-mirror'})
+            with urllib.request.urlopen(req, timeout=60) as r, open(dst + '.part', 'wb') as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            os.replace(dst + '.part', dst)
+            print('[mirror]', rel, os.path.getsize(dst), flush=True)
+        with open(os.path.join(base, 'READY'), 'w') as f:
+            f.write(MODEL_REV)
+        print('[mirror] model ready', flush=True)
+    except Exception as e:
+        print('[mirror] failed:', repr(e), file=sys.stderr, flush=True)
+
+
 class H(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.mjs': 'text/javascript', '.js': 'text/javascript', '.wasm': 'application/wasm'}   # 온디바이스 음성(onnxruntime-web)이 필요 — 오래된 Python 에는 없을 수 있음
 
@@ -280,4 +308,6 @@ class H(SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     print(f'QI server  http://localhost:{PORT}/   model={MODEL}   voice: {"ElevenLabs " + ELEVEN_VOICE if ELEVEN_KEY else "browser voices (no ELEVENLABS_API_KEY)"}   OpenAI key: {"set" if KEY else "NOT set (rule-based answers only)"}   listening on {HOST}   access code: {"on" if CODE else "OFF"}   limits: {RATE}/min, {DAILY}/day')
+    if MIRROR:
+        threading.Thread(target=mirror_model, daemon=True).start()
     ThreadingHTTPServer((HOST, PORT), H).serve_forever()
