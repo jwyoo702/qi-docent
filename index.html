@@ -898,7 +898,7 @@ let VASSIGN = { key: '', map: {} };
 const VPROFILES = () => [['qi', QIVOICE], ['baek', NVOICE.baek], ['silla', NVOICE.silla], ['gogu', NVOICE.gogu], ['gaya', NVOICE.gaya]];
 const isFem = v => FEMALE.test(v.name) && !MALE.test(v.name), isMal = v => MALE.test(v.name);
 function assignVoices(lang) {   // explicit per-character picks first, then automatic: right gender, on-device when pitch/rate must change, no duplicates if avoidable
-  const by = {}, key = lang + '|' + VOICES.length + '|' + JSON.stringify(by); if (VASSIGN.key === key) return VASSIGN.map;
+  const by = (S.set.voiceBy && S.set.voiceBy[lang]) || {}, key = lang + '|' + VOICES.length + '|' + JSON.stringify(by); if (VASSIGN.key === key) return VASSIGN.map;
   const list = voicesFor(lang).slice().sort((a, b) => scoreVoice(b) - scoreVoice(a)), used = new Set(), map = {};
   for (const [id] of VPROFILES()) { const c = by[id] && list.find(v => v.voiceURI === by[id] || v.name === by[id]); if (c) { map[id] = c; used.add(c.voiceURI); } }
   for (const [id, pr] of VPROFILES()) {
@@ -932,14 +932,19 @@ let sp = { id: 0, fbRemain: 0, fbCb: null, paused: false };
 function speak(text, onend, prof) {
   prof = prof || QIVOICE;
   const myId = ++sp.id; stopSpeakRaw(); sp.paused = false; S.speaking = true; phone.dataset.speak = '1'; if (recOn) stopListen();
+  let browserOnce = false;
   const finish = () => { if (sp.id !== myId) return; S.speaking = false; phone.dataset.speak = '0'; sp.fbCb = null; sp.audio = null; onend && onend(); if (S.voiceMode) setTimeout(startListen, 320); };
   const browser = () => {
-    const v = S.set.sound && window.speechSynthesis ? bestVoice(S.set.lang, prof.gender, prof.pick, prof.id) : null;
-    if (!v) { sp.fbRemain = speechEst(text); sp.fbCb = finish; return; }
+    if (browserOnce) return; browserOnce = true;   // audio error + play() rejection can both land here: speak only once
+    const canSpeak = S.set.sound && window.speechSynthesis;
+    const v = canSpeak ? bestVoice(S.set.lang, prof.gender, prof.pick, prof.id) : null;
+    if (!canSpeak) { sp.fbRemain = speechEst(text); sp.fbCb = finish; return; }   // sound off / no speech engine: reading-speed timer only
+    // no installed voice for this language: still speak, letting the browser pick a default by lang (was silent before)
     const parts = sentSplit(text); let i = 0, guard = null;
+    try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (e) {}   // Chrome can get stuck paused after a cancel
     const next = () => {
       if (sp.id !== myId) return; if (i >= parts.length) return finish();
-      const u = new SpeechSynthesisUtterance(parts[i++]); u.voice = v; u.lang = v.lang || BCP[S.set.lang]; u.rate = prof.rate || .96; u.pitch = prof.pitch || 1;
+      const u = new SpeechSynthesisUtterance(parts[i++]); if (v) u.voice = v; u.lang = (v && v.lang) || BCP[S.set.lang]; u.rate = prof.rate || .96; u.pitch = prof.pitch || 1;
       let fired = false; const go = () => { if (fired) return; fired = true; clearTimeout(guard); if (i < parts.length && prof.gap) setTimeout(next, prof.gap); else next(); };
       u.onend = go; u.onerror = go; guard = setTimeout(go, speechEst(parts[i - 1]) * 2.4 + 1800);
       try { speechSynthesis.speak(u); } catch (e) { go(); }
