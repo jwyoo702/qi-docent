@@ -923,10 +923,36 @@ function _renderVoiceCheck() {
     const playRow = (id, pr) => { unlockAudio(); const a = ART[id]; speak(id === 'qi' ? t('hello') + ' ' + t('exploreFree') : L(a.story.en && a.story)[0], null, id === 'qi' ? QIVOICE : pr); };
     box.appendChild(row);
   }
+  const note = document.createElement('div'); note.className = 'vc'; note.style.cssText = 'display:block;font-size:12px;line-height:1.55;opacity:.85';   // required notices: AI-generated speech + model credit/license
+  note.innerHTML = 'ⓘ All character voices are <b>AI-generated</b> speech. The voice runs on this device with <a href="https://huggingface.co/Supertone/supertonic-3" target="_blank" rel="noopener">Supertonic 3</a> by Supertone Inc. (<a href="licenses/supertonic-3-LICENSE.txt" target="_blank">BigScience OpenRAIL-M</a>) — status: ' + localNote() + '.';
+  box.appendChild(note);
 }
 function fillVoiceSelect() { /* voices are fixed per nation: nothing to pick */ }
 const sentSplit = txt => (txt.match(/[^.!?。！？]+[.!?。！？]*/g) || [txt]).map(s => s.trim()).filter(Boolean);
 const speechEst = txt => Math.max(1400, txt.length * ({ en: 62, ko: 105, ja: 120, zh: 135 }[S.set.lang] || 90));
+/* On-device English voice: Supertonic 3 (Supertone Inc., BigScience OpenRAIL-M), weights fetched by the browser from Hugging Face and cached.
+   Runs in tts-worker.js so the 3D/WebXR frame loop is never blocked. English, Korean and Japanese (one shared voice); any failure falls back to the old path (ElevenLabs → browser voices).
+   URL flags: ?tts=off (disable) · ?tts=wasm (skip WebGPU) · ?tts=now (start loading immediately). Notice + license: Settings → voice check, licenses/, THIRD_PARTY_NOTICES.md */
+const LOCAL = { st: /[?&]tts=off\b/.test(location.search) ? 'off' : 'idle', w: null, backend: '', prog: 0, rtf: 0, err: '', rid: 0, h: {}, total: 0 };   // st: idle | loading | ready | failed | off
+const LOCAL_VOICE = 'F1';   // one voice for every character for now; per-gallery voices (M1–M3, F1–F2 are already loaded in the worker) are a later feature
+const LOCAL_LANGS = ['en', 'ko', 'ja'];   // Supertonic has no Chinese: zh keeps the old path
+const LOCAL_FLAG = (() => { try { return new URLSearchParams(location.search).get('tts') || ''; } catch (e) { return ''; } })();
+const localNote = () => { const s = { idle: 'queued', loading: 'downloading ' + Math.round(LOCAL.prog * 100) + '%', ready: 'ready (' + LOCAL.backend + (LOCAL.rtf ? ', last speed ' + LOCAL.rtf.toFixed(2) + '× real time' : '') + ')', failed: 'unavailable (' + LOCAL.err + ')', off: 'off' }[LOCAL.st]; return s; };
+function localInit() {
+  if (LOCAL.st !== 'idle' || LOCAL_FLAG === 'off' || !window.Worker) { if (LOCAL.st === 'idle') { LOCAL.st = 'off'; renderVoiceCheck(); } return; }
+  LOCAL.st = 'loading'; const sizes = {}; renderVoiceCheck();
+  try { LOCAL.w = new Worker('./tts-worker.js', { type: 'module' }); } catch (e) { LOCAL.st = 'failed'; LOCAL.err = 'no module worker'; renderVoiceCheck(); return; }
+  LOCAL.w.onerror = e => { if (LOCAL.st === 'loading') { LOCAL.st = 'failed'; LOCAL.err = 'worker error'; log('local TTS worker error: ' + (e.message || '')); renderVoiceCheck(); } };
+  LOCAL.w.onmessage = e => {
+    const m = e.data;
+    if (m.type === 'progress') { sizes[m.stage] = m.done; const done = Object.values(sizes).reduce((a, b) => a + b, 0); LOCAL.prog = Math.min(.99, done / 398e6); if (Math.round(LOCAL.prog * 20) !== LOCAL.last) { LOCAL.last = Math.round(LOCAL.prog * 20); renderVoiceCheck(); } }
+    else if (m.type === 'ready') { LOCAL.st = 'ready'; LOCAL.backend = m.backend; log('local TTS ready: ' + m.backend + ', warm-up ' + m.warmMs + ' ms'); renderVoiceCheck(); }
+    else if (m.type === 'error' && !m.id && LOCAL.st === 'loading') { LOCAL.st = 'failed'; LOCAL.err = m.message.slice(0, 80); log('local TTS init failed: ' + m.message); renderVoiceCheck(); }
+    else { const h = LOCAL.h[m.id]; if (h) h[m.type] && h[m.type](m); }
+  };
+  LOCAL.w.postMessage({ type: 'init', backend: LOCAL_FLAG === 'wasm' ? 'wasm' : 'auto', noCache: false });
+}
+if (LOCAL_FLAG !== 'off') setTimeout(localInit, LOCAL_FLAG === 'now' ? 0 : 6000);   // let the 3D scene load first
 let sp = { id: 0, fbRemain: 0, fbCb: null, paused: false };
 /* speak text; calls onend when done. Falls back to a reading-speed timer when speech is off / unavailable. */
 function speak(text, onend, prof) {
@@ -951,6 +977,26 @@ function speak(text, onend, prof) {
     };
     setTimeout(() => { if (sp.id === myId) next(); }, 60);   // small delay after cancel() avoids Chrome dropping the first utterance
   };
+  // en/ko/ja + on-device voice ready: synthesize sentence by sentence in the worker and play each as it arrives
+  if (S.set.sound && LOCAL_LANGS.includes(S.set.lang) && LOCAL.st === 'ready' && LOCAL.w) {
+    const rid = ++LOCAL.rid, q = []; let playing = false, finished = false, played = 0, failed = false, audioSec = 0;
+    const bail = () => { if (failed) return; failed = true; delete LOCAL.h[rid]; if (sp.id === myId) { if (played) finish(); else browser(); } };
+    const pump = () => {
+      if (sp.id !== myId || playing || failed) return;
+      const url = q.shift(); if (!url) { if (finished) { delete LOCAL.h[rid]; finish(); } return; }
+      playing = true; played++; const au = new Audio(url); sp.audio = au;
+      const next = () => { URL.revokeObjectURL(url); playing = false; pump(); };
+      au.onended = next; au.onerror = next; au.play().catch(() => { URL.revokeObjectURL(url); playing = false; bail(); });
+    };
+    const t0 = performance.now();
+    LOCAL.h[rid] = {
+      chunk: m => { audioSec += m.audioSec; q.push(URL.createObjectURL(new Blob([m.wav], { type: 'audio/wav' }))); pump(); },
+      done: () => { finished = true; LOCAL.rtf = audioSec ? (performance.now() - t0) / 1000 / audioSec : 0; pump(); },
+      error: m => { log('local TTS error: ' + m.message); bail(); },
+    };
+    LOCAL.w.postMessage({ type: 'speak', id: rid, text, voice: LOCAL_VOICE, lang: S.set.lang });   // denoising steps are chosen in the worker (5 on WebGPU, 3 on CPU, lower if it can't keep up)
+    return;
+  }
   // optional: a speech-synthesis service behind your own proxy (window.QI_TTS_ENDPOINT) → receives {text, lang, voice, prompt} and returns audio
   let ep = window.QI_TTS_ENDPOINT; try { ep = ep || localStorage.getItem('qi_tts'); } catch (e) {}
   if (ep && S.set.sound && LLM.needCode && !getCode()) { promptCodeOnce(); ep = null; }   // the voice needs the access code too: ask for it instead of failing silently
@@ -963,7 +1009,7 @@ function speak(text, onend, prof) {
   }
   browser();
 }
-function stopSpeakRaw() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} try { if (sp.audio) { sp.audio.pause(); sp.audio = null; } } catch (e) {} sp.fbCb = null; }
+function stopSpeakRaw() { try { if (LOCAL.w && LOCAL.st === 'ready') { LOCAL.w.postMessage({ type: 'cancel' }); LOCAL.h = {}; } } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} try { if (sp.audio) { sp.audio.pause(); sp.audio = null; } } catch (e) {} sp.fbCb = null; }
 function stopSpeak() { sp.id++; stopSpeakRaw(); S.speaking = false; phone.dataset.speak = '0'; }
 function pauseSpeak(p) { sp.paused = p; try { if (sp.audio) { p ? sp.audio.pause() : sp.audio.play(); } else if (window.speechSynthesis) { p ? speechSynthesis.pause() : speechSynthesis.resume(); } } catch (e) {} }
 
