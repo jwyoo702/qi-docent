@@ -326,7 +326,7 @@ import * as THREE from './vendor/three/three.module.js';
     teleportRoom(no) { const r = ROOMS.find(x => x.no === no); if (!r) return; place(20, r.z0 - 3, 0); P.pitch = 0; },
     state: () => ({ x: P.x, z: P.z, yaw: P.yaw, locked }), items: () => ITEMS.map(i => i.id),
     introduce: id => showItemCard(id),
-    debug: () => ({ ITEMS, STN, STAND, ART_Y, EYE, P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch } }),   // read-only snapshot for tests
+    debug: () => ({ ITEMS, STN, STAND, ART_Y, EYE, P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, looking: dwell.id }),   // read-only snapshot for tests (looking: exhibit under the crosshair)
   };
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; const k = e.code; keys[k] = true; if (S.view === 'chat' && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) miniChat(); if (k === 'KeyF') { S.manualLook = true; renderLab(); clearTimeout(window._flook); window._flook = setTimeout(() => { S.manualLook = false; renderLab(); }, 1600); log('F: looked at phone'); } if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k) && S.view === 'agent' && e.target === document.body) e.preventDefault(); });
   addEventListener('keyup', e => { keys[e.code] = false; });
@@ -337,7 +337,7 @@ import * as THREE from './vendor/three/three.module.js';
   $('#hud-lab').onclick = () => $('#lab').classList.toggle('open');
 
   /* ------------------------------------------------------------ gaze / proximity → phone app */
-  const ITEM_R = 12.5;   // reach (m) for gazing at an exhibit: the corridor centre is 11.6 m from the wall cases
+  const ITEM_R = 16;   // reach (m) for gazing at an exhibit (was 12.5 — the far wall cases were just out of reach from across the room)
   const MAIN_R = .8;   // the five pieces in the tall cases (gogu/baek/absent/gaya/silla) are about 1.5 m tall/wide
   const STAGED = Object.keys(STN).map(id => ({ id, nation: (ART[id] && ART[id].nation) || id, x: STN[id].x, y: ART_Y, z: STN[id].z, r: MAIN_R }));   // gazed at exactly like every other exhibit
   const FWD = new THREE.Vector3(); const dwell = { id: null, t: 0 }; const shownAt = {}; let cardTimer = 0;
@@ -361,10 +361,13 @@ import * as THREE from './vendor/three/three.module.js';
     //  with a mouse, and after its story screen QI ignored every other exhibit.)
     if (S.worldGaze) { S.worldGaze = false; renderLab(); }
     let best = null, ba = 1e9;
-    if (S.view === 'agent' && !document.hidden) for (const it of ITEMS.concat(STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const sc = gazeScore(it.x, it.y, it.z, it.r || .6, d > 8 ? .12 : .17); if (sc < 1 && sc < ba) { ba = sc; best = it; } }
+    // the object itself AND its case below it (name plate, plinth) both count as "looking at this exhibit"
+    if (S.view === 'agent' && !document.hidden) for (const it of ITEMS.concat(STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const r = it.r || .6, m = d > 8 ? .12 : .17;
+      let sc = gazeScore(it.x, it.y, it.z, r, m); if (it.y > 1.3) sc = Math.min(sc, gazeScore(it.x, Math.max(.6, it.y - 1.1), it.z, Math.min(r, .7), m) * 1.05);
+      if (sc < 1 && sc < ba) { ba = sc; best = it; } }
     if (best && best.id === dwell.id) dwell.t += realDt; else { dwell.id = best ? best.id : null; dwell.t = 0; dwell.fired = false; }
-    // once per look: look away and back and QI asks again — except right after it already asked about the very same exhibit (30 s), so it doesn't cut its own explanation
-    if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000; if (dwell.t > 1.6 && !dwell.fired && !(shownAt[best.id] && performance.now() - shownAt[best.id] < 30000)) { dwell.fired = true; showItemCard(best.id); } }
+    // once per look: every time the visitor looks at an exhibit for ~1.6 s, QI asks (qiIntroduce itself skips it when it is already explaining/asking that one)
+    if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000; if (dwell.t > 1.6 && !dwell.fired) { dwell.fired = true; showItemCard(best.id); } }
     const xh = $('#xhair'); xh.classList.toggle('on', !!best);
     xh.style.setProperty('--gz', best ? Math.min(100, dwell.t / 1.6 * 100) : 0);
     for (const id of Object.keys(ARTW)) { const w = ARTW[id], isNear = S.focus === id; let target = 0.0; if (isNear) target = S.intro ? 1.6 : .8; w.light.intensity += (target * 5 - w.light.intensity) * Math.min(1, dt * 4);
