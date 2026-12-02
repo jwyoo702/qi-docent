@@ -39,6 +39,7 @@ ELEVEN_VOICE = os.environ.get('ELEVENLABS_VOICE_ID', 's3TPKV1kjDlVtZbl4Ksh').str
 ELEVEN_VOICES = {k: os.environ.get('ELEVENLABS_VOICE_' + k.upper(), '').strip() for k in ('gogu', 'baek', 'silla', 'gaya')}
 ELEVEN_MODEL = os.environ.get('ELEVENLABS_MODEL', 'eleven_multilingual_v2')
 ELEVEN_BASE = os.environ.get('ELEVENLABS_BASE', 'https://api.elevenlabs.io')
+ELEVEN_DEAD = ''   # 키가 틀렸거나(인증 오류) 유료 플랜이 필요하면 여기에 이유를 적고, 그 뒤로는 ElevenLabs 를 부르지 않는다 (재시작하면 다시 시도)
 TTS_RATE = int(os.environ.get('QI_TTS_RATE_PER_MIN', '40'))
 TTS_DAILY = int(os.environ.get('QI_TTS_DAILY_CAP', '800'))
 _tts_cache = {}                                          # 같은 문장은 다시 만들지 않음 (비용 절약)
@@ -197,7 +198,7 @@ class H(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.startswith('/api/qi/health'):
-            return self._json(200, {'ok': bool(KEY), 'model': MODEL, 'needCode': bool(CODE), 'tts': bool(ELEVEN_KEY), 'voices': [k for k, v in ELEVEN_VOICES.items() if v]})
+            return self._json(200, {'ok': bool(KEY), 'model': MODEL, 'needCode': bool(CODE), 'tts': bool(ELEVEN_KEY) and not ELEVEN_DEAD, 'ttsError': ELEVEN_DEAD, 'voices': [k for k, v in ELEVEN_VOICES.items() if v]})
         p = self.path.split('?', 1)[0]
         if any(seg.startswith('.') for seg in p.split('/') if seg) or p.endswith(('.py', '.yaml', '.yml', '.example')):
             return self._json(404, {'error': 'not found'})                 # .env, .git, 서버 코드는 절대 내려주지 않음
@@ -273,8 +274,9 @@ class H(SimpleHTTPRequestHandler):
             return self._json(502, {'error': 'proxy error'})
 
     def _tts(self):
-        if not ELEVEN_KEY:
-            self._read_body(); return self._json(503, {'error': 'ELEVENLABS_API_KEY not set'})
+        global ELEVEN_DEAD
+        if not ELEVEN_KEY or ELEVEN_DEAD:
+            self._read_body(); return self._json(503, {'error': ELEVEN_DEAD or 'ELEVENLABS_API_KEY not set'})
         g = self._gate()
         if g is None:
             return
@@ -296,6 +298,9 @@ class H(SimpleHTTPRequestHandler):
         except urllib.error.HTTPError as e:
             detail = e.read().decode('utf8', 'ignore')[:300]
             print('ElevenLabs error', e.code, detail, file=sys.stderr)
+            if e.code in (401, 402, 403) or 'invalid_api_key' in detail or 'api_key' in detail:
+                ELEVEN_DEAD = f'elevenlabs {e.code}: ' + ('wrong API key (must start with sk_)' if 'api_key' in detail else 'not allowed on this plan')
+                print('[tts] ElevenLabs turned off until restart:', ELEVEN_DEAD, file=sys.stderr, flush=True)
             return self._json(502, {'error': f'elevenlabs {e.code}'})
         except Exception as e:
             print('tts error', repr(e), file=sys.stderr)

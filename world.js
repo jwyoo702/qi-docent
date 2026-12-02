@@ -345,7 +345,8 @@ import * as THREE from './vendor/three/three.module.js';
     const e = typeof exhOf === 'function' ? exhOf(id) : EXHMAP[id]; if (!e) return; shownAt[id] = performance.now();
     if (!S.prog[id]) { S.prog[id] = { seen: true }; save(); log('seen: ' + id); }
     const fresh = !S.started; if (fresh) { try { startFree(); } catch (x) {} }          // looking at an exhibit before pressing Start: open the conversation first
-    let tries = 0; const go = () => { if (window.qiIntroduce && qiIntroduce(id)) return; if (++tries < 14) setTimeout(go, 500); };
+    // QI may be busy (answering, quiz…): keep trying for 30 s; if it never fits, forget it so the next look triggers it again (was: gave up after 7 s and ignored the exhibit for 10 min)
+    let tries = 0; const go = () => { if (window.qiIntroduce && qiIntroduce(id)) { shownAt[id] = performance.now(); return; } if (++tries < 60 && (tries < 14 || dwell.id === id)) setTimeout(go, 500); else { delete shownAt[id]; log('intro skipped (QI busy): ' + id); } };
     if (fresh) { setTimeout(() => { try { stopSpeak(); } catch (x) {} go(); }, 900); } else go();
   }
   function updateAgentLink(dt) {

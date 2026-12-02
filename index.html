@@ -934,7 +934,7 @@ const speechEst = txt => Math.max(1400, txt.length * ({ en: 62, ko: 105, ja: 120
    Runs in tts-worker.js so the 3D/WebXR frame loop is never blocked. English, Korean and Japanese (one shared voice); any failure falls back to the old path (ElevenLabs → browser voices).
    URL flags: ?tts=off (disable) · ?tts=wasm (skip WebGPU) · ?tts=now (start loading immediately). Notice + license: Settings → voice check, licenses/, THIRD_PARTY_NOTICES.md */
 const LOCAL = { st: /[?&]tts=off\b/.test(location.search) ? 'off' : 'idle', w: null, backend: '', prog: 0, rtf: 0, err: '', rid: 0, h: {}, total: 0 };   // st: idle | loading | ready | failed | off
-const QI_BUILD = '20261201b';   // shown in Settings → voice check, so you can tell which version a device is running
+const QI_BUILD = '20261202a';   // shown in Settings → voice check, so you can tell which version a device is running
 const LOCAL_MSG = {
   loading: { en: 'Downloading the new on-device voice (about 400 MB). QI keeps the current voice until it is ready.', ko: '기기 안에서 말하는 새 목소리를 내려받는 중이에요 (약 400MB). 준비될 때까지는 지금 목소리로 말해요.', ja: '端末内で話す新しい音声をダウンロード中です（約400MB）。準備ができるまで今の音声で話します。', zh: '正在下载设备内置的新语音（约400MB）。准备好之前继续使用当前语音。' },
   ready: { en: 'The new on-device voice is ready. QI speaks with it from now on.', ko: '새 목소리가 준비됐어요. 지금부터 이 목소리로 말해요.', ja: '新しい音声の準備ができました。これからこの音声で話します。', zh: '新语音已准备好，从现在起使用它。' },
@@ -960,11 +960,11 @@ function localInit() {
   LOCAL.w.postMessage({ type: 'init', backend: LOCAL_FLAG === 'wasm' ? 'wasm' : 'auto', noCache: false });
 }
 if (LOCAL_FLAG !== 'off') setTimeout(localInit, LOCAL_FLAG === 'now' ? 0 : 1500);   // let the 3D scene load first
-let sp = { id: 0, fbRemain: 0, fbCb: null, paused: false };
+let sp = { id: 0, fbRemain: 0, fbCb: null, paused: false, ttsFails: 0 };
 /* speak text; calls onend when done. Falls back to a reading-speed timer when speech is off / unavailable. */
 function speak(text, onend, prof) {
   prof = prof || QIVOICE;
-  const myId = ++sp.id; stopSpeakRaw(); sp.paused = false; S.speaking = true; phone.dataset.speak = '1'; if (recOn) stopListen();
+  const myId = ++sp.id; stopSpeakRaw(); sp.paused = false; S.speaking = true; S.idleTalk = false; phone.dataset.speak = '1'; if (recOn) stopListen();
   let browserOnce = false;
   const finish = () => { if (sp.id !== myId) return; S.speaking = false; phone.dataset.speak = '0'; sp.fbCb = null; sp.audio = null; onend && onend(); if (S.voiceMode) setTimeout(startListen, 320); };
   const browser = () => {
@@ -1009,7 +1009,10 @@ function speak(text, onend, prof) {
   if (ep && S.set.sound && LLM.needCode && !getCode()) { promptCodeOnce(); ep = null; }   // the voice needs the access code too: ask for it instead of failing silently
   if (ep && S.set.sound) {
     fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-QI-Code': encodeURIComponent(getCode()) }, body: JSON.stringify({ text, lang: S.set.lang, voice: prof.id || 'qi' }) })
-      .then(r => { if (r.status === 401) { try { localStorage.removeItem('qi_code'); } catch (x) {} promptCodeOnce(); } if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); })
+      .then(r => { if (r.status === 401) { try { localStorage.removeItem('qi_code'); } catch (x) {} promptCodeOnce(); }
+        // server voice is switched off (503) or keeps failing: stop asking it on every sentence — each failed round trip delayed the fallback voice
+        if (!r.ok && r.status !== 401 && (r.status === 503 || ++sp.ttsFails >= 2)) { window.QI_TTS_ENDPOINT = null; try { localStorage.removeItem('qi_tts'); } catch (x) {} log('server voice off for this visit (' + r.status + ')'); }
+        if (!r.ok) throw new Error('tts ' + r.status); sp.ttsFails = 0; return r.blob(); })
       .then(bl => { if (sp.id !== myId) return; const au = new Audio(URL.createObjectURL(bl)); sp.audio = au; au.onended = finish; au.onerror = () => { if (sp.id === myId) browser(); }; au.play().catch(() => { if (sp.id === myId) browser(); }); })
       .catch(() => { if (sp.id === myId) browser(); });
     return;
@@ -1697,7 +1700,7 @@ function startFree() {
   unlockAudio(); play('greet'); haptic([30], .2); stopSpeak(); setView('agent');
   S.minutes = 0; S.free = true; S.remaining = 0; S.warned10 = false; S.done = new Set(); S.unlockedGaya = true; S.course = ['gogu', 'baek', 'absent', 'gaya', 'silla']; S.started = true; S.clockOn = false; S.near = null; S.rec = null; S.chat = null; S.quiz = null; S.puz = null; S.asks = {};
   progEl = {}; setState('idle'); renderCourse(); renderTime(); renderLab(); phone.dataset.started = '1'; $('#msgs').innerHTML = ''; removeNudge();
-  const g = t('hello') + ' ' + t('exploreFree'); addMsg('qa', g); speak(g); /* no automatic camera prompt */ renderSim(); log('free tour started');
+  const g = t('hello') + ' ' + t('exploreFree'); addMsg('qa', g); speak(g); S.idleTalk = true; /* a look at an exhibit may cut the greeting short */ renderSim(); log('free tour started');
 }
 function plan() { startFree(); }
 
@@ -1911,18 +1914,24 @@ function menuChips(id) {
   chipRow(items);
 }
 function qiIntroduce(id) {   // first look at any exhibit: QI asks first ("curious?"), explains only on yes, then the Dex-pieces card + next-step chips
-  const e = EXHMAP[id]; if (!e || !S.started || S.view !== 'agent') return false; if (!['idle', 'observe', 'cooldown', 'quiet'].includes(S.state) || (S.speaking && !S.intro)) return false;
-  const p = S.prog[id] = S.prog[id] || {}, heard = !!(p.pieces && p.pieces.listen); p.asked = true; save(); S.focus = id; S.intro = false; const c = mk('div', 'tcard card-art');
-  c.innerHTML = `<div class="stage">${icoTag(id)}<img class="real" src="${EXH_IMG(id)}" alt=""></div><div class="body"><div class="tag"><b>${esc(t('nations')[e.nation])}</b></div><h3>${esc(L(e.name))}</h3></div>`; put(c);
+  // exhOf: the five staged artifacts (gogu/baek/absent/gaya/silla) have no EXHMAP entry — before 2026-12-02 they were silently skipped here
+  const e = exhOf(id); if (!e || !S.started || S.view !== 'agent') return false; if (!['idle', 'observe', 'cooldown', 'quiet'].includes(S.state) || (S.speaking && !S.intro && !S.idleTalk)) return false;
+  const staged = !EXHMAP[id] && !!ART[id];
+  if (staged) { S.near = S.last = id; setState('cooldown'); phone.dataset.watch = '0'; }   // keep the observe → signal → question flow from asking the same thing a second time
+  stopSpeak(); const p = S.prog[id] = S.prog[id] || {}, heard = staged ? S.done.has(id) : !!(p.pieces && p.pieces.listen); p.asked = true; save(); S.focus = id; S.intro = false; const c = mk('div', 'tcard card-art');
+  const photo = EXHMAP[id] ? EXH_IMG(id) : dexImg(id);
+  c.innerHTML = `<div class="stage">${icoTag(id)}${photo ? `<img class="real" src="${photo}" alt="" onerror="this.remove()">` : ''}</div><div class="body"><div class="tag"><b>${esc(t('nations')[e.nation])}</b></div><h3>${esc(L(e.name))}</h3></div>`; put(c);
   if (heard) offerNext(id, 'listen'); else askCurious(id);
-  log('QI met free exhibit: ' + id); return true;
+  log('QI met exhibit: ' + id + (staged ? ' (staged)' : '')); return true;
 }
 function askCurious(id) {
   const c = mk('div', 'tcard card-nudge'); c.appendChild(mk('div', 'ntxt', esc(t('q')))); const row = mk('div', 'acts');
-  row.appendChild(mkBtn(t('no'), 'weak', () => { c.remove(); stopSpeak(); const m = t('laterOk'); addMsg('qa', m); speak(m, null, voiceOf(id)); })); row.appendChild(mkBtn(t('yes'), 'primary', () => { c.remove(); stopSpeak(); explainFree(id); })); c.appendChild(row); put(c); speak(t('q'), null, voiceOf(id));
+  const staged = !EXHMAP[id] && !!ART[id];
+  row.appendChild(mkBtn(t('no'), 'weak', () => { c.remove(); stopSpeak(); const m = t('laterOk'); addMsg('qa', m); speak(m, null, voiceOf(id)); }));
+  row.appendChild(mkBtn(t('yes'), 'primary', () => { c.remove(); stopSpeak(); if (staged) { S.near = S.last = id; setState('explain'); openChat(id); } else explainFree(id); })); c.appendChild(row); put(c); speak(t('q'), null, voiceOf(id));
 }
 async function explainFree(id) {
-  const e = EXHMAP[id]; if (!e) return; S.focus = id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; let lines = null;
+  const e = exhOf(id); if (!e) return; S.focus = id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; let lines = null;
   if (llmOn()) { const ty = addMsg('qa typing', '···'); lines = await getNarration(id); ty.remove(); if (S.introTok !== tok) return; }
   narrateLines(id, lines || [L(e.note)], () => { if (S.introTok === tok) S.intro = false; addPiece(id, 'listen'); setTimeout(() => offerNext(id, 'listen'), 500); }, tok);
 }
@@ -1961,6 +1970,6 @@ $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
 
 </script>
-<script type="module" src="world.js?v=20261201a"></script>
+<script type="module" src="world.js?v=20261202a"></script>
 </body>
 </html>
