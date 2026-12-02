@@ -353,7 +353,7 @@ import * as THREE from './vendor/three/three.module.js';
     let tries = 0; const go = () => { if (window.qiIntroduce && qiIntroduce(id)) { shownAt[id] = performance.now(); return; } if (++tries < 60 && (tries < 14 || dwell.id === id)) setTimeout(go, 500); else { delete shownAt[id]; log('intro skipped (QI busy): ' + id); } };
     if (fresh) { setTimeout(() => { try { stopSpeak(); } catch (x) {} go(); }, 900); } else go();
   }
-  function updateAgentLink(dt) {
+  function updateAgentLink(dt, realDt = dt) {
     camera.getWorldDirection(FWD); if (renderer.xr.isPresenting) camera.getWorldPosition(HP); else HP.set(P.x, EYE, P.z);
     let nearest = null, nd = 1e9, gazeId = null, gazeAng = 1e9;
     for (const id of Object.keys(STN)) { const a = STN[id], d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; nearest = id; } const sc = gazeScore(a.x, ART_Y, a.z, MAIN_R, .2); if (d < GAZE_R && sc < 1 && sc < gazeAng) { gazeAng = sc; gazeId = id; } }
@@ -368,7 +368,7 @@ import * as THREE from './vendor/three/three.module.js';
     // free-browsing exhibits: look at one for ~1.6 s and QI introduces it
     let best = null, ba = 1e9; const free = S.view === 'agent' && !gz && (!S.started || S.chatMini || ['idle', 'observe', 'cooldown', 'quiet'].includes(S.state));
     if (free) for (const it of ITEMS.concat(S.started ? [] : STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const sc = gazeScore(it.x, it.y, it.z, it.r || .6, d > 8 ? .12 : .17); if (sc < 1 && sc < ba) { ba = sc; best = it; } }
-    if (best && best.id === dwell.id) dwell.t += dt; else { dwell.id = best ? best.id : null; dwell.t = 0; }
+    if (best && best.id === dwell.id) dwell.t += realDt; else { dwell.id = best ? best.id : null; dwell.t = 0; }
     if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000; if (dwell.t > 1.6 && (!shownAt[best.id] || performance.now() - shownAt[best.id] > 600000)) showItemCard(best.id); }
     const xh = $('#xhair'); const thr = threshold(); xh.classList.toggle('on', gz || !!best);
     xh.style.setProperty('--gz', gz ? (S.state === 'observe' ? Math.min(100, S.gazeMs / thr * 100) : (['signal', 'guide', 'question'].includes(S.state) ? 100 : 0)) : (best ? Math.min(100, dwell.t / 1.6 * 100) : 0));
@@ -489,7 +489,7 @@ import * as THREE from './vendor/three/three.module.js';
   /* ------------------------------------------------------------ loop */
   let last = performance.now(), tAcc = 0, frames = 0;
   function loop(now) {
-    const xr = renderer.xr.isPresenting; const dt = Math.min(.05, (now - last) / 1000); last = now; tAcc += dt;
+    const xr = renderer.xr.isPresenting; const dt = Math.min(.05, (now - last) / 1000), realDt = Math.min(.4, (now - last) / 1000); last = now; tAcc += dt;   // realDt: wall-clock time for "look for 1.6 s", so slow devices don't need to stare longer
     if (S.set.lang !== lastLang) { lastLang = S.set.lang; refreshPlates(); }
     if (S.view === 'agent' && !document.hidden) {
       const run = keys.ShiftLeft || keys.ShiftRight, sp = (run ? 8 : 4.4) * dt; let f = 0, r = 0; if (keys.KeyW || keys.ArrowUp) f += 1; if (keys.KeyS || keys.ArrowDown) f -= 1; if (keys.KeyD || keys.ArrowRight) r += 1; if (keys.KeyA || keys.ArrowLeft) r -= 1;
@@ -502,7 +502,7 @@ import * as THREE from './vendor/three/three.module.js';
     camera.updateMatrixWorld();
     for (const id of Object.keys(ARTW)) { const w = ARTW[id]; if (!w.fixed) w.group.position.y = w.y0 + Math.sin(tAcc * 1.4 + STN[id].z) * .04; if (w.billboard) w.billboard.rotation.y = Math.atan2(P.x - w.group.position.x, P.z - w.group.position.z); else if (w.base) w.base.rotation.y += dt * .5; }
     /* artifacts stay still (museum objects don't spin) */
-    updateAgentLink(dt);
+    updateAgentLink(dt, realDt);
     const nx = document.body.classList.contains('demo') && S.started && S.view === 'agent' ? nextPending() : null; if (nx && Math.hypot(STN[nx].x - P.x, STN[nx].z - P.z) > 4.2) placeDots(pathTo(nx, P.x, P.z), tAcc); else placeDots([[0, 0], [0, 0]], tAcc);
     if (!xr) { updateHud(); drawMap(); } updateVRPanel(xr, dt); renderer.render(scene, camera); if (++frames === 40 && window.bootDone) bootDone();
   }
