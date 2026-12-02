@@ -934,7 +934,7 @@ const speechEst = txt => Math.max(1400, txt.length * ({ en: 62, ko: 105, ja: 120
    Runs in tts-worker.js so the 3D/WebXR frame loop is never blocked. English, Korean and Japanese (one shared voice); any failure falls back to the old path (ElevenLabs → browser voices).
    URL flags: ?tts=off (disable) · ?tts=wasm (skip WebGPU) · ?tts=now (start loading immediately). Notice + license: Settings → voice check, licenses/, THIRD_PARTY_NOTICES.md */
 const LOCAL = { st: /[?&]tts=off\b/.test(location.search) ? 'off' : 'idle', w: null, backend: '', prog: 0, rtf: 0, err: '', rid: 0, h: {}, total: 0 };   // st: idle | loading | ready | failed | off
-const QI_BUILD = '20261202d';   // shown in Settings → voice check, so you can tell which version a device is running
+const QI_BUILD = '20261202e';   // shown in Settings → voice check, so you can tell which version a device is running
 const LOCAL_MSG = {
   loading: { en: 'Downloading the new on-device voice (about 400 MB). QI keeps the current voice until it is ready.', ko: '기기 안에서 말하는 새 목소리를 내려받는 중이에요 (약 400MB). 준비될 때까지는 지금 목소리로 말해요.', ja: '端末内で話す新しい音声をダウンロード中です（約400MB）。準備ができるまで今の音声で話します。', zh: '正在下载设备内置的新语音（约400MB）。准备好之前继续使用当前语音。' },
   ready: { en: 'The new on-device voice is ready. QI speaks with it from now on.', ko: '새 목소리가 준비됐어요. 지금부터 이 목소리로 말해요.', ja: '新しい音声の準備ができました。これからこの音声で話します。', zh: '新语音已准备好，从现在起使用它。' },
@@ -1913,22 +1913,21 @@ function menuChips(id) {
   if (llmOn()) items.push([t('chipMore'), () => { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); }], [t('chipMade'), () => { addMsg('me', t('chipMade')); llmAnswer(t('chipMade'), id); }]);
   chipRow(items);
 }
-function qiIntroduce(id) {   // first look at any exhibit: QI asks first ("curious?"), explains only on yes, then the Dex-pieces card + next-step chips
-  // exhOf: the five staged artifacts (gogu/baek/absent/gaya/silla) have no EXHMAP entry — before 2026-12-02 they were silently skipped here
-  const e = exhOf(id); if (!e || !S.started || S.view !== 'agent') return false; if (!['idle', 'observe', 'cooldown', 'quiet'].includes(S.state) || (S.speaking && !S.intro && !S.idleTalk)) return false;
-  const staged = !EXHMAP[id] && !!ART[id];
-  if (staged) { S.near = S.last = id; setState('cooldown'); phone.dataset.watch = '0'; }   // keep the observe → signal → question flow from asking the same thing a second time
-  stopSpeak(); const p = S.prog[id] = S.prog[id] || {}, heard = staged ? S.done.has(id) : !!(p.pieces && p.pieces.listen); p.asked = true; save(); S.focus = id; S.intro = false; const c = mk('div', 'tcard card-art');
+function qiIntroduce(id) {   // look at ANY exhibit ~1.6 s → QI asks "Curious about this one?" → yes → explainFree. All 32 exhibits the same, Start pressed or not.
+  // 2026-12-02 (user decision): there are no "main" artifacts any more — it is all free browsing. The old special path for gogu/baek/absent/gaya/silla
+  // (story screen + state 'explain') left QI deaf to every other exhibit afterwards, and the hidden state check here was why.
+  const e = exhOf(id); if (!e || !S.started || S.view !== 'agent') return false; if (S.speaking && !S.intro && !S.idleTalk) return false;
+  stopSpeak(); const p = S.prog[id] = S.prog[id] || {}, heard = !!(p.pieces && p.pieces.listen); p.asked = true; save(); S.focus = id; S.intro = false; const c = mk('div', 'tcard card-art');
   const photo = EXHMAP[id] ? EXH_IMG(id) : dexImg(id);
   c.innerHTML = `<div class="stage">${icoTag(id)}${photo ? `<img class="real" src="${photo}" alt="" onerror="this.remove()">` : ''}</div><div class="body"><div class="tag"><b>${esc(t('nations')[e.nation])}</b></div><h3>${esc(L(e.name))}</h3></div>`; put(c);
   if (heard) offerNext(id, 'listen'); else askCurious(id);
-  log('QI met exhibit: ' + id + (staged ? ' (staged)' : '')); return true;
+  log('QI met exhibit: ' + id); return true;
 }
 function askCurious(id) {
   const c = mk('div', 'tcard card-nudge'); c.appendChild(mk('div', 'ntxt', esc(t('q')))); const row = mk('div', 'acts');
-  const staged = !EXHMAP[id] && !!ART[id];
   row.appendChild(mkBtn(t('no'), 'weak', () => { c.remove(); stopSpeak(); const m = t('laterOk'); addMsg('qa', m); speak(m, null, voiceOf(id)); }));
-  row.appendChild(mkBtn(t('yes'), 'primary', () => { c.remove(); stopSpeak(); if (staged) { S.near = S.last = id; setState('explain'); openChat(id); } else explainFree(id); })); c.appendChild(row); put(c); speak(t('q'), null, voiceOf(id));
+  row.appendChild(mkBtn(t('yes'), 'primary', () => { c.remove(); stopSpeak(); explainFree(id); }));   // same for every exhibit: QI explains right here in the chat thread
+  c.appendChild(row); put(c); speak(t('q'), null, voiceOf(id));
 }
 async function explainFree(id) {
   const e = exhOf(id); if (!e) return; S.focus = id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; let lines = null;
@@ -1970,6 +1969,6 @@ $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
 
 </script>
-<script type="module" src="world.js?v=20261202d"></script>
+<script type="module" src="world.js?v=20261202e"></script>
 </body>
 </html>

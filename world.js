@@ -337,9 +337,9 @@ import * as THREE from './vendor/three/three.module.js';
   $('#hud-lab').onclick = () => $('#lab').classList.toggle('open');
 
   /* ------------------------------------------------------------ gaze / proximity → phone app */
-  const GAZE_R = 9.5, ITEM_R = 12.5;   // reach (m) for station gaze / free-browse items: the corridor centre is 7 m from the stations and 11.6 m from the wall cases
-  const MAIN_R = .8;   // the five main artifacts are about 1.5 m tall/wide inside their case
-  const STAGED = Object.keys(STN).map(id => ({ id, nation: (ART[id] && ART[id].nation) || id, x: STN[id].x, y: ART_Y, z: STN[id].z, r: MAIN_R, staged: true }));
+  const ITEM_R = 12.5;   // reach (m) for gazing at an exhibit: the corridor centre is 11.6 m from the wall cases
+  const MAIN_R = .8;   // the five pieces in the tall cases (gogu/baek/absent/gaya/silla) are about 1.5 m tall/wide
+  const STAGED = Object.keys(STN).map(id => ({ id, nation: (ART[id] && ART[id].nation) || id, x: STN[id].x, y: ART_Y, z: STN[id].z, r: MAIN_R }));   // gazed at exactly like every other exhibit
   const FWD = new THREE.Vector3(); const dwell = { id: null, t: 0 }; const shownAt = {}; let cardTimer = 0;
   const HP = new THREE.Vector3(); const angTo = (x, y, z) => { const cx = x - HP.x, cy = y - HP.y, cz = z - HP.z, len = Math.hypot(cx, cy, cz); return Math.acos(Math.min(1, Math.max(-1, (FWD.x * cx + FWD.y * cy + FWD.z * cz) / len))); };
   // How well the crosshair is on an object: < 1 means "on it". Counts the object's real size, so standing close and looking at
@@ -355,27 +355,20 @@ import * as THREE from './vendor/three/three.module.js';
   }
   function updateAgentLink(dt, realDt = dt) {
     camera.getWorldDirection(FWD); if (renderer.xr.isPresenting) camera.getWorldPosition(HP); else HP.set(P.x, EYE, P.z);
-    let nearest = null, nd = 1e9, gazeId = null, gazeAng = 1e9;
-    for (const id of Object.keys(STN)) { const a = STN[id], d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; nearest = id; } const sc = gazeScore(a.x, ART_Y, a.z, MAIN_R, .2); if (d < GAZE_R && sc < 1 && sc < gazeAng) { gazeAng = sc; gazeId = id; } }
-    const okState = S.started && S.view === 'agent' && ['idle', 'observe', 'cooldown', 'quiet'].includes(S.state);
-    if (okState) { const cur = S.near; let want = cur; const dCur = cur && STN[cur] ? Math.hypot(STN[cur].x - P.x, STN[cur].z - P.z) : 1e9;
-      if (gazeId && gazeId !== cur) want = gazeId;   // what the visitor is looking at wins over what is merely closest
-      else if (cur && dCur < 10 && !(nearest !== cur && nd < 4.2 && dCur > nd + 3)) want = cur; else want = nd < 6.5 ? nearest : null;
-      if (want !== cur) setNear(want); }
-    if (S.near && STN[S.near] && ['signal', 'guide', 'question'].includes(S.state) && Math.hypot(STN[S.near].x - P.x, STN[S.near].z - P.z) > 11) softWithdraw();
-    const gz = !!(gazeId && S.near === gazeId && S.view === 'agent' && !document.hidden);
-    if (gz !== S.worldGaze) { S.worldGaze = gz; log(gz ? 'view locked on artifact' : 'view left artifact'); renderLab(); }
-    // every exhibit — the five main ones too — works the same: look at it for ~1.6 s (the crosshair ring fills) and QI asks "Curious about this one?"
-    // (2026-12-02: the main five used to wait 4 s+ with an empty ring, then ask the visitor to press F, then give up — QI never asked)
-    let best = null, ba = 1e9; const free = S.view === 'agent' && (!S.started || S.chatMini || ['idle', 'observe', 'cooldown', 'quiet'].includes(S.state));
-    if (free) for (const it of ITEMS.concat(STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const sc = gazeScore(it.x, it.y, it.z, it.r || .6, d > 8 ? .12 : .17); if (sc < 1 && sc < ba) { ba = sc; best = it; } }
-    if (best && best.id === dwell.id) dwell.t += realDt; else { dwell.id = best ? best.id : null; dwell.t = 0; }
-    if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000; if (dwell.t > 1.6 && (!shownAt[best.id] || performance.now() - shownAt[best.id] > 600000)) showItemCard(best.id); }
-    const xh = $('#xhair'); xh.classList.toggle('on', gz || !!best);
+    // FREE BROWSING — ONE RULE FOR ALL 32 EXHIBITS (user decision 2026-12-02: there are no "main" artifacts):
+    // look at any exhibit for ~1.6 s → the crosshair ring fills → QI asks "Curious about this one?". Start pressed or not, whatever QI did before.
+    // (Removed here: the old walk-near → observe → signal → "press F" flow for the five former main pieces. It filled no ring, never asked
+    //  with a mouse, and after its story screen QI ignored every other exhibit.)
+    if (S.worldGaze) { S.worldGaze = false; renderLab(); }
+    let best = null, ba = 1e9;
+    if (S.view === 'agent' && !document.hidden) for (const it of ITEMS.concat(STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const sc = gazeScore(it.x, it.y, it.z, it.r || .6, d > 8 ? .12 : .17); if (sc < 1 && sc < ba) { ba = sc; best = it; } }
+    if (best && best.id === dwell.id) dwell.t += realDt; else { dwell.id = best ? best.id : null; dwell.t = 0; dwell.fired = false; }
+    // once per look: look away and back and QI asks again — except right after it already asked about the very same exhibit (30 s), so it doesn't cut its own explanation
+    if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000; if (dwell.t > 1.6 && !dwell.fired && !(shownAt[best.id] && performance.now() - shownAt[best.id] < 30000)) { dwell.fired = true; showItemCard(best.id); } }
+    const xh = $('#xhair'); xh.classList.toggle('on', !!best);
     xh.style.setProperty('--gz', best ? Math.min(100, dwell.t / 1.6 * 100) : 0);
-    for (const id of Object.keys(ARTW)) { const w = ARTW[id], isNear = S.near === id; let target = 0.0; if (isNear) target = S.state === 'observe' ? .5 : (['signal', 'guide', 'question', 'explain'].includes(S.state) ? 1.6 : .8); w.light.intensity += (target * 5 - w.light.intensity) * Math.min(1, dt * 4);
+    for (const id of Object.keys(ARTW)) { const w = ARTW[id], isNear = S.focus === id; let target = 0.0; if (isNear) target = S.intro ? 1.6 : .8; w.light.intensity += (target * 5 - w.light.intensity) * Math.min(1, dt * 4);
       const pulse = isNear && S.state === 'guide' ? 1 + S.lvl * .25 : 1; w.group.scale.setScalar(pulse); if (w.billboard) w.billboard.material.uniforms.glow.value = isNear ? S.lvl + .3 : 0; }
-    return { nearest, nd };
   }
 
   /* ------------------------------------------------------------ HUD + minimap */
