@@ -365,13 +365,14 @@ import * as THREE from './vendor/three/three.module.js';
     if (S.near && STN[S.near] && ['signal', 'guide', 'question'].includes(S.state) && Math.hypot(STN[S.near].x - P.x, STN[S.near].z - P.z) > 11) softWithdraw();
     const gz = !!(gazeId && S.near === gazeId && S.view === 'agent' && !document.hidden);
     if (gz !== S.worldGaze) { S.worldGaze = gz; log(gz ? 'view locked on artifact' : 'view left artifact'); renderLab(); }
-    // free-browsing exhibits: look at one for ~1.6 s and QI introduces it
-    let best = null, ba = 1e9; const free = S.view === 'agent' && !gz && (!S.started || S.chatMini || ['idle', 'observe', 'cooldown', 'quiet'].includes(S.state));
-    if (free) for (const it of ITEMS.concat(S.started ? [] : STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const sc = gazeScore(it.x, it.y, it.z, it.r || .6, d > 8 ? .12 : .17); if (sc < 1 && sc < ba) { ba = sc; best = it; } }
+    // every exhibit — the five main ones too — works the same: look at it for ~1.6 s (the crosshair ring fills) and QI asks "Curious about this one?"
+    // (2026-12-02: the main five used to wait 4 s+ with an empty ring, then ask the visitor to press F, then give up — QI never asked)
+    let best = null, ba = 1e9; const free = S.view === 'agent' && (!S.started || S.chatMini || ['idle', 'observe', 'cooldown', 'quiet'].includes(S.state));
+    if (free) for (const it of ITEMS.concat(STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const sc = gazeScore(it.x, it.y, it.z, it.r || .6, d > 8 ? .12 : .17); if (sc < 1 && sc < ba) { ba = sc; best = it; } }
     if (best && best.id === dwell.id) dwell.t += realDt; else { dwell.id = best ? best.id : null; dwell.t = 0; }
     if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000; if (dwell.t > 1.6 && (!shownAt[best.id] || performance.now() - shownAt[best.id] > 600000)) showItemCard(best.id); }
-    const xh = $('#xhair'); const thr = threshold(); xh.classList.toggle('on', gz || !!best);
-    xh.style.setProperty('--gz', gz ? (S.state === 'observe' ? Math.min(100, S.gazeMs / thr * 100) : (['signal', 'guide', 'question'].includes(S.state) ? 100 : 0)) : (best ? Math.min(100, dwell.t / 1.6 * 100) : 0));
+    const xh = $('#xhair'); xh.classList.toggle('on', gz || !!best);
+    xh.style.setProperty('--gz', best ? Math.min(100, dwell.t / 1.6 * 100) : 0);
     for (const id of Object.keys(ARTW)) { const w = ARTW[id], isNear = S.near === id; let target = 0.0; if (isNear) target = S.state === 'observe' ? .5 : (['signal', 'guide', 'question', 'explain'].includes(S.state) ? 1.6 : .8); w.light.intensity += (target * 5 - w.light.intensity) * Math.min(1, dt * 4);
       const pulse = isNear && S.state === 'guide' ? 1 + S.lvl * .25 : 1; w.group.scale.setScalar(pulse); if (w.billboard) w.billboard.material.uniforms.glow.value = isNear ? S.lvl + .3 : 0; }
     return { nearest, nd };
