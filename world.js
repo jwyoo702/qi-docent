@@ -204,10 +204,10 @@ import * as THREE from './vendor/three/three.module.js';
     else if (kind === 'free') { vitrine(x, z, 1.5, .9, 1.9, th.frame); g.position.set(x, ART_Y, z); }
     else if (kind === 'hex') { hexCase(x, z, yaw); g.position.set(x, ART_Y, z); s = 1.25; }
     else if (kind === 'table') { box(2.7, .9, 1.4, x, .45, z, BLACK); box(2.8, .06, 1.5, x, .93, z, TRIM); add(new THREE.Mesh(new THREE.BoxGeometry(2.55, .02, 1.25), GLASS), x, 1.0, z); OBST.push({ x0: x - 1.65, x1: x + 1.65, z0: z - 1, z1: z + 1 });
-      const m = plateFor(scene, id, 2.2, { tint: '#d8d8d8' }); m.rotation.x = -Math.PI / 2; m.position.set(x, 1.02, z); m.rotation.z = yaw; const scr = new THREE.Mesh(new THREE.PlaneGeometry(.9, .45), new THREE.MeshBasicMaterial({ color: '#3a7a9a' })); scr.rotation.x = -Math.PI / 2 + .35; add(scr, x, 1.0, z + .85); { const tg = new THREE.Group(); tg.position.set(x - .55, 1.75, z - .1); scene.add(tg); iconFor(tg, id, 1.3, { shadow: true, shadowY: -.72 }); m.position.x += .5; } ITEMS.push({ id, nation: e.nation, x, y: 1.0, z }); return; }
+      const m = plateFor(scene, id, 2.2, { tint: '#d8d8d8' }); m.rotation.x = -Math.PI / 2; m.position.set(x, 1.02, z); m.rotation.z = yaw; const scr = new THREE.Mesh(new THREE.PlaneGeometry(.9, .45), new THREE.MeshBasicMaterial({ color: '#3a7a9a' })); scr.rotation.x = -Math.PI / 2 + .35; add(scr, x, 1.0, z + .85); { const tg = new THREE.Group(); tg.position.set(x - .55, 1.75, z - .1); scene.add(tg); iconFor(tg, id, 1.3, { shadow: true, shadowY: -.72 }); m.position.x += .5; } ITEMS.push({ id, nation: e.nation, x, y: 1.3, z, r: 1.3 }); return; }   // r: how big it looks (m) — the table, the rubbing and the floating icon all count
     else if (kind === 'podium') { box(2.2, .5, 2.2, x, .25, z, BLACK); OBST.push({ x0: x - 1.6, x1: x + 1.6, z0: z - 1.6, z1: z + 1.6 }); g.position.set(x, 1.85, z); s = 2.6; y = 1.85; }
     else if (kind === 'wallcase') { /* big wall case (north wall of Silla) */ g.position.set(x, 2.2, z); s = 7; y = 2.2; const f = new THREE.Mesh(new THREE.BoxGeometry(8.2, 3.9, .3), BLACK); f.position.set(x, 2.2, z - .22); scene.add(f); }
-    scene.add(g); const hasShadow = kind === 'free' || kind === 'hex' || kind === 'podium'; iconFor(g, id, s * (kind === 'wallcase' ? .62 : .98), { clamp: kind === 'niche' ? .3 : kind === 'wallcase' ? .35 : kind === 'hex' ? .5 : .65, fallback: () => plateFor(g, id, s), shadow: hasShadow, shadowY: kind === 'free' ? -.9 : kind === 'hex' ? -.9 : -1.35, dy: kind === 'wallcase' ? -.3 : 0 }); ITEMS.push({ id, nation: e.nation, x, y, z });
+    scene.add(g); const hasShadow = kind === 'free' || kind === 'hex' || kind === 'podium'; iconFor(g, id, s * (kind === 'wallcase' ? .62 : .98), { clamp: kind === 'niche' ? .3 : kind === 'wallcase' ? .35 : kind === 'hex' ? .5 : .65, fallback: () => plateFor(g, id, s), shadow: hasShadow, shadowY: kind === 'free' ? -.9 : kind === 'hex' ? -.9 : -1.35, dy: kind === 'wallcase' ? -.3 : 0 }); ITEMS.push({ id, nation: e.nation, x, y, z, r: kind === 'wallcase' ? 2.4 : Math.max(.6, s * .5) });
   }
   const PI2 = Math.PI / 2;
   // Goguryeo (105): niches along both walls, free cases, a low table with the stele rubbing
@@ -338,9 +338,13 @@ import * as THREE from './vendor/three/three.module.js';
 
   /* ------------------------------------------------------------ gaze / proximity → phone app */
   const GAZE_R = 9.5, ITEM_R = 12.5;   // reach (m) for station gaze / free-browse items: the corridor centre is 7 m from the stations and 11.6 m from the wall cases
-  const STAGED = Object.keys(STN).map(id => ({ id, nation: (ART[id] && ART[id].nation) || id, x: STN[id].x, y: ART_Y, z: STN[id].z, staged: true }));
+  const MAIN_R = .8;   // the five main artifacts are about 1.5 m tall/wide inside their case
+  const STAGED = Object.keys(STN).map(id => ({ id, nation: (ART[id] && ART[id].nation) || id, x: STN[id].x, y: ART_Y, z: STN[id].z, r: MAIN_R, staged: true }));
   const FWD = new THREE.Vector3(); const dwell = { id: null, t: 0 }; const shownAt = {}; let cardTimer = 0;
   const HP = new THREE.Vector3(); const angTo = (x, y, z) => { const cx = x - HP.x, cy = y - HP.y, cz = z - HP.z, len = Math.hypot(cx, cy, cz); return Math.acos(Math.min(1, Math.max(-1, (FWD.x * cx + FWD.y * cy + FWD.z * cz) / len))); };
+  // How well the crosshair is on an object: < 1 means "on it". Counts the object's real size, so standing close and looking at
+  // its edge still counts (was: only within ~10° of its centre point, which missed close-up looks at the edge of a big piece).
+  const gazeScore = (x, y, z, r, minAng) => { const len = Math.hypot(x - HP.x, y - HP.y, z - HP.z); return angTo(x, y, z) / Math.max(minAng, Math.asin(Math.min(.95, r / Math.max(len, .01)))); };
   function showItemCard(id) {   // no corner card any more: QI explains in the chat thread
     const e = typeof exhOf === 'function' ? exhOf(id) : EXHMAP[id]; if (!e) return; shownAt[id] = performance.now();
     if (!S.prog[id]) { S.prog[id] = { seen: true }; save(); log('seen: ' + id); }
@@ -352,7 +356,7 @@ import * as THREE from './vendor/three/three.module.js';
   function updateAgentLink(dt) {
     camera.getWorldDirection(FWD); if (renderer.xr.isPresenting) camera.getWorldPosition(HP); else HP.set(P.x, EYE, P.z);
     let nearest = null, nd = 1e9, gazeId = null, gazeAng = 1e9;
-    for (const id of Object.keys(STN)) { const a = STN[id], d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; nearest = id; } const ang = angTo(a.x, ART_Y, a.z); if (d < GAZE_R && ang < .2 && ang < gazeAng) { gazeAng = ang; gazeId = id; } }
+    for (const id of Object.keys(STN)) { const a = STN[id], d = Math.hypot(a.x - P.x, a.z - P.z); if (d < nd) { nd = d; nearest = id; } const sc = gazeScore(a.x, ART_Y, a.z, MAIN_R, .2); if (d < GAZE_R && sc < 1 && sc < gazeAng) { gazeAng = sc; gazeId = id; } }
     const okState = S.started && S.view === 'agent' && ['idle', 'observe', 'cooldown', 'quiet'].includes(S.state);
     if (okState) { const cur = S.near; let want = cur; const dCur = cur && STN[cur] ? Math.hypot(STN[cur].x - P.x, STN[cur].z - P.z) : 1e9;
       if (gazeId && gazeId !== cur) want = gazeId;   // what the visitor is looking at wins over what is merely closest
@@ -363,7 +367,7 @@ import * as THREE from './vendor/three/three.module.js';
     if (gz !== S.worldGaze) { S.worldGaze = gz; log(gz ? 'view locked on artifact' : 'view left artifact'); renderLab(); }
     // free-browsing exhibits: look at one for ~1.6 s and QI introduces it
     let best = null, ba = 1e9; const free = S.view === 'agent' && !gz && (!S.started || S.chatMini || ['idle', 'observe', 'cooldown', 'quiet'].includes(S.state));
-    if (free) for (const it of ITEMS.concat(S.started ? [] : STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const ang = angTo(it.x, it.y, it.z); if (ang < (d > 8 ? .12 : .17) && ang < ba) { ba = ang; best = it; } }
+    if (free) for (const it of ITEMS.concat(S.started ? [] : STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const sc = gazeScore(it.x, it.y, it.z, it.r || .6, d > 8 ? .12 : .17); if (sc < 1 && sc < ba) { ba = sc; best = it; } }
     if (best && best.id === dwell.id) dwell.t += dt; else { dwell.id = best ? best.id : null; dwell.t = 0; }
     if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000; if (dwell.t > 1.6 && (!shownAt[best.id] || performance.now() - shownAt[best.id] > 600000)) showItemCard(best.id); }
     const xh = $('#xhair'); const thr = threshold(); xh.classList.toggle('on', gz || !!best);
