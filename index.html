@@ -171,7 +171,7 @@ body:not(.demo) #simbar, body:not(.demo) #hud-lab, body:not(.demo) #labopen, bod
 .sheet.open { transform:none; } .sheet h3 { margin:6px 0 14px; font-size:19px; letter-spacing:-.3px; } .grab { position:sticky; top:-14px; z-index:3; height:26px; margin:-14px -24px 0; border-radius:inherit; background:linear-gradient(#D1D6DB,#D1D6DB) center 12px / 40px 4px no-repeat, #fff; }
 #scrim { position:absolute; inset:0; background:rgba(0,0,0,.28); opacity:0; pointer-events:none; transition:opacity .3s; z-index:39; } #scrim.on { opacity:1; pointer-events:auto; }
 .row { display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--line); gap:12px; font-size:15px; } .row:last-child { border-bottom:0; }
-.row small { display:block; color:var(--mut); font-size:12px; margin-top:2px; line-height:1.4; max-width:215px; }
+.row small { display:block; color:var(--mut); font-size:12px; margin-top:2px; line-height:1.4; max-width:215px; } .vrow small { max-width:none; } .vrow a { color:#3182F6; text-decoration:none; }
 .seg { display:inline-flex; background:var(--chip); border-radius:12px; padding:3px; flex-wrap:wrap; } .seg button { padding:6px 10px; border-radius:9px; font-size:12.5px; font-weight:600; color:var(--mut); } .seg button.on { background:#fff; color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.12); }
 select { font:inherit; font-size:13px; padding:7px 8px; border-radius:10px; border:1px solid var(--line); background:#fff; max-width:170px; }
 #voicecheck { display:flex; flex-direction:column; gap:6px; } .vc { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:14px; background:var(--chip); font-size:13px; }
@@ -531,7 +531,8 @@ button:focus-visible, input:focus-visible { outline:2px solid var(--primary-mid)
     <div class="row"><span data-i18n="sensor"><small data-i18n="sensord"></small></span><button class="sw" id="sw-sensor"></button></div>
     <div class="row"><span data-i18n="quiet"><small data-i18n="quietd"></small></span><button class="sw" id="sw-quiet"></button></div>
     <div class="row"><span data-i18n="tasteRow"></span><button class="b48 weak" id="btn-taste" style="flex:none;height:40px;padding:0 16px;font-size:14px" data-i18n="seeCard"></button></div>
-    <div class="row"><span data-i18n="resetd"><small id="learnsum"></small></span><button class="dangerbtn" id="btn-reset" data-i18n="reset"></button></div></div>
+    <div class="row"><span data-i18n="resetd"><small id="learnsum"></small></span><button class="dangerbtn" id="btn-reset" data-i18n="reset"></button></div>
+    <div class="row vrow"><span><span id="vrow-title"></span><small id="vrow-status"></small><small id="vrow-note"></small></span></div></div>
 </div>
 </div>
 
@@ -910,7 +911,23 @@ function assignVoices(lang) {   // explicit per-character picks first, then auto
   VASSIGN = { key, map }; return map;
 }
 function bestVoice(lang, gender, allowPick, id) { const m = assignVoices(lang); return (id && m[id]) || null; }
-function renderVoiceCheck() { try { _renderVoiceCheck(); } catch (e) { /* called once before the voice profiles exist; the settings sheet renders it again */ } }
+function renderVoiceCheck() { try { renderVoiceRow(); } catch (e) {} try { _renderVoiceCheck(); } catch (e) { /* called once before the voice profiles exist; the settings sheet renders it again */ } }
+// Settings → "목소리" row (2026-12-06): which voice QI uses right now, the required AI-generated-voice notice + licence link, and the build number.
+const VROW = {
+  title: { en: 'Voice', ko: '목소리', ja: '音声', zh: '语音' },
+  st: { ready: { en: 'New voice ready', ko: '새 목소리로 말하고 있어요', ja: '新しい音声で話しています', zh: '正在使用新语音' },
+        loading: { en: 'Preparing the new voice… {p}%', ko: '새 목소리 준비 중… {p}%', ja: '新しい音声を準備中… {p}%', zh: '正在准备新语音… {p}%' },
+        idle: { en: 'Preparing the new voice…', ko: '새 목소리 준비 중…', ja: '新しい音声を準備中…', zh: '正在准备新语音…' },
+        failed: { en: 'Using the standard voice', ko: '기본 목소리로 말하고 있어요', ja: '標準の音声で話しています', zh: '正在使用标准语音' },
+        off: { en: 'Using the standard voice', ko: '기본 목소리로 말하고 있어요', ja: '標準の音声で話しています', zh: '正在使用标准语音' } },
+  note: { en: 'All voices are AI-generated speech', ko: '모든 목소리는 AI가 만든 음성이에요', ja: 'すべての音声はAIによる合成音声です', zh: '所有语音均为AI生成' },
+  ver: { en: 'version', ko: '버전', ja: 'バージョン', zh: '版本' } };
+function renderVoiceRow() {
+  const l = S.set.lang, g = o => o[l] || o.en, ti = $('#vrow-title'); if (!ti) return;
+  const st = LOCAL_LANGS.includes(l) ? LOCAL.st : 'off';
+  ti.textContent = g(VROW.title); $('#vrow-status').textContent = g(VROW.st[st] || VROW.st.off).replace('{p}', Math.round((LOCAL.prog || 0) * 100));
+  $('#vrow-note').innerHTML = esc(g(VROW.note)) + ' · <a href="https://huggingface.co/Supertone/supertonic-3" target="_blank" rel="noopener">Supertonic 3</a> (<a href="licenses/supertonic-3-LICENSE.txt" target="_blank">OpenRAIL-M</a>) · ' + esc(g(VROW.ver)) + ' ' + QI_BUILD;
+}
 function _renderVoiceCheck() {
   const box = $('#voicecheck'); if (!box) return; const m = assignVoices(S.set.lang); box.innerHTML = '';
   const names = { qi: 'QI', baek: t('nations').baek, silla: t('nations').silla, gogu: t('nations').gogu, gaya: t('nations').gaya };
@@ -934,7 +951,7 @@ const speechEst = txt => Math.max(1400, txt.length * ({ en: 62, ko: 105, ja: 120
    Runs in tts-worker.js so the 3D/WebXR frame loop is never blocked. English, Korean and Japanese (one shared voice); any failure falls back to the old path (ElevenLabs → browser voices).
    URL flags: ?tts=off (disable) · ?tts=wasm (skip WebGPU) · ?tts=now (start loading immediately). Notice + license: Settings → voice check, licenses/, THIRD_PARTY_NOTICES.md */
 const LOCAL = { st: /[?&]tts=off\b/.test(location.search) ? 'off' : 'idle', w: null, backend: '', prog: 0, rtf: 0, err: '', rid: 0, h: {}, total: 0 };   // st: idle | loading | ready | failed | off
-const QI_BUILD = '20261206a';   // shown in Settings → voice check, so you can tell which version a device is running
+const QI_BUILD = '20261206b';   // shown in Settings → voice check, so you can tell which version a device is running
 const LOCAL_MSG = {
   loading: { en: 'Downloading the new on-device voice (about 400 MB). QI keeps the current voice until it is ready.', ko: '기기 안에서 말하는 새 목소리를 내려받는 중이에요 (약 400MB). 준비될 때까지는 지금 목소리로 말해요.', ja: '端末内で話す新しい音声をダウンロード中です（約400MB）。準備ができるまで今の音声で話します。', zh: '正在下载设备内置的新语音（约400MB）。准备好之前继续使用当前语音。' },
   ready: { en: 'The new on-device voice is ready. QI speaks with it from now on.', ko: '새 목소리가 준비됐어요. 지금부터 이 목소리로 말해요.', ja: '新しい音声の準備ができました。これからこの音声で話します。', zh: '新语音已准备好，从现在起使用它。' },
@@ -1569,7 +1586,7 @@ $('#btn-menu').onclick = e => { e.stopPropagation(); openSheet('sheet-menu'); };
 $('#btn-plus').onclick = e => { e.stopPropagation(); openSheet('sheet-menu'); };
 $('#m-course').onclick = () => { closeSheets(); renderCourse(); setTimeout(() => openSheet('sheet-course'), 200); };
 $('#m-dex').onclick = openDex; $('#m-card').onclick = showCard;
-$('#btn-settings').onclick = e => { e.stopPropagation(); renderLearn(); VASSIGN.key = ''; refreshVoices(); fillVoiceSelect(); openSheet('sheet-settings'); };
+$('#btn-settings').onclick = e => { e.stopPropagation(); renderLearn(); VASSIGN.key = ''; refreshVoices(); fillVoiceSelect(); try { renderVoiceRow(); } catch (e) {} openSheet('sheet-settings'); };
 $('#btn-end').onclick = e => { e.stopPropagation(); showCard(); };
 $('#labopen').onclick = e => { e.stopPropagation(); $('#lab').classList.add('open'); }; $('#labclose').onclick = () => $('#lab').classList.remove('open');
 $('#chip-free').onclick = e => { e.stopPropagation(); unlockAudio(); plan(0); };
@@ -1711,8 +1728,12 @@ function startFree(opt) {   // opt.silent: called on page open — browsers bloc
 // unless the visitor has already moved on to an exhibit.
 (function greetOnFirstTouch() {
   const go = () => { ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, go, true));
-    const g = S.greetPending; S.greetPending = null; if (!g || S.speaking || $('#msgs .tcard, #msgs .msg.me')) return;   /* the visitor already looked at an exhibit or asked something */
-    unlockAudio(); play('greet'); haptic([30], .2); speak(g); S.idleTalk = true; log('hello spoken on first touch'); };
+    const g = S.greetPending; S.greetPending = null; if (!g) return; unlockAudio(); play('greet'); haptic([30], .2);
+    // wait for the new on-device voice (it needs a few seconds to load even when it is already saved on the device) — 2026-12-06: the hello was said in the old voice
+    const t0 = performance.now(), sayIt = () => { if (S.speaking || $('#msgs .tcard, #msgs .msg.me')) return; /* the visitor already moved on to an exhibit or asked something */
+      speak(g); S.idleTalk = true; log('hello spoken (' + (LOCAL.st === 'ready' ? 'new voice' : 'standard voice, new voice ' + LOCAL.st) + ', after ' + Math.round(performance.now() - t0) + ' ms)'); };
+    const wait = () => { if (LOCAL.st === 'ready' || !LOCAL_LANGS.includes(S.set.lang) || LOCAL.st === 'off' || LOCAL.st === 'failed' || performance.now() - t0 > 20000) sayIt(); else setTimeout(wait, 200); };
+    wait(); };
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, go, true));
 })();
 function plan() { startFree(); }
@@ -1987,6 +2008,6 @@ setView('agent'); applyI18n(); renderStatus();
 startFree({ silent: true });   // 2026-12-06: QI starts with "안녕하세요, 큐아이예요." the moment the app opens (no Start button needed)
 
 </script>
-<script type="module" src="world.js?v=20261206a"></script>
+<script type="module" src="world.js?v=20261206b"></script>
 </body>
 </html>
