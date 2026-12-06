@@ -178,7 +178,7 @@ def mirror_model():
 
 
 class H(SimpleHTTPRequestHandler):
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.mjs': 'text/javascript', '.js': 'text/javascript', '.wasm': 'application/wasm'}   # 온디바이스 음성(onnxruntime-web)이 필요 — 오래된 Python 에는 없을 수 있음
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.mjs': 'text/javascript', '.js': 'text/javascript', '.wasm': 'application/wasm', '.m4a': 'audio/mp4'}   # 온디바이스 음성(onnxruntime-web)이 필요 — 오래된 Python 에는 없을 수 있음
 
     def __init__(self, *a, **k):
         super().__init__(*a, directory=ROOT, **k)

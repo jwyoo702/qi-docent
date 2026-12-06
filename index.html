@@ -951,7 +951,7 @@ const speechEst = txt => Math.max(1400, txt.length * ({ en: 62, ko: 105, ja: 120
    Runs in tts-worker.js so the 3D/WebXR frame loop is never blocked. English, Korean and Japanese (one shared voice); any failure falls back to the old path (ElevenLabs → browser voices).
    URL flags: ?tts=off (disable) · ?tts=wasm (skip WebGPU) · ?tts=now (start loading immediately). Notice + license: Settings → voice check, licenses/, THIRD_PARTY_NOTICES.md */
 const LOCAL = { st: /[?&]tts=off\b/.test(location.search) ? 'off' : 'idle', w: null, backend: '', prog: 0, rtf: 0, err: '', rid: 0, h: {}, total: 0 };   // st: idle | loading | ready | failed | off
-const QI_BUILD = '20261206b';   // shown in Settings → voice check, so you can tell which version a device is running
+const QI_BUILD = '20261206c';   // shown in Settings → voice check, so you can tell which version a device is running
 const LOCAL_MSG = {
   loading: { en: 'Downloading the new on-device voice (about 400 MB). QI keeps the current voice until it is ready.', ko: '기기 안에서 말하는 새 목소리를 내려받는 중이에요 (약 400MB). 준비될 때까지는 지금 목소리로 말해요.', ja: '端末内で話す新しい音声をダウンロード中です（約400MB）。準備ができるまで今の音声で話します。', zh: '正在下载设备内置的新语音（约400MB）。准备好之前继续使用当前语音。' },
   ready: { en: 'The new on-device voice is ready. QI speaks with it from now on.', ko: '새 목소리가 준비됐어요. 지금부터 이 목소리로 말해요.', ja: '新しい音声の準備ができました。これからこの音声で話します。', zh: '新语音已准备好，从现在起使用它。' },
@@ -980,6 +980,13 @@ function localInit() {
 }
 if (LOCAL_FLAG !== 'off') setTimeout(localInit, LOCAL_FLAG === 'now' ? 0 : 1500);   // let the 3D scene load first
 let sp = { id: 0, fbRemain: 0, fbCb: null, paused: false, ttsFails: 0 };
+// The opening hello, recorded once in the on-device voice (Supertonic 3 · F1) — plays the moment the visitor first taps, no waiting for the model (2026-12-06).
+// Used only when the text matches exactly, so editing T.hello / T.exploreFree simply falls back to live synthesis until the clip is re-recorded.
+const HELLO_CLIP = { langs: ['ko', 'en', 'ja'], els: {},
+  on() { return S.set.sound && LOCAL_FLAG !== 'off' && this.langs.includes(S.set.lang); },
+  text() { return T[S.set.lang].hello + ' ' + T[S.set.lang].exploreFree; },
+  el() { const l = S.set.lang; if (!this.els[l]) { const a = new Audio('assets/voice/hello-' + l + '.m4a?v=' + QI_BUILD); a.preload = 'auto'; this.els[l] = a; } return this.els[l]; } };
+try { if (HELLO_CLIP.on()) HELLO_CLIP.el(); } catch (e) {}
 /* speak text; calls onend when done. Falls back to a reading-speed timer when speech is off / unavailable. */
 function speak(text, onend, prof) {
   prof = prof || QIVOICE;
@@ -1003,6 +1010,11 @@ function speak(text, onend, prof) {
     };
     setTimeout(() => { if (sp.id === myId) next(); }, 60);   // small delay after cancel() avoids Chrome dropping the first utterance
   };
+  if (HELLO_CLIP.on() && text === HELLO_CLIP.text()) {   // recorded hello: instant, same voice as the rest
+    const au = HELLO_CLIP.el(); sp.audio = au; try { au.currentTime = 0; } catch (e) {}
+    au.onended = finish; au.onerror = () => { if (sp.id === myId) browser(); };
+    au.play().then(() => log('hello played (recorded new voice)')).catch(() => { if (sp.id === myId) browser(); }); return;
+  }
   // en/ko/ja + on-device voice ready: synthesize sentence by sentence in the worker and play each as it arrives
   if (S.set.sound && LOCAL_LANGS.includes(S.set.lang) && LOCAL.st === 'ready' && LOCAL.w) {
     const rid = ++LOCAL.rid, q = []; let playing = false, finished = false, played = 0, failed = false, audioSec = 0;
@@ -1731,8 +1743,8 @@ function startFree(opt) {   // opt.silent: called on page open — browsers bloc
     const g = S.greetPending; S.greetPending = null; if (!g) return; unlockAudio(); play('greet'); haptic([30], .2);
     // wait for the new on-device voice (it needs a few seconds to load even when it is already saved on the device) — 2026-12-06: the hello was said in the old voice
     const t0 = performance.now(), sayIt = () => { if (S.speaking || $('#msgs .tcard, #msgs .msg.me')) return; /* the visitor already moved on to an exhibit or asked something */
-      speak(g); S.idleTalk = true; log('hello spoken (' + (LOCAL.st === 'ready' ? 'new voice' : 'standard voice, new voice ' + LOCAL.st) + ', after ' + Math.round(performance.now() - t0) + ' ms)'); };
-    const wait = () => { if (LOCAL.st === 'ready' || !LOCAL_LANGS.includes(S.set.lang) || LOCAL.st === 'off' || LOCAL.st === 'failed' || performance.now() - t0 > 20000) sayIt(); else setTimeout(wait, 200); };
+      speak(g); S.idleTalk = true; log('hello spoken (' + (HELLO_CLIP.on() ? 'recorded new voice' : LOCAL.st === 'ready' ? 'new voice' : 'standard voice, new voice ' + LOCAL.st) + ', after ' + Math.round(performance.now() - t0) + ' ms)'); };
+    const wait = () => { if (HELLO_CLIP.on() || LOCAL.st === 'ready' || !LOCAL_LANGS.includes(S.set.lang) || LOCAL.st === 'off' || LOCAL.st === 'failed' || performance.now() - t0 > 20000) sayIt(); else setTimeout(wait, 200); };
     wait(); };
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, go, true));
 })();
@@ -2008,6 +2020,6 @@ setView('agent'); applyI18n(); renderStatus();
 startFree({ silent: true });   // 2026-12-06: QI starts with "안녕하세요, 큐아이예요." the moment the app opens (no Start button needed)
 
 </script>
-<script type="module" src="world.js?v=20261206b"></script>
+<script type="module" src="world.js?v=20261206c"></script>
 </body>
 </html>
