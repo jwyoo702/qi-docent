@@ -934,13 +934,15 @@ const speechEst = txt => Math.max(1400, txt.length * ({ en: 62, ko: 105, ja: 120
    Runs in tts-worker.js so the 3D/WebXR frame loop is never blocked. English, Korean and Japanese (one shared voice); any failure falls back to the old path (ElevenLabs → browser voices).
    URL flags: ?tts=off (disable) · ?tts=wasm (skip WebGPU) · ?tts=now (start loading immediately). Notice + license: Settings → voice check, licenses/, THIRD_PARTY_NOTICES.md */
 const LOCAL = { st: /[?&]tts=off\b/.test(location.search) ? 'off' : 'idle', w: null, backend: '', prog: 0, rtf: 0, err: '', rid: 0, h: {}, total: 0 };   // st: idle | loading | ready | failed | off
-const QI_BUILD = '20261202f';   // shown in Settings → voice check, so you can tell which version a device is running
+const QI_BUILD = '20261206a';   // shown in Settings → voice check, so you can tell which version a device is running
 const LOCAL_MSG = {
   loading: { en: 'Downloading the new on-device voice (about 400 MB). QI keeps the current voice until it is ready.', ko: '기기 안에서 말하는 새 목소리를 내려받는 중이에요 (약 400MB). 준비될 때까지는 지금 목소리로 말해요.', ja: '端末内で話す新しい音声をダウンロード中です（約400MB）。準備ができるまで今の音声で話します。', zh: '正在下载设备内置的新语音（约400MB）。准备好之前继续使用当前语音。' },
   ready: { en: 'The new on-device voice is ready. QI speaks with it from now on.', ko: '새 목소리가 준비됐어요. 지금부터 이 목소리로 말해요.', ja: '新しい音声の準備ができました。これからこの音声で話します。', zh: '新语音已准备好，从现在起使用它。' },
   failed: { en: 'The on-device voice could not be loaded, so the standard voice stays on.', ko: '새 목소리를 불러오지 못해서 기본 목소리를 계속 써요.', ja: '新しい音声を読み込めなかったため、標準の音声を使い続けます。', zh: '无法加载新语音，继续使用标准语音。' },
 };
-const localSay = k => { try { toast((LOCAL_MSG[k][S.set.lang] || LOCAL_MSG[k].en)); } catch (e) {} };
+// 2026-12-06 (user request): no pop-up about the voice download any more — the first thing a visitor hears is QI's hello.
+// The voice status (and the "AI-generated voice" notice) stays in Settings → voice check; LOCAL_MSG is still used there.
+const localSay = k => { log('on-device voice: ' + k); };
 const LOCAL_VOICE = 'F1';   // one voice for every character for now; per-gallery voices (M1–M3, F1–F2 are already loaded in the worker) are a later feature
 const LOCAL_LANGS = ['en', 'ko', 'ja'];   // Supertonic has no Chinese: zh keeps the old path
 const LOCAL_FLAG = (() => { try { return new URLSearchParams(location.search).get('tts') || ''; } catch (e) { return ''; } })();
@@ -1696,12 +1698,23 @@ function renderHero() {
 }
 
 /* ---- starting ---- */
-function startFree() {
-  unlockAudio(); play('greet'); haptic([30], .2); stopSpeak(); setView('agent');
+function startFree(opt) {   // opt.silent: called on page open — browsers block sound until the first tap/click, so the hello is shown now and spoken then
+  const silent = !!(opt && opt.silent);
+  if (!silent) { unlockAudio(); play('greet'); haptic([30], .2); } stopSpeak(); setView('agent');
   S.minutes = 0; S.free = true; S.remaining = 0; S.warned10 = false; S.done = new Set(); S.unlockedGaya = true; S.course = ['gogu', 'baek', 'absent', 'gaya', 'silla']; S.started = true; S.clockOn = false; S.near = null; S.rec = null; S.chat = null; S.quiz = null; S.puz = null; S.asks = {};
   progEl = {}; setState('idle'); renderCourse(); renderTime(); renderLab(); phone.dataset.started = '1'; $('#msgs').innerHTML = ''; removeNudge();
-  const g = t('hello') + ' ' + t('exploreFree'); addMsg('qa', g); speak(g); S.idleTalk = true; /* a look at an exhibit may cut the greeting short */ renderSim(); log('free tour started');
+  const g = t('hello') + ' ' + t('exploreFree'); addMsg('qa', g);
+  if (silent) S.greetPending = g; else { S.greetPending = null; speak(g); S.idleTalk = true; /* a look at an exhibit may cut the greeting short */ }
+  renderSim(); log('free tour started' + (silent ? ' (on open)' : ''));
 }
+// The very first tap/click/key on the page (the moment the browser allows sound): QI says the hello it already showed —
+// unless the visitor has already moved on to an exhibit.
+(function greetOnFirstTouch() {
+  const go = () => { ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, go, true));
+    const g = S.greetPending; S.greetPending = null; if (!g || S.speaking || $('#msgs .tcard, #msgs .msg.me')) return;   /* the visitor already looked at an exhibit or asked something */
+    unlockAudio(); play('greet'); haptic([30], .2); speak(g); S.idleTalk = true; log('hello spoken on first touch'); };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, go, true));
+})();
 function plan() { startFree(); }
 
 /* ---- story ---- */
@@ -1793,7 +1806,7 @@ const getCode = () => { try { return localStorage.getItem('qi_code') || ''; } ca
 (function () {   // open the app once with ?code=YOURCODE (e.g. in the Quest browser): the code is saved on that device, removed from the address bar, and never asked again
   try { const u = new URL(location.href), c = u.searchParams.get('code'); if (!c) return; localStorage.setItem('qi_code', c.trim()); u.searchParams.delete('code'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
 })();
-fetch('/api/qi/health').then(r => r.json()).then(j => { LLM.ok = !!j.ok; LLM.needCode = !!j.needCode; if (j.tts) window.QI_TTS_ENDPOINT = '/api/tts'; log('LLM ' + (LLM.ok ? 'on (' + j.model + ')' : 'off (no key)')); if (LLM.ok && S.started) addMsg('hint', t('llmOn')); }).catch(() => {});
+fetch('/api/qi/health').then(r => r.json()).then(j => { LLM.ok = !!j.ok; LLM.needCode = !!j.needCode; if (j.tts) window.QI_TTS_ENDPOINT = '/api/tts'; log('LLM ' + (LLM.ok ? 'on (' + j.model + ')' : 'off (no key)')); /* 2026-12-06: no 'AI answers are on' line in the chat — QI's hello is the first thing */ }).catch(() => {});
 function llmOn() { let e = window.QI_LLM_ENDPOINT; try { e = e || localStorage.getItem('qi_llm'); } catch (x) {} return !!(LLM.ok || e); }
 const curId = () => (S.chat && S.chat.id) || S.focus || S.near || S.last;   // the object QI is talking about right now
 const FOCUS_RULES = 'IMPORTANT RULES (they override anything above): (1) Talk ONLY about the CURRENT OBJECT. "this", "it" and "이거" mean the current object. Give information about the current object first, and only about it. (2) Never suggest, recommend or mention other objects, other kingdoms or what to see next, and never end with a question about another object or kingdom. If the visitor explicitly asks about another object, answer in one or two sentences and say you can tell more when they are standing in front of it. (3) At the end you may offer at most one short follow-up about the SAME object, or none. (4) If the visitor asks where a facility is (restroom, cafe, restaurant, shop, exit, elevator), say you do not know its exact location and point to the information desk or floor map; never invent locations or floors.';
@@ -1971,8 +1984,9 @@ $('#btn-dex').onclick = e => { e.stopPropagation(); openDex(); }; $('#dex-back')
 $('#det-talk').onclick = () => talkAbout(S.detailId); $('#btn-taste').onclick = () => { closeSheets(); showCard(); };
 $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
+startFree({ silent: true });   // 2026-12-06: QI starts with "안녕하세요, 큐아이예요." the moment the app opens (no Start button needed)
 
 </script>
-<script type="module" src="world.js?v=20261202f"></script>
+<script type="module" src="world.js?v=20261206a"></script>
 </body>
 </html>
