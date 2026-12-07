@@ -432,6 +432,8 @@ import * as THREE from './vendor/three/three.module.js';
     const m = document.createElement('canvas'); m.width = 560; m.height = 132; VR.mcv = m; VR.mtex = new THREE.CanvasTexture(m); VR.mtex.colorSpace = THREE.SRGBColorSpace;
     VR.mini = new THREE.Mesh(new THREE.PlaneGeometry(.2, .2 * 132 / 560), new THREE.MeshBasicMaterial({ map: VR.mtex, transparent: true, depthTest: false, toneMapped: false })); VR.mini.renderOrder = 999; VR.mini.visible = false; scene.add(VR.mini);
     const ret = new THREE.Mesh(new THREE.RingGeometry(.011, .015, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85, depthTest: false })); ret.position.set(0, 0, -1.6); ret.renderOrder = 998; ret.name = 'reticle'; ret.visible = false; camera.add(ret);
+    // While the headset is on the flat page isn't drawn, so its smooth scrolling never moves (the chat looked stuck: no scroll, newest messages out of sight). Jump instead.
+    const st = document.createElement('style'); st.textContent = 'body.vr-on, body.vr-on * { scroll-behavior:auto !important; }'; document.head.appendChild(st);
     const ph = document.getElementById('phone');   // any change on the real phone → repaint the VR copy
     if (ph && window.MutationObserver) { new MutationObserver(list => { if (list.some(m => m.type !== 'attributes' || m.target.getAttribute(m.attributeName) !== m.oldValue)) VR.dirty = true; }).observe(ph, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true }); ph.addEventListener('scroll', () => { VR.dirty = true; }, true); }   // (the page re-sets some attributes to the same value several times a second: those are ignored)
   })();
@@ -580,7 +582,10 @@ import * as THREE from './vendor/three/three.module.js';
   function vrTap(u, v) {
     try { unlockAudio(); } catch (e) {}
     if (VR.mode === 'text') { const x = u * VR.cv.width, y = (1 - v) * VR.cv.height, b = VR.btns.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b && b.el && b.el.isConnected) { b.el.click(); VR.sig = ''; return true; } return false; }
-    const el = elAt(u, v); if (!el) return false;
+    return clickEl(elAt(u, v));
+  }
+  function clickEl(el) {
+    if (!el || !el.isConnected) return false; try { unlockAudio(); } catch (e) {}
     if (el.id === 'askin') { const mic = document.getElementById('btn-mic'); if (mic) mic.click(); }   // no keyboard in VR: the question box starts voice input
     else if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.focus(); else el.click();
     VR.dirty = true; VR.sig = ''; return true;
@@ -592,13 +597,14 @@ import * as THREE from './vendor/three/three.module.js';
     if (VR.mini.visible && RAYC.intersectObject(VR.mini, false)[0]) { VR.hidden = false; VR.dirty = true; return; }
     if (!VR.panel.visible) return; const hit = RAYC.intersectObject(VR.panel, false)[0]; if (!hit || !hit.uv) return; vrTap(hit.uv.x, hit.uv.y);
   }
-  for (const i of [0, 1]) { const ctrl = renderer.xr.getController(i); ctrl.addEventListener('selectstart', () => vrPress(ctrl));
+  for (const i of [0, 1]) { const ctrl = renderer.xr.getController(i); ctrl.addEventListener('selectstart', e => { if (e.data && e.data.gamepad) return; vrPress(ctrl); });   // hand tracking (pinch) only — controllers are read directly in stepVR
     ctrl.addEventListener('connected', e => { ctrl.userData.hand = e.data && e.data.handedness; }); ctrl.addEventListener('disconnected', () => { ctrl.userData.hand = ''; });
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -2.2)]), new THREE.LineBasicMaterial({ color: '#3182F6', transparent: true, opacity: .8, depthTest: false })); line.renderOrder = 997; ctrl.add(line); ctrl.userData.line = line; rig.add(ctrl); VR.ray.push(ctrl);
     const dot = new THREE.Mesh(new THREE.CircleGeometry(.0045, 20), new THREE.MeshBasicMaterial({ color: '#3182F6', depthTest: false })); dot.renderOrder = 1000; dot.visible = false; scene.add(dot); VR.dots.push(dot); }
 
   function updateVRPanel(xr, dt) {
     const on = xr || VR.debug; const ret = camera.getObjectByName('reticle'); if (ret) ret.visible = xr;
+    if (document.body.classList.contains('vr-on') !== on) document.body.classList.toggle('vr-on', on);
     if (!on) { VR.panel.visible = VR.mini.visible = false; VR.look = false; VR.hover = null; VR.hoverPt = null; VR.dots.forEach(d => { d.visible = false; }); return; }
     VR.acc += dt; VR.since += dt;
     if (VR.acc > .12) { VR.acc = 0;
@@ -623,15 +629,42 @@ import * as THREE from './vendor/three/three.module.js';
       if (!VR.hidden && hit.uv && !hover) { hpt = hit.uv; hand = ctrl.userData.hand || ''; hover = VR.mode === 'dom' ? elAt(hit.uv.x, hit.uv.y) : null; } });
     VR.hoverPt = hpt; VR.hoverHand = hand; if (hover !== VR.hover) { VR.hover = hover; VR.dirty = true; }
   }
+  /* ---- controller input, read straight from the XR frame every frame (2026-12-07b: taps/scroll reported not working on the headset) ---- */
+  const RM = new THREE.Matrix4(); VR.ptr = {};
+  function srcRay(src) {   // this controller's ray in world space → what it hits (panel uv / mini)
+    const fr = renderer.xr.getFrame && renderer.xr.getFrame(), rs = renderer.xr.getReferenceSpace && renderer.xr.getReferenceSpace(); if (!fr || !rs || !src.targetRaySpace) return {};
+    let pose = null; try { pose = fr.getPose(src.targetRaySpace, rs); } catch (e) {} if (!pose) return {};
+    rig.updateMatrixWorld(); RM.fromArray(pose.transform.matrix).premultiply(rig.matrixWorld); RAYC.ray.origin.setFromMatrixPosition(RM); RAYC.ray.direction.set(0, 0, -1).transformDirection(RM);
+    const target = VR.hidden ? VR.mini : VR.panel; target.updateMatrixWorld(); const h = RAYC.intersectObject(target, false)[0];
+    return { hit: h ? { target: VR.hidden ? 'mini' : 'panel', uv: h.uv ? { x: h.uv.x, y: h.uv.y } : null } : null };
+  }
+  const buzz = src => { try { const h = src && src.gamepad && src.gamepad.hapticActuators && src.gamepad.hapticActuators[0]; if (h && h.pulse) h.pulse(.35, 25); } catch (e) {} };
+  const cssOf = uv => ({ x: uv.x * VR.cv.width / PANEL.S - PANEL.bez, y: (1 - uv.y) * VR.cv.height / PANEL.S - PANEL.bez });
+  function scrollAt(uv, dy) { const sc = (uv && scrollerAt(uv.x, uv.y)) || document.getElementById('msgs'); if (!sc) return; sc.scrollTop += dy; VR.scrollAt = performance.now(); VR.dirty = true; }
+  const DRAG = 28;   // CSS px the finger may wander before a press becomes a scroll (a trigger pull tilts the controller a little)
+  function pointer(hand, down, hit, src) {
+    const p = VR.ptr[hand];
+    if (down && !p) {
+      if (!hit || !hit.uv && hit.target !== 'mini') { VR.ptr[hand] = { dead: true }; return; }
+      if (hit.target === 'mini') { VR.hidden = false; VR.dirty = true; VR.miniSig = ''; buzz(src); VR.ptr[hand] = { dead: true }; return; }
+      VR.ptr[hand] = { uv: hit.uv, start: cssOf(hit.uv), last: cssOf(hit.uv), moved: 0, sc: scrollerAt(hit.uv.x, hit.uv.y), el: VR.mode === 'dom' ? elAt(hit.uv.x, hit.uv.y) : null }; return; }
+    if (down && p) { if (p.dead || !hit || hit.target !== 'panel' || !hit.uv) return; const c = cssOf(hit.uv), dy = c.y - p.last.y; p.moved = Math.max(p.moved, Math.hypot(c.x - p.start.x, c.y - p.start.y)); p.last = c;   // how far from where it was pressed (hand tremor doesn't add up)
+
+      if (p.moved > DRAG) { const sc = p.sc || document.getElementById('msgs'); if (sc) { sc.scrollTop -= dy; VR.scrollAt = performance.now(); VR.dirty = true; } } return; }   // drag: the page follows the finger
+    if (!down && p) { delete VR.ptr[hand]; if (!p.dead && p.moved <= DRAG) { const ok = VR.mode === 'dom' && p.el ? clickEl(p.el) : vrTap(p.uv.x, p.uv.y); if (ok) buzz(src); } }
+  }
   function stepVR(dt, fake) {
-    const sess = fake || renderer.xr.getSession(); if (!sess) return; if (S.view !== 'agent') setView('agent');
-    let mx = 0, my = 0, tx = 0, ry = 0; for (const src of sess.inputSources) { const g = src.gamepad; if (!g || !g.axes) continue; const ax = g.axes, sx = ax.length >= 4 ? ax[2] : ax[0], sy = ax.length >= 4 ? ax[3] : ax[1];
-      if (src.handedness === 'left') { mx = Math.abs(sx) > .15 ? sx : 0; my = Math.abs(sy) > .15 ? sy : 0; } else if (src.handedness === 'right') { tx = sx; ry = sy; }
-      const bs = g.buttons || [], kk = src.handedness || 'x', down = !!((bs[4] && bs[4].pressed) || (bs[5] && bs[5].pressed));   // A/B (right) · X/Y (left): hide / show the phone
-      if (down && !VR.btnPrev[kk]) { VR.hidden = !VR.hidden; VR.dirty = true; VR.miniSig = ''; } VR.btnPrev[kk] = down; }
+    const sess = fake || renderer.xr.getSession(); if (!sess) return;   // (no longer forces the chat view every frame: the VR phone now shows the Dex / other screens too — that reset made Dex/settings taps look dead)
+    let mx = 0, my = 0, tx = 0;
+    for (const src of sess.inputSources) { const g = src.gamepad; if (!g || !g.axes) continue; const ax = g.axes, sx = ax.length >= 4 ? ax[2] : ax[0], sy = ax.length >= 4 ? ax[3] : ax[1], hand = src.handedness || 'none', bs = g.buttons || [];
+      const hb = !!((bs[4] && bs[4].pressed) || (bs[5] && bs[5].pressed));   // A/B (right) · X/Y (left): hide / show the phone
+      if (hb && !VR.btnPrev[hand]) { VR.hidden = !VR.hidden; VR.dirty = true; VR.miniSig = ''; } VR.btnPrev[hand] = hb;
+      const r = fake ? ((fake.hits && fake.hits[hand]) || {}) : srcRay(src), hit = r.hit, onPhone = !!(hit && hit.target === 'panel');
+      pointer(hand, !!(bs[0] && bs[0].pressed), hit, src);   // trigger = a finger on the phone: press → drag scrolls → release taps
+      if (onPhone && Math.abs(sy) > .2) { scrollAt(hit.uv, sy * dt * 900); continue; }   // stick up/down while pointing at the phone = scroll (that stick doesn't walk/turn meanwhile)
+      if (hand === 'left') { mx = Math.abs(sx) > .15 ? sx : 0; my = Math.abs(sy) > .15 ? sy : 0; } else if (hand === 'right') tx = sx; }
     if (mx || my) { camera.getWorldDirection(FWD); const l = Math.hypot(FWD.x, FWD.z) || 1, fx = FWD.x / l, fz = FWD.z / l, sp = 2.6 * dt; tryMove((fx * -my + -fz * mx) * sp, (fz * -my + fx * mx) * sp); AW.on = false; }
     if (Math.abs(tx) > .7 && !VR.turned) { P.yaw -= Math.sign(tx) * Math.PI / 6; VR.turned = true; } else if (Math.abs(tx) < .3) VR.turned = false;
-    if (Math.abs(ry) > .25 && VR.hoverPt && Math.abs(tx) < .5) { const sc = scrollerAt(VR.hoverPt.x, VR.hoverPt.y) || document.getElementById('msgs'); if (sc) { sc.scrollTop += ry * dt * 900; VR.scrollAt = performance.now(); VR.dirty = true; } }   // right stick up/down while pointing at the phone = scroll
     // nod = answer "yes" to QI's question card (a glance down at the phone is not a nod: too deep, or the eyes landed on the phone)
     camera.getWorldDirection(FWD); const now = performance.now(); VR.pitchLog.push([now, fake && fake.fy != null ? fake.fy : FWD.y, VR.look]); while (VR.pitchLog.length && now - VR.pitchLog[0][0] > 1400) VR.pitchLog.shift();
     const q0 = document.querySelectorAll('#msgs .card-nudge'), card = q0.length ? q0[q0.length - 1] : null;
