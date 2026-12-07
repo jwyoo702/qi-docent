@@ -951,7 +951,7 @@ const speechEst = txt => Math.max(1400, txt.length * ({ en: 62, ko: 105, ja: 120
    Runs in tts-worker.js so the 3D/WebXR frame loop is never blocked. English, Korean and Japanese (one shared voice); any failure falls back to the old path (ElevenLabs → browser voices).
    URL flags: ?tts=off (disable) · ?tts=wasm (skip WebGPU) · ?tts=now (start loading immediately). Notice + license: Settings → voice check, licenses/, THIRD_PARTY_NOTICES.md */
 const LOCAL = { st: /[?&]tts=off\b/.test(location.search) ? 'off' : 'idle', w: null, backend: '', prog: 0, rtf: 0, err: '', rid: 0, h: {}, total: 0 };   // st: idle | loading | ready | failed | off
-const QI_BUILD = '20261206c';   // shown in Settings → voice check, so you can tell which version a device is running
+const QI_BUILD = '20261207';   // shown in Settings → voice check, so you can tell which version a device is running
 const LOCAL_MSG = {
   loading: { en: 'Downloading the new on-device voice (about 400 MB). QI keeps the current voice until it is ready.', ko: '기기 안에서 말하는 새 목소리를 내려받는 중이에요 (약 400MB). 준비될 때까지는 지금 목소리로 말해요.', ja: '端末内で話す新しい音声をダウンロード中です（約400MB）。準備ができるまで今の音声で話します。', zh: '正在下载设备内置的新语音（约400MB）。准备好之前继续使用当前语音。' },
   ready: { en: 'The new on-device voice is ready. QI speaks with it from now on.', ko: '새 목소리가 준비됐어요. 지금부터 이 목소리로 말해요.', ja: '新しい音声の準備ができました。これからこの音声で話します。', zh: '新语音已准备好，从现在起使用它。' },
@@ -2020,6 +2020,6 @@ setView('agent'); applyI18n(); renderStatus();
 startFree({ silent: true });   // 2026-12-06: QI starts with "안녕하세요, 큐아이예요." the moment the app opens (no Start button needed)
 
 </script>
-<script type="module" src="world.js?v=20261206c"></script>
+<script type="module" src="world.js?v=20261207"></script>
 </body>
 </html>

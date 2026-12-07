@@ -362,7 +362,7 @@ import * as THREE from './vendor/three/three.module.js';
     if (S.worldGaze) { S.worldGaze = false; renderLab(); }
     let best = null, ba = 1e9;
     // the object itself AND its case below it (name plate, plinth) both count as "looking at this exhibit"
-    if (S.view === 'agent' && !document.hidden) for (const it of ITEMS.concat(STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const r = it.r || .6, m = d > 8 ? .12 : .17;
+    if (S.view === 'agent' && !document.hidden && !VR.look) for (const it of ITEMS.concat(STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const r = it.r || .6, m = d > 8 ? .12 : .17;
       let sc = gazeScore(it.x, it.y, it.z, r, m); if (it.y > 1.3) sc = Math.min(sc, gazeScore(it.x, Math.max(.6, it.y - 1.1), it.z, Math.min(r, .7), m) * 1.05);
       if (sc < 1 && sc < ba) { ba = sc; best = it; } }
     if (best && best.id === dwell.id) dwell.t += realDt; else { dwell.id = best ? best.id : null; dwell.t = 0; dwell.fired = false; }
@@ -407,17 +407,127 @@ import * as THREE from './vendor/three/three.module.js';
 
 
   /* ------------------------------------------------------------ VR (WebXR — Meta Quest browser)
-     Flat screens look exactly as before. In VR the museum is drawn for both eyes, the left stick walks, the right stick turns in 30° steps,
-     and the chat is mirrored on a floating panel whose buttons are the real buttons of the phone UI (controller trigger = tap). Looking at an
-     exhibit for ~1.6 s makes QI ask "curious?"; a nod of the head answers yes. */
-  const VR = { panel: null, ctx: null, tex: null, sig: '', btns: [], yaw: 0, turned: false, nodAt: 0, pitchLog: [], debug: q.get('vrpanel') === '1', ray: [] };
-  const VRT = { ko: ['VR로 보기', '큐아이', '시작하기', '코드 입력은 폰이나 PC에서 해 주세요', '고개를 끄덕여도 돼요'], en: ['Enter VR', 'QI', 'Start', 'Enter the access code on a phone or PC', 'You can also nod'], ja: ['VRで見る', 'QI', 'はじめる', 'アクセスコードはスマホかPCで入力してください', 'うなずいてもOK'], zh: ['进入VR', 'QI', '开始', '请在手机或电脑上输入访问码', '点头也可以'] };
+     Flat screens look exactly as before. In VR the museum is drawn for both eyes, the left stick walks, the right stick turns in 30° steps.
+     The QI phone (2026-12-07 rework, user report: "in VR QI sits dead centre and blocks walking, and doesn't look like our app"):
+       · LOOK — the real phone UI (#phone: status bar, header, chat bubbles, cards, chips, quiz, puzzle, Dex…) is copied into a texture
+         element by element (paintPhone), so VR shows the same screen as the flat page. If the copy ever fails it falls back to the old
+         simple text board (drawTextPanel).
+       · PLACE — held at the lower right of the view like a phone (≈29° right, ≈29° down, 0.66 m away; its top edge stays just below eye level), not a 1 m board straight ahead.
+         It follows the body lazily: only when the visitor turns more than ~35° away, and never while they are looking at it.
+       · USE — controller ray + trigger taps any button (the real button is clicked); right stick up/down scrolls while pointing at it;
+         A/B/X/Y hides it (a small "QI" pill stays) and shows it again; a new "curious?" question brings it back by itself.
+     Looking at an exhibit for ~1.6 s makes QI ask "curious?"; a nod answers yes (a glance down at the phone is not a nod). */
+  const VR = { panel: null, mini: null, cv: null, ctx: null, tex: null, sig: '', btns: [], hits: [], scrollers: [], yaw: 0, turned: false, nodAt: 0, pitchLog: [], debug: q.get('vrpanel') === '1', ray: [], dots: [],
+    mode: 'dom', hidden: false, look: false, hover: null, hoverPt: null, hoverHand: '', scrollAt: 0, lastH: -1, lastAsk: null, dirty: true, acc: 0, since: 0, btnPrev: {}, miniSig: '' };
+  const PANEL = { w: .29, dist: .66, yaw: .5, pitch: -.5, S: 1.75, bez: 10, miniPitch: -.3 };   // metres / radians; S = texture pixels per CSS px
+  const VRT = { ko: ['VR로 보기', '큐아이', '시작하기', '코드 입력은 폰이나 PC에서 해 주세요', '고개를 끄덕여도 돼요', 'A·X 버튼으로 열기'], en: ['Enter VR', 'QI', 'Start', 'Enter the access code on a phone or PC', 'You can also nod', 'Press A / X to open'], ja: ['VRで見る', 'QI', 'はじめる', 'アクセスコードはスマホかPCで入力してください', 'うなずいてもOK', 'A・Xボタンで開く'], zh: ['进入VR', 'QI', '开始', '请在手机或电脑上输入访问码', '点头也可以', '按 A / X 打开'] };
   const vt = i => (VRT[S.set.lang] || VRT.en)[i];
+  const wrapA = a => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+  function sizePanel() { VR.panel.scale.set(PANEL.w, PANEL.w * VR.cv.height / VR.cv.width, 1); }
+  function resizeCanvas(w, h) { if (VR.cv.width === w && VR.cv.height === h) return; VR.cv.width = w; VR.cv.height = h; VR.tex.dispose(); sizePanel(); }
   (function buildPanel() {
-    const c = document.createElement('canvas'); c.width = 768; c.height = 900; VR.ctx = c.getContext('2d'); VR.tex = new THREE.CanvasTexture(c); VR.tex.colorSpace = THREE.SRGBColorSpace; VR.tex.anisotropy = 4;
-    VR.panel = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 900 / 768), new THREE.MeshBasicMaterial({ map: VR.tex, transparent: true, depthTest: false, toneMapped: false })); VR.panel.renderOrder = 999; VR.panel.visible = false; scene.add(VR.panel);
+    const c = document.createElement('canvas'); c.width = 724; c.height = 1526; VR.cv = c; window.__vrCanvas = c; VR.ctx = c.getContext('2d');
+    VR.tex = new THREE.CanvasTexture(c); VR.tex.colorSpace = THREE.SRGBColorSpace; VR.tex.anisotropy = 4;
+    VR.panel = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: VR.tex, transparent: true, depthTest: false, toneMapped: false })); VR.panel.renderOrder = 999; VR.panel.visible = false; scene.add(VR.panel); sizePanel();
+    const m = document.createElement('canvas'); m.width = 560; m.height = 132; VR.mcv = m; VR.mtex = new THREE.CanvasTexture(m); VR.mtex.colorSpace = THREE.SRGBColorSpace;
+    VR.mini = new THREE.Mesh(new THREE.PlaneGeometry(.2, .2 * 132 / 560), new THREE.MeshBasicMaterial({ map: VR.mtex, transparent: true, depthTest: false, toneMapped: false })); VR.mini.renderOrder = 999; VR.mini.visible = false; scene.add(VR.mini);
     const ret = new THREE.Mesh(new THREE.RingGeometry(.011, .015, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85, depthTest: false })); ret.position.set(0, 0, -1.6); ret.renderOrder = 998; ret.name = 'reticle'; ret.visible = false; camera.add(ret);
+    const ph = document.getElementById('phone');   // any change on the real phone → repaint the VR copy
+    if (ph && window.MutationObserver) { new MutationObserver(list => { if (list.some(m => m.type !== 'attributes' || m.target.getAttribute(m.attributeName) !== m.oldValue)) VR.dirty = true; }).observe(ph, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true }); ph.addEventListener('scroll', () => { VR.dirty = true; }, true); }   // (the page re-sets some attributes to the same value several times a second: those are ignored)
   })();
+
+  /* ---- copy the real phone UI into the texture ---- */
+  const px = s => parseFloat(s) || 0;
+  const paint0 = s => (!s || s === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(s)) ? null : s;
+  const IMG = new Map(); let SVG_OK = null;
+  function imgFor(src) { let im = IMG.get(src); if (!im) { if (IMG.size > 400) IMG.clear(); im = new Image(); im.onload = () => { VR.dirty = true; }; im.src = src; IMG.set(src, im); } return im.complete && im.naturalWidth ? im : null; }
+  const SVGP = ['fill', 'stroke', 'stroke-width', 'opacity', 'fill-opacity', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'display', 'visibility', 'stop-color', 'stop-opacity'];
+  function svgFor(el, color, w, h) {   // inline SVG icon → image (computed fill/stroke copied in, so CSS-coloured icons keep their colours)
+    const key = 'svg:' + Math.round(w) + 'x' + Math.round(h) + color + el.outerHTML; let im = IMG.get(key);
+    if (!im) { if (IMG.size > 400) IMG.clear(); const cl = el.cloneNode(true), src = [el, ...el.querySelectorAll('*')], dst = [cl, ...cl.querySelectorAll('*')];
+      src.forEach((s, i) => { const g = getComputedStyle(s); dst[i].setAttribute('style', SVGP.map(p => p + ':' + g.getPropertyValue(p)).join(';')); });
+      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs'), seen = new Set();   // gradients / filters that live in a shared <defs> elsewhere on the page (QI's face) must travel with the copy
+      const pull = str => { for (const m of String(str).matchAll(/url\(["']?#([^"')]+)["']?\)|href="#([^"]+)"/g)) { const id = m[1] || m[2]; if (seen.has(id)) continue; seen.add(id); if (cl.querySelector('[id="' + id + '"]')) continue; const src = document.getElementById(id); if (src) { const cp = src.cloneNode(true); defs.appendChild(cp); pull(cp.outerHTML); } } };
+      pull(new XMLSerializer().serializeToString(cl)); if (defs.childNodes.length) cl.insertBefore(defs, cl.firstChild);
+      cl.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); cl.setAttribute('width', Math.round(w)); cl.setAttribute('height', Math.round(h)); cl.style.color = color; cl.style.overflow = 'visible';
+      im = new Image(); im.onload = () => { if (SVG_OK === null) { try { const t = document.createElement('canvas'); t.width = t.height = 2; const x = t.getContext('2d'); x.drawImage(im, 0, 0, 2, 2); x.getImageData(0, 0, 1, 1); SVG_OK = true; } catch (e) { SVG_OK = false; } } VR.dirty = true; };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(cl)); IMG.set(key, im); }
+    return SVG_OK && im.complete && im.naturalWidth ? im : null;
+  }
+  const posv = (v, free) => (v || '').endsWith('%') ? px(v) / 100 * free : (v === 'center' ? free / 2 : v === 'right' || v === 'bottom' ? free : px(v));
+  function fitSize(s, b, iw, ih) {
+    if (s === 'cover' || s === 'contain') { const f = s === 'cover' ? Math.max(b.w / iw, b.h / ih) : Math.min(b.w / iw, b.h / ih); return [iw * f, ih * f]; }
+    const p = (s || 'auto').split(',')[0].trim().split(/\s+/), one = (v, full) => !v || v === 'auto' ? null : v.endsWith('%') ? px(v) / 100 * full : px(v);
+    let w = one(p[0], b.w), h = one(p[1], b.h); if (w == null && h == null) return [iw, ih]; if (w == null) w = h * iw / ih; if (h == null) h = w * ih / iw; return [w, h];
+  }
+  function radOf(g, b) { const m = Math.min(b.w, b.h) / 2; return ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'].map(p => { const v = g[p] || '0'; return Math.max(0, Math.min(m, v.endsWith('%') ? px(v) / 100 * Math.min(b.w, b.h) : px(v))); }); }
+  function rr(c, b, rad) { c.beginPath(); if (c.roundRect) c.roundRect(b.x, b.y, b.w, b.h, rad); else c.rect(b.x, b.y, b.w, b.h); }
+  function paintBg(c, g, b, rad) {
+    const bg = paint0(g.backgroundColor); if (bg) { c.fillStyle = bg; rr(c, b, rad); c.fill(); }
+    const bi = g.backgroundImage; if (bi && bi !== 'none') { c.save(); rr(c, b, rad); c.clip();
+      const m = bi.match(/url\("?([^")]+)"?\)/);
+      if (m) { const im = imgFor(m[1]); if (im) { const [sw, sh] = fitSize(g.backgroundSize, b, im.naturalWidth, im.naturalHeight), pos = (g.backgroundPosition || '0% 0%').split(',')[0].trim().split(/\s+/); c.drawImage(im, b.x + posv(pos[0], b.w - sw), b.y + posv(pos[1] || '50%', b.h - sh), sw, sh); } }
+      else if (/gradient/.test(bi)) { const cols = bi.match(/rgba?\([^)]+\)|#[0-9a-fA-F]{3,8}/g); if (cols && cols.length) { const gr = c.createLinearGradient(b.x, b.y, b.x + (/90deg|to right/.test(bi) ? b.w : 0), b.y + (/90deg|to right/.test(bi) ? 0 : b.h)); cols.forEach((col, i) => gr.addColorStop(cols.length === 1 ? 0 : i / (cols.length - 1), col)); c.fillStyle = gr; c.fillRect(b.x, b.y, b.w, b.h); } }
+      c.restore(); }
+    const sides = ['Top', 'Right', 'Bottom', 'Left'].map(s => ({ w: g['border' + s + 'Style'] === 'none' ? 0 : px(g['border' + s + 'Width']), c: paint0(g['border' + s + 'Color']) }));
+    if (sides.every(s => s.w === sides[0].w && s.c === sides[0].c)) { const s = sides[0]; if (s.w > 0 && s.c) { c.strokeStyle = s.c; c.lineWidth = s.w; rr(c, { x: b.x + s.w / 2, y: b.y + s.w / 2, w: b.w - s.w, h: b.h - s.w }, rad.map(r => Math.max(0, r - s.w / 2))); c.stroke(); } }
+    else sides.forEach((s, i) => { if (!s.w || !s.c) return; c.fillStyle = s.c; if (i === 0) c.fillRect(b.x, b.y, b.w, s.w); else if (i === 1) c.fillRect(b.x + b.w - s.w, b.y, s.w, b.h); else if (i === 2) c.fillRect(b.x, b.y + b.h - s.w, b.w, s.w); else c.fillRect(b.x, b.y, s.w, b.h); });
+  }
+  const TXT = new WeakMap(), RNG = document.createRange();
+  const fontOf = g => `${g.fontStyle} ${g.fontWeight} ${g.fontSize} ${g.fontFamily}`;
+  function paintText(c, node, g, X) {   // where the browser actually broke the lines (so wrapping matches the flat phone exactly)
+    const p = node.parentNode, pr = p.getBoundingClientRect(), font = fontOf(g), key = node.data + '|' + Math.round(pr.width * 4) + '|' + font + '|' + g.letterSpacing + '|' + g.whiteSpace;
+    let tx = TXT.get(node);
+    if (!tx || tx.key !== key) { const runs = [], s = node.data; let run = null;
+      for (let i = 0; i < s.length;) { const n = s.codePointAt(i) > 0xffff ? 2 : 1, ch = s.slice(i, i + n); RNG.setStart(node, i); RNG.setEnd(node, i + n); i += n; const r = RNG.getBoundingClientRect();
+        if (!r.width && !r.height) continue; const mid = (r.top + r.bottom) / 2 - pr.top, left = r.left - pr.left;
+        if (run && Math.abs(mid - run.mid) < r.height * .4 && left >= run.right - 3) { run.t += ch; run.right = r.right - pr.left; } else { run = { t: ch, x: left, mid, right: r.right - pr.left }; runs.push(run); } }
+      runs.forEach(r => { r.t = r.t.replace(/\s+$/, ''); }); tx = { key, runs: runs.filter(r => r.t) }; TXT.set(node, tx); }
+    if (!tx.runs.length) return;
+    c.font = font; c.fillStyle = g.color; c.textBaseline = 'middle'; c.textAlign = 'left'; try { c.letterSpacing = g.letterSpacing === 'normal' ? '0px' : g.letterSpacing; } catch (e) {}
+    const ox = (pr.left - X.R.left) / X.k, oy = (pr.top - X.R.top) / X.k;
+    for (const r of tx.runs) { const y = oy + r.mid / X.k; if (y < X.clip[1] - 40 || y > X.clip[3] + 40) continue; c.fillText(r.t, ox + r.x / X.k, y); }
+    try { c.letterSpacing = '0px'; } catch (e) {}
+  }
+  function paintEl(c, el, X, alpha, pcur) {
+    const g = getComputedStyle(el); if (g.display === 'none' || g.visibility === 'hidden') return;
+    const a = alpha * (g.opacity === '' ? 1 : +g.opacity); if (a < .02) return; const tag = el.tagName.toUpperCase(); if (tag === 'VIDEO' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEMPLATE') return;
+    const r = el.getBoundingClientRect(), b = { x: (r.left - X.R.left) / X.k, y: (r.top - X.R.top) / X.k, w: r.width / X.k, h: r.height / X.k }, cl = X.clip;
+    const sized = b.w > 0 && b.h > 0; if (sized && !(b.x < cl[2] && b.y < cl[3] && b.x + b.w > cl[0] && b.y + b.h > cl[1])) return;   // scrolled out / off the phone
+    c.save(); c.globalAlpha = a; const rad = sized ? radOf(g, b) : [0, 0, 0, 0];
+    if (sized) paintBg(c, g, b, rad);
+    if (tag === 'IMG') { if (el.complete && el.naturalWidth && sized) { const iw = el.naturalWidth, ih = el.naturalHeight, fit = g.objectFit; let dw = b.w, dh = b.h; if (fit === 'cover' || fit === 'contain' || fit === 'scale-down') { const f = fit === 'cover' ? Math.max(b.w / iw, b.h / ih) : Math.min(b.w / iw, b.h / ih, fit === 'scale-down' ? 1 : 1e9); dw = iw * f; dh = ih * f; } const op = (g.objectPosition || '50% 50%').split(/\s+/); c.save(); rr(c, b, rad); c.clip(); c.drawImage(el, b.x + posv(op[0], b.w - dw), b.y + posv(op[1] || '50%', b.h - dh), dw, dh); c.restore(); } else if (!el.complete) el.addEventListener('load', () => { VR.dirty = true; }, { once: true }); }
+    else if (tag === 'SVG') { if (sized) { const im = svgFor(el, g.color, b.w, b.h); if (im) c.drawImage(im, b.x, b.y, b.w, b.h); } }
+    else if (tag === 'CANVAS') { try { if (sized && el.width && el.height) c.drawImage(el, b.x, b.y, b.w, b.h); } catch (e) {} }
+    else if (tag === 'INPUT' || tag === 'TEXTAREA') { const v = el.value, ph = el.placeholder || ''; if (v || ph) { const pg = v ? g : getComputedStyle(el, '::placeholder'); c.font = fontOf(g); c.fillStyle = (v ? g.color : pg.color) || '#8B95A1'; c.textBaseline = 'middle'; c.save(); rr(c, b, rad); c.clip(); c.fillText(v ? (el.type === 'password' ? '•'.repeat(v.length) : v) : ph, b.x + px(g.paddingLeft) + px(g.borderLeftWidth), b.y + b.h / 2); c.restore(); } }
+    else {
+      const ov = sized && (g.overflowX !== 'visible' || g.overflowY !== 'visible'), saved = X.clip;
+      if (ov) { c.save(); rr(c, b, rad); c.clip(); X.clip = [Math.max(cl[0], b.x), Math.max(cl[1], b.y), Math.min(cl[2], b.x + b.w), Math.min(cl[3], b.y + b.h)]; if ((g.overflowY === 'auto' || g.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 2) X.scrollers.push({ el, x: X.clip[0], y: X.clip[1], w: X.clip[2] - X.clip[0], h: X.clip[3] - X.clip[1] }); }
+      const kids = [...el.childNodes].map((n, i) => { let z = 0; if (n.nodeType === 1) { const cg = getComputedStyle(n); if (cg.position !== 'static' && cg.zIndex !== 'auto') z = +cg.zIndex || 0; } return { n, i, z }; });   // stacking order: z-index first (e.g. the status bar over the screen), then page order
+      kids.sort((p, q) => p.z - q.z || p.i - q.i);
+      for (const { n } of kids) { if (n.nodeType === 1) paintEl(c, n, X, a, g.cursor); else if (n.nodeType === 3 && n.data.trim()) paintText(c, n, g, X); }
+      if (ov) { c.restore(); X.clip = saved; }
+    }
+    if (sized && !el.disabled && (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || (g.cursor === 'pointer' && pcur !== 'pointer') || typeof el.onclick === 'function')) {   // a pointer cursor counts once (the button, not the letters inside it)
+
+      const x0 = Math.max(cl[0], b.x), y0 = Math.max(cl[1], b.y), x1 = Math.min(cl[2], b.x + b.w), y1 = Math.min(cl[3], b.y + b.h); if (x1 - x0 > 4 && y1 - y0 > 4) X.hits.push({ el, x: x0, y: y0, w: x1 - x0, h: y1 - y0, r: rad[0] }); }
+    c.restore();
+  }
+  function paintPhone() {
+    const ph = document.getElementById('phone'); if (!ph) throw new Error('no #phone');
+    const R = ph.getBoundingClientRect(), W0 = ph.offsetWidth, H0 = ph.offsetHeight; if (!W0 || !H0 || !R.width) throw new Error('phone not laid out');
+    if (renderer.xr.isPresenting && document.getAnimations) for (const an of document.getAnimations()) { try { const tg = an.effect && an.effect.target; if (tg && ph.contains(tg) && an.playState === 'running' && an.effect.getComputedTiming().iterations !== Infinity) an.finish(); } catch (e) {} }   // the flat page may not be animating while the headset is on: show cards in their final state
+    const k = R.width / W0, Sx = PANEL.S, B = PANEL.bez; resizeCanvas(Math.round((W0 + 2 * B) * Sx), Math.round((H0 + 2 * B) * Sx));
+    const c = VR.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, VR.cv.width, VR.cv.height); c.setTransform(Sx, 0, 0, Sx, B * Sx, B * Sx);
+    c.fillStyle = '#0f1b19'; rr(c, { x: -B, y: -B, w: W0 + 2 * B, h: H0 + 2 * B }, 56); c.fill();   // the phone's frame (box-shadow on the flat page)
+    const X = { R, k, clip: [0, 0, W0, H0], hits: [], scrollers: [] };
+    c.save(); rr(c, { x: 0, y: 0, w: W0, h: H0 }, 46); c.clip(); c.fillStyle = '#F2F4F6'; c.fillRect(0, 0, W0, H0); paintEl(c, ph, X, 1); c.restore();
+    VR.hits = X.hits; VR.scrollers = X.scrollers;
+    const hv = VR.hover && X.hits.find(h => h.el === VR.hover); if (hv) { c.save(); c.fillStyle = 'rgba(49,130,246,.14)'; c.strokeStyle = 'rgba(49,130,246,.95)'; c.lineWidth = 2.5; rr(c, hv, [Math.min(hv.r, hv.w / 2, hv.h / 2)]); c.fill(); c.stroke(); c.restore(); }
+    VR.tex.needsUpdate = true;
+  }
+
+  /* ---- fallback: the old simple text board (only if copying the phone fails) ---- */
   function wrap(ctx, text, maxW) { const out = []; let line = ''; for (const ch of text) { const t2 = line + ch; if (ctx.measureText(t2).width > maxW && line) { out.push(line); line = ch.trim() === '' ? '' : ch; } else line = t2; } if (line) out.push(line); return out; }
   function vrState() {
     const msgs = $('#msgs'), text = [], btns = [], add = (el, label) => { if (!el || el.disabled) return; label = (label || el.textContent || '').replace(/\s+/g, ' ').trim(); if (label) btns.push({ el, label }); };
@@ -434,8 +544,8 @@ import * as THREE from './vendor/three/three.module.js';
       if (cl.contains('card-puz') && !(S.puz && S.puz.over)) { add(el.querySelector('.skiplink')); break; } }
     return { text, btns };
   }
-  function drawPanel(st) {
-    const c = VR.ctx, W = 768, Hh = 900; c.clearRect(0, 0, W, Hh);
+  function drawTextPanel(st) {
+    const W = 768, Hh = 900; resizeCanvas(W, Hh); const c = VR.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, Hh);
     c.fillStyle = 'rgba(255,255,255,.97)'; c.beginPath(); c.roundRect(0, 0, W, Hh, 44); c.fill();
     c.fillStyle = '#191F28'; c.font = '700 34px Pretendard, "Apple SD Gothic Neo", sans-serif'; c.textBaseline = 'middle'; c.fillText('QI · 큐아이', 40, 56);
     const hs = ($('#hstat') || {}).textContent || ''; c.fillStyle = '#1B64DA'; c.font = '600 24px Pretendard, sans-serif'; c.textAlign = 'right'; c.fillText(hs, W - 40, 56); c.textAlign = 'left';
@@ -448,40 +558,98 @@ import * as THREE from './vendor/three/three.module.js';
       VR.btns.push({ x, y: yy, w: W - 80, h: bh, el: b.el }); }
     VR.tex.needsUpdate = true;
   }
-  const RAYC = new THREE.Raycaster(), TM = new THREE.Matrix4();
-  function updateVRPanel(xr, dt) {
-    const on = xr || VR.debug; const ret = camera.getObjectByName('reticle'); if (ret) ret.visible = xr;
-    VR.panel.visible = on; if (!on) return;
-    VR.acc = (VR.acc || 0) + dt; if (VR.acc > .25 || !VR.sig) { VR.acc = 0; const st = vrState(), sig = st.text.join('|') + '#' + st.btns.map(b => b.label).join('|') + '#' + (($('#hstat') || {}).textContent || ''); if (sig !== VR.sig) { VR.sig = sig; drawPanel(st); } }
-    camera.getWorldPosition(HP); if (!xr) HP.set(P.x, EYE, P.z); camera.getWorldDirection(FWD);
-    const tyaw = Math.atan2(FWD.x, FWD.z); let d = ((tyaw - VR.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; if (!VR.init || Math.abs(d) > .75) { VR.yaw += d * Math.min(1, VR.init ? dt * 3 : 1); VR.init = true; }
-    const px = HP.x + Math.sin(VR.yaw) * 1.25, pz = HP.z + Math.cos(VR.yaw) * 1.25; VR.panel.position.set(px, HP.y - .12, pz); VR.panel.rotation.set(0, Math.atan2(HP.x - px, HP.z - pz), 0);
+  function repaint() {
+    if (VR.mode === 'dom') { try { paintPhone(); return; } catch (e) { console.warn('VR phone copy failed → simple board', e); try { log('VR panel: simple board (' + e.message + ')'); } catch (x) {} VR.mode = 'text'; VR.sig = ''; } }
+    const st = vrState(), sig = st.text.join('|') + '#' + st.btns.map(b => b.label).join('|') + '#' + (($('#hstat') || {}).textContent || ''); if (sig !== VR.sig) { VR.sig = sig; drawTextPanel(st); }
   }
+  function drawMini() {   // the small pill left in place when the phone is hidden
+    const hs = (($('#hstat') || {}).textContent || '').trim(), sig = hs + '|' + S.set.lang; if (sig === VR.miniSig) return; VR.miniSig = sig;
+    const c = VR.mcv.getContext('2d'), W = VR.mcv.width, H = VR.mcv.height; c.clearRect(0, 0, W, H);
+    c.fillStyle = 'rgba(25,31,40,.92)'; c.beginPath(); c.roundRect(0, 0, W, H, H / 2); c.fill();
+    c.fillStyle = '#3182F6'; c.beginPath(); c.arc(H / 2, H / 2, 26, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '700 26px Pretendard, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('QI', H / 2, H / 2 + 1);
+    c.textAlign = 'left'; c.font = '700 34px Pretendard, "Apple SD Gothic Neo", sans-serif'; c.fillText(vt(1) + (hs ? ' · ' + hs : ''), H + 4, H / 2 - 19); c.font = '500 26px Pretendard, "Apple SD Gothic Neo", sans-serif'; c.fillStyle = 'rgba(255,255,255,.72)'; c.fillText(vt(5), H + 4, H / 2 + 23);
+    VR.mtex.needsUpdate = true;
+  }
+
+  /* ---- tapping / pointing ---- */
+  function elAt(u, v) {   // panel uv → the real element under that spot
+    const W = VR.cv.width / PANEL.S, H = VR.cv.height / PANEL.S, x = u * W - PANEL.bez, y = (1 - v) * H - PANEL.bez; let best = null, ba = 1e12;
+    for (const h of VR.hits) if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h && h.w * h.h < ba && h.el.isConnected) { ba = h.w * h.h; best = h.el; } return best;
+  }
+  function scrollerAt(u, v) { const W = VR.cv.width / PANEL.S, H = VR.cv.height / PANEL.S, x = u * W - PANEL.bez, y = (1 - v) * H - PANEL.bez; let best = null, ba = 1e12; for (const h of VR.scrollers) if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h && h.w * h.h < ba) { ba = h.w * h.h; best = h.el; } return best; }
+  function vrTap(u, v) {
+    try { unlockAudio(); } catch (e) {}
+    if (VR.mode === 'text') { const x = u * VR.cv.width, y = (1 - v) * VR.cv.height, b = VR.btns.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b && b.el && b.el.isConnected) { b.el.click(); VR.sig = ''; return true; } return false; }
+    const el = elAt(u, v); if (!el) return false;
+    if (el.id === 'askin') { const mic = document.getElementById('btn-mic'); if (mic) mic.click(); }   // no keyboard in VR: the question box starts voice input
+    else if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.focus(); else el.click();
+    VR.dirty = true; VR.sig = ''; return true;
+  }
+  const RAYC = new THREE.Raycaster(), TM = new THREE.Matrix4(), V3 = new THREE.Vector3();
+  function ctrlRay(ctrl) { ctrl.updateMatrixWorld(); TM.identity().extractRotation(ctrl.matrixWorld); RAYC.ray.origin.setFromMatrixPosition(ctrl.matrixWorld); RAYC.ray.direction.set(0, 0, -1).applyMatrix4(TM); }
   function vrPress(ctrl) {
-    ctrl.updateMatrixWorld(); TM.identity().extractRotation(ctrl.matrixWorld); RAYC.ray.origin.setFromMatrixPosition(ctrl.matrixWorld); RAYC.ray.direction.set(0, 0, -1).applyMatrix4(TM);
-    const hit = RAYC.intersectObject(VR.panel, false)[0]; if (!hit || !hit.uv) return; const px = hit.uv.x * 768, py = (1 - hit.uv.y) * 900;
-    const b = VR.btns.find(b => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h); if (b && b.el && b.el.isConnected) { try { unlockAudio(); } catch (e) {} b.el.click(); VR.sig = ''; }
+    ctrlRay(ctrl);
+    if (VR.mini.visible && RAYC.intersectObject(VR.mini, false)[0]) { VR.hidden = false; VR.dirty = true; return; }
+    if (!VR.panel.visible) return; const hit = RAYC.intersectObject(VR.panel, false)[0]; if (!hit || !hit.uv) return; vrTap(hit.uv.x, hit.uv.y);
   }
   for (const i of [0, 1]) { const ctrl = renderer.xr.getController(i); ctrl.addEventListener('selectstart', () => vrPress(ctrl));
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -2.2)]), new THREE.LineBasicMaterial({ color: '#3182F6', transparent: true, opacity: .8, depthTest: false })); line.renderOrder = 997; ctrl.add(line); rig.add(ctrl); VR.ray.push(ctrl); }
+    ctrl.addEventListener('connected', e => { ctrl.userData.hand = e.data && e.data.handedness; }); ctrl.addEventListener('disconnected', () => { ctrl.userData.hand = ''; });
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -2.2)]), new THREE.LineBasicMaterial({ color: '#3182F6', transparent: true, opacity: .8, depthTest: false })); line.renderOrder = 997; ctrl.add(line); ctrl.userData.line = line; rig.add(ctrl); VR.ray.push(ctrl);
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(.0045, 20), new THREE.MeshBasicMaterial({ color: '#3182F6', depthTest: false })); dot.renderOrder = 1000; dot.visible = false; scene.add(dot); VR.dots.push(dot); }
+
+  function updateVRPanel(xr, dt) {
+    const on = xr || VR.debug; const ret = camera.getObjectByName('reticle'); if (ret) ret.visible = xr;
+    if (!on) { VR.panel.visible = VR.mini.visible = false; VR.look = false; VR.hover = null; VR.hoverPt = null; VR.dots.forEach(d => { d.visible = false; }); return; }
+    VR.acc += dt; VR.since += dt;
+    if (VR.acc > .12) { VR.acc = 0;
+      const m = document.getElementById('msgs');   // keep the chat on the newest message (the page's own auto-scroll runs on requestAnimationFrame, which can pause while the headset is on)
+      if (m && m.scrollHeight !== VR.lastH) { if (performance.now() - VR.scrollAt > 6000) m.scrollTop = m.scrollHeight; VR.lastH = m.scrollHeight; VR.dirty = true; }
+      const asks = document.querySelectorAll('#msgs .card-nudge[data-ask]'), ask = asks.length ? asks[asks.length - 1] : null; if (ask !== VR.lastAsk) { VR.lastAsk = ask; if (ask && VR.hidden) { VR.hidden = false; VR.dirty = true; } }   // a new "curious?" brings a hidden phone back
+      if (VR.hidden) drawMini(); else if (VR.dirty || VR.since > 1) { VR.dirty = false; VR.since = 0; repaint(); } }
+    VR.panel.visible = !VR.hidden; VR.mini.visible = VR.hidden;
+    // where: lower right of the body's heading, following it lazily (never while the visitor is looking at the phone)
+    camera.getWorldPosition(HP); if (!xr) HP.set(P.x, EYE, P.z); camera.getWorldDirection(FWD);
+    const hy = Math.atan2(FWD.x, FWD.z), d = wrapA(hy - VR.yaw);
+    if (!VR.init) { VR.yaw = hy; VR.init = true; VR.follow = false; }
+    else if (!VR.look) { if (Math.abs(d) > .6) VR.follow = true; if (VR.follow) { VR.yaw = wrapA(VR.yaw + d * Math.min(1, dt * 4)); if (Math.abs(d) < .06) VR.follow = false; } }
+    const ay = VR.yaw - PANEL.yaw, place = (obj, pitch) => { const cp = Math.cos(pitch); obj.position.set(HP.x + Math.sin(ay) * cp * PANEL.dist, HP.y + Math.sin(pitch) * PANEL.dist, HP.z + Math.cos(ay) * cp * PANEL.dist); obj.lookAt(HP); };
+    place(VR.panel, PANEL.pitch); place(VR.mini, PANEL.miniPitch); VR.panel.updateMatrixWorld(); VR.mini.updateMatrixWorld();
+    RAYC.ray.origin.copy(HP); RAYC.ray.direction.copy(FWD); VR.look = !VR.hidden && !!RAYC.intersectObject(VR.panel, false)[0];   // eyes on the phone: exhibits behind it don't count, and it stays put
+    // controller rays: dot where they touch the phone, highlight the button under it
+    let hover = null, hpt = null, hand = '';
+    VR.ray.forEach((ctrl, i) => { const dot = VR.dots[i], line = ctrl.userData.line; dot.visible = false; if (line) line.scale.z = 1; if (!xr) return;
+      ctrlRay(ctrl); const target = VR.hidden ? VR.mini : VR.panel, hit = RAYC.intersectObject(target, false)[0]; if (!hit) return;
+      dot.visible = true; dot.position.copy(hit.point).addScaledVector(RAYC.ray.direction, -.002); dot.quaternion.copy(target.quaternion); if (line) line.scale.z = Math.min(1, hit.distance / 2.2);
+      if (!VR.hidden && hit.uv && !hover) { hpt = hit.uv; hand = ctrl.userData.hand || ''; hover = VR.mode === 'dom' ? elAt(hit.uv.x, hit.uv.y) : null; } });
+    VR.hoverPt = hpt; VR.hoverHand = hand; if (hover !== VR.hover) { VR.hover = hover; VR.dirty = true; }
+  }
   function stepVR(dt, fake) {
     const sess = fake || renderer.xr.getSession(); if (!sess) return; if (S.view !== 'agent') setView('agent');
-    let mx = 0, my = 0, tx = 0; for (const src of sess.inputSources) { const g = src.gamepad; if (!g || !g.axes) continue; const ax = g.axes, sx = ax.length >= 4 ? ax[2] : ax[0], sy = ax.length >= 4 ? ax[3] : ax[1];
-      if (src.handedness === 'left') { mx = Math.abs(sx) > .15 ? sx : 0; my = Math.abs(sy) > .15 ? sy : 0; } else if (src.handedness === 'right') tx = sx; }
+    let mx = 0, my = 0, tx = 0, ry = 0; for (const src of sess.inputSources) { const g = src.gamepad; if (!g || !g.axes) continue; const ax = g.axes, sx = ax.length >= 4 ? ax[2] : ax[0], sy = ax.length >= 4 ? ax[3] : ax[1];
+      if (src.handedness === 'left') { mx = Math.abs(sx) > .15 ? sx : 0; my = Math.abs(sy) > .15 ? sy : 0; } else if (src.handedness === 'right') { tx = sx; ry = sy; }
+      const bs = g.buttons || [], kk = src.handedness || 'x', down = !!((bs[4] && bs[4].pressed) || (bs[5] && bs[5].pressed));   // A/B (right) · X/Y (left): hide / show the phone
+      if (down && !VR.btnPrev[kk]) { VR.hidden = !VR.hidden; VR.dirty = true; VR.miniSig = ''; } VR.btnPrev[kk] = down; }
     if (mx || my) { camera.getWorldDirection(FWD); const l = Math.hypot(FWD.x, FWD.z) || 1, fx = FWD.x / l, fz = FWD.z / l, sp = 2.6 * dt; tryMove((fx * -my + -fz * mx) * sp, (fz * -my + fx * mx) * sp); AW.on = false; }
     if (Math.abs(tx) > .7 && !VR.turned) { P.yaw -= Math.sign(tx) * Math.PI / 6; VR.turned = true; } else if (Math.abs(tx) < .3) VR.turned = false;
-    // nod = answer "yes" to QI's question card
-    camera.getWorldDirection(FWD); const now = performance.now(); VR.pitchLog.push([now, fake && fake.fy != null ? fake.fy : FWD.y]); while (VR.pitchLog.length && now - VR.pitchLog[0][0] > 1400) VR.pitchLog.shift();
+    if (Math.abs(ry) > .25 && VR.hoverPt && Math.abs(tx) < .5) { const sc = scrollerAt(VR.hoverPt.x, VR.hoverPt.y) || document.getElementById('msgs'); if (sc) { sc.scrollTop += ry * dt * 900; VR.scrollAt = performance.now(); VR.dirty = true; } }   // right stick up/down while pointing at the phone = scroll
+    // nod = answer "yes" to QI's question card (a glance down at the phone is not a nod: too deep, or the eyes landed on the phone)
+    camera.getWorldDirection(FWD); const now = performance.now(); VR.pitchLog.push([now, fake && fake.fy != null ? fake.fy : FWD.y, VR.look]); while (VR.pitchLog.length && now - VR.pitchLog[0][0] > 1400) VR.pitchLog.shift();
     const q0 = document.querySelectorAll('#msgs .card-nudge'), card = q0.length ? q0[q0.length - 1] : null;
-    if (card && now - VR.nodAt > 2500 && (card.querySelector('.ntxt') || {}).textContent === t('q') && VR.pitchLog.length > 10) { const ys = VR.pitchLog.map(p => p[1]), lo = Math.min(...ys), iLo = ys.indexOf(lo), first = ys[0], lastY = ys[ys.length - 1]; if (first - lo > .13 && lastY - lo > .1 && iLo > 2 && iLo < ys.length - 2) { VR.nodAt = now; const yes = card.querySelector('.acts .primary'); if (yes) { try { unlockAudio(); } catch (e) {} yes.click(); VR.sig = ''; } } }
+    if (card && now - VR.nodAt > 2500 && (card.querySelector('.ntxt') || {}).textContent === t('q') && VR.pitchLog.length > 10 && !VR.pitchLog.some(p => p[2])) { const ys = VR.pitchLog.map(p => p[1]), lo = Math.min(...ys), iLo = ys.indexOf(lo), first = ys[0], lastY = ys[ys.length - 1]; if (first - lo > .13 && first - lo < .36 && lastY - lo > .1 && iLo > 2 && iLo < ys.length - 2) { VR.nodAt = now; const yes = card.querySelector('.acts .primary'); if (yes) { try { unlockAudio(); } catch (e) {} yes.click(); VR.sig = ''; VR.dirty = true; } } }
   }
   /* the "Enter VR" button: only where the browser can do immersive VR (Meta Quest browser, desktop Chrome with a headset runtime) */
   if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (!ok) return;
     const b = document.createElement('button'); b.id = 'vrbtn'; b.type = 'button'; b.textContent = vt(0); b.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:95;height:44px;padding:0 22px;border:0;border-radius:999px;background:#3182F6;color:#fff;font:600 15px/1 Pretendard,-apple-system,sans-serif;box-shadow:0 6px 20px rgba(49,130,246,.35);cursor:pointer'; document.body.appendChild(b);
     setInterval(() => { b.textContent = vt(0); }, 1500);
-    b.onclick = async () => { try { unlockAudio(); const sess = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] }); sess.addEventListener('end', () => { b.style.display = ''; VR.sig = ''; }); await renderer.xr.setSession(sess); b.style.display = 'none'; VR.init = false; VR.sig = ''; if (!S.started) { /* the panel offers the start button */ } log('VR session started'); } catch (e) { console.warn('VR failed', e); b.textContent = 'VR ✕ ' + (e && e.message || ''); } };
+    b.onclick = async () => { try { unlockAudio(); const sess = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] }); sess.addEventListener('end', () => { b.style.display = ''; VR.sig = ''; VR.dirty = true; }); await renderer.xr.setSession(sess); b.style.display = 'none'; VR.init = false; VR.sig = ''; VR.dirty = true; VR.hidden = false; log('VR session started'); } catch (e) { console.warn('VR failed', e); b.textContent = 'VR ✕ ' + (e && e.message || ''); } };
   }).catch(() => {});
-  window.WORLD_API.vr = { supported: !!navigator.xr, panel: () => VR.btns.map(b => b.el.textContent), step: (dt, fake) => stepVR(dt, fake), press: i => { const b = VR.btns[i]; if (b && b.el.isConnected) { b.el.click(); VR.sig = ''; return true; } return false; } };
+  const vrLabels = () => VR.mode === 'dom' ? VR.hits.map(h => ({ el: h.el, label: ((h.el.textContent || h.el.placeholder || h.el.getAttribute('aria-label') || '') + '').replace(/\s+/g, ' ').trim() })).filter(h => h.label) : VR.btns.map(b => ({ el: b.el, label: b.el.textContent }));
+  window.WORLD_API.vr = { supported: !!navigator.xr, panel: () => vrLabels().map(h => h.label), step: (dt, fake) => stepVR(dt, fake),
+    press: i => { const b = vrLabels()[i]; if (b && b.el.isConnected) { b.el.click(); VR.sig = ''; VR.dirty = true; return true; } return false; },
+    tap: (u, v) => vrTap(u, v), at: (u, v) => { const e = elAt(u, v); return e ? (e.textContent || e.placeholder || e.getAttribute('aria-label') || e.tagName).replace(/\s+/g, ' ').trim() : null; },
+    repaint: () => { VR.dirty = false; repaint(); return VR.mode; }, state: () => ({ mode: VR.mode, hidden: VR.hidden, look: VR.look, hits: VR.hits.length, svg: SVG_OK, panel: VR.panel.visible ? VR.panel.position.toArray().map(n => +n.toFixed(3)) : null, size: [VR.cv.width, VR.cv.height] }),
+    rayTap: (u, v) => { VR.panel.updateMatrixWorld(); const tgt = VR.panel.localToWorld(new THREE.Vector3(u - .5, v - .5, 0)), o = new THREE.Vector3(); camera.getWorldPosition(o); const obj = new THREE.Object3D(); obj.position.copy(o); obj.lookAt(o.clone().multiplyScalar(2).sub(tgt)); obj.updateMatrixWorld(); ctrlRay(obj); const hit = RAYC.intersectObject(VR.panel, false)[0]; if (!hit || !hit.uv) return null; const e = elAt(hit.uv.x, hit.uv.y), lab = e ? (e.textContent || e.placeholder || e.getAttribute('aria-label') || e.tagName).replace(/\s+/g, ' ').trim() : null; vrPress(obj); return { label: lab, uv: [+hit.uv.x.toFixed(3), +hit.uv.y.toFixed(3)] }; },   // test hook: a controller ray from the head through panel point (u,v), through the real 3D hit path
+    hide: v => { VR.hidden = v == null ? !VR.hidden : !!v; VR.dirty = true; VR.miniSig = ''; return VR.hidden; }, canvas: () => VR.cv, mini: () => VR.mcv };
 
   /* ------------------------------------------------------------ loop */
   let last = performance.now(), tAcc = 0, frames = 0;
