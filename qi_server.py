@@ -120,15 +120,32 @@ Use only the FACTS and well-established knowledge; never invent dates, measureme
 Output ONLY JSON, no other text: {"qs":[{"q":"question","o":["option","option","option","option"],"a":0}]} where "a" is the 0-based index of the correct option."""
 
 
+CURATOR = """
+STYLE - gallery talk (sent only by the presentation page, present.html). You are a curator of the National Museum of Korea talking with one visitor who is standing beside you in front of the object.
+- Sound like a person talking, not like written text or a translation. In Korean use natural spoken polite speech (해요체: ...예요, ...거든요, ...이죠, ...보이시죠?) throughout; never use 합니다체 and never mix the two.
+- Be warm but plain. Do not praise the question ("좋은 질문이에요", "Great question"), no "물론이죠", no filler openers, no exclamation marks, no closing summary sentence.
+- Never use these empty words: 독특한, 매력적인, 다양한, 아름다운, 훌륭한, 중요한 작품, 예술성, 엿볼 수 있, ~라고 할 수 있어요, 흥미롭게도, 함께 알아볼까요, 디자인. Say what is actually there instead.
+- Prefer concrete things the visitor can see right now (a pattern, a surface, a shape, where to look) and guide their eyes ("가까이 보시면 ...") - only for details supported by the FACTS.
+- In a chat answer you may sometimes (not every time) end with one short question that sends the visitor's eyes to ONE specific visible detail, the way a curator would. Never ask for opinions or feelings ("어떻게 생각하세요?", "마음에 드세요?") and never ask "더 궁금한 점이 있나요?". Never end narration with a question.
+- Style example only (do not reuse its content): instead of "이 유물은 당시의 독특한 문화를 엿볼 수 있는 중요한 작품이에요." say "가까이 보시면 표면에 가는 선이 겹겹이 있어요. 하나하나 손으로 새긴 거예요." (this is the tone to aim for)
+"""
+
+CURATOR_QUIZ = """
+STYLE: write each question the way a curator would ask it out loud, short and in natural spoken language (Korean: ...일까요?). Options are short noun phrases."""
+
+
 def build_messages(body):
     lang = LANGS.get(body.get('lang', 'en'), 'English')
     facts = str(body.get('facts', ''))[:5000]
     cur = str(body.get('current', ''))[:80]
-    sys_msg = SYSTEM + {'narrate': NARRATE, 'narrate_short': NARRATE_SHORT, 'quiz': QUIZ}.get(body.get('mode'), '') + f"\n\nLANGUAGE: {lang}\nCURRENT OBJECT ID (what the visitor is looking at): {cur or 'none yet'}\n\nFACTS:\n{facts or '(no object selected)'}"
+    style = ((CURATOR_QUIZ if body.get('mode') == 'quiz' else CURATOR) if body.get('style') == 'curator' else '')   # presentation page only; the 3D page sends no style
+    sys_msg = SYSTEM + {'narrate': NARRATE, 'narrate_short': NARRATE_SHORT, 'quiz': QUIZ}.get(body.get('mode'), '') + f"\n\nLANGUAGE: {lang}\nCURRENT OBJECT ID (what the visitor is looking at): {cur or 'none yet'}\n\nFACTS:\n{facts or '(no object selected)'}" + (('\n\n' + style.strip()) if style else '')   # style last so the model weighs it most
     msgs = [{'role': 'system', 'content': sys_msg}]
     for h in (body.get('history') or [])[-8:]:
         if h.get('role') in ('user', 'assistant') and isinstance(h.get('content'), str):
             msgs.append({'role': h['role'], 'content': h['content'][:600]})
+    if style and body.get('mode') != 'quiz' and body.get('lang', 'en') == 'ko':
+        msgs.append({'role': 'system', 'content': 'Reminder for this reply: 해요체 only (no ~합니다/~입니다/~보여줍니다). Use 이건, not 이거는. None of: 독특한, 중요한, 다양한, 아름다운, 디자인, 엿볼 수 있, 볼 수 있어요. Name one concrete visible detail from the FACTS instead.'})
     msgs.append({'role': 'user', 'content': str(body.get('text', ''))[:600]})
     return msgs
 

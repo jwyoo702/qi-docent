@@ -674,7 +674,7 @@ body.present #onb.on { display:flex; }
   <div id="worldmsg"></div>
   <div id="ctrlhint"></div>
 </div>
-<aside id="simpanel" aria-label="전시실 시뮬레이터"><div class="sp-hd"><em>발표용 · 전시실 시뮬레이터</em><b>관람객이 지금 어디 있나요?</b><p>유물을 누르면 관람객이 그 앞에 머무는 것으로 쳐요. 잠깐 뒤 휴대폰이 진동하고 큐아이가 먼저 말을 걸어요.</p></div><div class="sp-list" id="sp-list"></div><div class="sp-voice" id="sp-voice"></div><button type="button" class="sp-onb" id="sp-onb">온보딩 다시 보기</button><button type="button" class="sp-leave" id="sp-leave" disabled>유물에서 떨어지기</button></aside>
+<aside id="simpanel" aria-label="전시실 시뮬레이터"><div class="sp-hd"><em>발표용 · 전시실 시뮬레이터</em><b>관람객은 지금 어디에 있나요?</b><p>유물을 누르면 관람객이 그 앞에 서 있는 상황이 돼요. 잠시 뒤 휴대폰이 떨리고 큐아이가 먼저 말을 걸어요.</p></div><div class="sp-list" id="sp-list"></div><div class="sp-voice" id="sp-voice"></div><button type="button" class="sp-onb" id="sp-onb">온보딩 다시 보기</button><button type="button" class="sp-leave" id="sp-leave" disabled>유물 앞에서 벗어나기</button></aside>
 <div id="box">
 <div id="phone" data-view="splash" data-sub="ask" data-state="idle" data-watch="0" data-hold="0" data-quiet="0" data-cam="0" data-simbar="0">
   <div id="sbar"><span>9:41</span><svg width="68" height="12" viewBox="0 0 68 12"><g fill="#191F28"><rect y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="8" rx="1"/><rect x="15" y="0.5" width="3" height="10.5" rx="1"/></g><g fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round"><path d="M23 4.4a8.6 8.6 0 0 1 12.2 0"/><path d="M25.8 7.3a4.7 4.7 0 0 1 6.6 0"/></g><circle cx="29.1" cy="9.6" r="1.3" fill="#191F28"/><rect x="42.5" y="0.5" width="22" height="11" rx="3.4" fill="none" stroke="#191F28" stroke-opacity=".4"/><rect x="44" y="2" width="19" height="8" rx="2.2" fill="#191F28"/><path d="M66 4v4" stroke="#191F28" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></svg></div>
@@ -1188,7 +1188,7 @@ let sp = { id: 0, fbRemain: 0, fbCb: null, paused: false, ttsFails: 0 };
 const HELLO_CLIP = { langs: ['ko', 'en', 'ja'], els: {},
   on() { return S.set.sound && LOCAL_FLAG !== 'off' && this.langs.includes(S.set.lang); },
   text() { return T[S.set.lang].hello + ' ' + T[S.set.lang].exploreFree; },
-  el() { const l = S.set.lang; if (!this.els[l]) { const a = new Audio('assets/voice/hello-' + l + '.m4a?v=' + QI_BUILD); a.preload = 'auto'; this.els[l] = a; } return this.els[l]; } };
+  el() { const l = S.set.lang; if (!this.els[l]) { const a = new Audio('assets/voice/hello-' + (l === 'ko' ? 'ko-p' : l) + '.m4a?v=' + QI_BUILD); /* ko: re-recorded for the presentation wording (2026-12-14h) */ a.preload = 'auto'; this.els[l] = a; } return this.els[l]; } };
 try { if (HELLO_CLIP.on()) HELLO_CLIP.el(); } catch (e) {}
 /* speak text; calls onend when done. Falls back to a reading-speed timer when speech is off / unavailable. */
 function speak(text, onend, prof) {
@@ -2088,7 +2088,7 @@ function factsRaw(id) {
 }
 async function askLLM(text, id, mode) {
   let ep = window.QI_LLM_ENDPOINT; try { ep = ep || localStorage.getItem('qi_llm'); } catch (x) {} if (!ep && LLM.ok) ep = '/api/qi'; if (!ep) return null; id = id || curId(); if (LLM.hid !== id) { LLM.hist = []; LLM.hid = id; } if (LLM.needCode && !getCode()) return 'NEEDCODE';
-  try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-QI-Code': encodeURIComponent(getCode()) }, body: JSON.stringify({ text, lang: S.set.lang, current: id || '', facts: factsFor(id), history: mode ? [] : LLM.hist.slice(-8), mode: mode || '' }) }); if (r.status === 401) { try { localStorage.removeItem('qi_code'); } catch (x) {} return 'NEEDCODE'; } if (!r.ok) return null; const j = await r.json(); if (j.reply) { if (!mode) LLM.hist.push({ role: 'user', content: text }, { role: 'assistant', content: j.reply }); return j.reply; } } catch (x) {} return null;
+  try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-QI-Code': encodeURIComponent(getCode()) }, body: JSON.stringify({ text, lang: S.set.lang, current: id || '', facts: factsFor(id), history: mode ? [] : LLM.hist.slice(-8), mode: mode || '', style: 'curator' }) }); if (r.status === 401) { try { localStorage.removeItem('qi_code'); } catch (x) {} return 'NEEDCODE'; } if (!r.ok) return null; const j = await r.json(); if (j.reply) { if (!mode) LLM.hist.push({ role: 'user', content: text }, { role: 'assistant', content: j.reply }); return j.reply; } } catch (x) {} return null;
 }
 /* ---- docent narration: a proper 40-second explanation of the exhibit's key points (AI), curated text as the fallback ---- */
 const NARR = {};
@@ -2319,31 +2319,31 @@ const REL = { g_stele: ['gogu', 'g_sanggo'], gogu: ['g_stele'], g_sanggo: ['g_st
   s_horseman: ['gaya', 's_boat', 's_toou'], s_boat: ['s_horseman'], s_toou: ['s_horseman', 's_pottery'], gaya: ['s_horseman'],
   silla: ['s_belt', 's_earring', 's_capcrown'], s_belt: ['silla'], baek: ['absent'], absent: ['baek'] };
 const RELWHY = {
-  'g_stele|gogu': { ko: '둘 다 광개토대왕의 이름이 새겨져 있어요. 하나는 고구려의 거대한 비석, 하나는 신라 무덤에서 나온 그릇이에요.', en: "Both carry King Gwanggaeto's name — one on Goguryeo's giant stele, the other on a bowl found in a Silla tomb.", ja: 'どちらにも広開土王の名が刻まれています。一つは高句麗の巨大な石碑、もう一つは新羅の古墳から出た器です。', zh: '两件都刻有广开土王的名字——一件是高句丽的巨碑，另一件是新罗古墓出土的器皿。' },
-  'g_sanggo|g_stele': { ko: '고구려 사람들이 남긴 글자를 볼 수 있어요. 큰 비석과 작은 토기 조각의 글씨를 비교해 보세요.', en: 'Both show writing left by the people of Goguryeo — compare the letters on a huge stele and a small pottery shard.', ja: '高句麗の人々が残した文字が見られます。巨大な石碑と小さな土器片の文字を比べてみてください。', zh: '都能看到高句丽人留下的文字，比较一下巨碑和小陶片上的字吧。' },
-  'g_crown1|s_capcrown': { ko: '같은 시대 고구려와 신라의 관이에요. 모양과 꾸밈이 어떻게 다른지 비교해 보세요.', en: 'Headwear from the same era in Goguryeo and Silla — compare their shapes and decoration.', ja: '同じ時代の高句麗と新羅の冠です。形や飾りの違いを比べてみてください。', zh: '同一时代高句丽与新罗的冠，比较一下形状和装饰的不同吧。' },
-  'g_crown1|g_crown2': { ko: '고구려 금동관이 하나 더 있어요. 두 관의 무늬를 나란히 비교해 보세요.', en: "There's another Goguryeo gilt-bronze crown — compare the two side by side.", ja: '高句麗の金銅冠がもう一つあります。二つの文様を見比べてみてください。', zh: '还有一顶高句丽鎏金铜冠，把两顶的纹样对照看看吧。' },
-  'b_cap|g_crown2': { ko: '둘 다 금속판에 구멍을 뚫어 무늬를 냈어요. 고구려와 백제의 솜씨를 비교해 보세요.', en: 'Both have patterns made by piercing holes in metal sheet — compare Goguryeo and Baekje craftsmanship.', ja: 'どちらも金属板に穴を開けて文様を表しています。高句麗と百済の技を比べてみてください。', zh: '两件都是在金属板上镂孔做出纹样，比较一下高句丽和百济的手艺吧。' },
-  'b_cap|s_capcrown': { ko: '백제와 신라의 관모예요. 같은 모자 모양이라도 나라마다 꾸밈이 달라요.', en: 'Caps from Baekje and Silla — the same kind of headgear, decorated differently in each kingdom.', ja: '百済と新羅の冠帽です。同じ帽子の形でも国ごとに飾りが違います。', zh: '百济与新罗的冠帽，同样是帽子的形状，各国装饰却不同。' },
-  'b_crownorn|s_capcrown': { ko: '둘 다 관을 꾸미던 장식이에요. 백제 왕비의 것과 신라의 것을 비교해 보세요.', en: "Both decorated a crown or cap — compare the Baekje queen's ornament with Silla's.", ja: 'どちらも冠を飾った装飾です。百済の王妃のものと新羅のものを比べてみてください。', zh: '两件都是装饰冠帽的饰物，比较一下百济王妃的和新罗的吧。' },
-  'b_crownorn|b_flower': { ko: '둘 다 얇은 금으로 만든 백제의 꾸미개예요. 불꽃무늬와 꽃무늬를 함께 보세요.', en: 'Both are Baekje ornaments of thin gold — see the flame pattern and the flower pattern together.', ja: 'どちらも薄い金で作った百済の飾りです。炎の文様と花の文様を一緒に見てください。', zh: '两件都是用薄金片做的百济饰物，火焰纹和花纹一起看看吧。' },
-  'g_shoes|s_shoes': { ko: '둘 다 금동으로 만든 신발이에요. 고구려와 신라 신발의 무늬와 바닥 장식을 비교해 보세요.', en: 'Both are gilt-bronze shoes — compare the patterns and sole studs of Goguryeo and Silla.', ja: 'どちらも金銅の履物です。高句麗と新羅の文様や底の飾りを比べてみてください。', zh: '两件都是鎏金铜鞋，比较一下高句丽和新罗鞋子的纹样和鞋底装饰吧。' },
-  'g_clay|g_yeonga': { ko: '둘 다 고구려의 불상이에요. 금동으로 만든 부처와 흙으로 빚은 부처를 비교해 보세요.', en: 'Both are Goguryeo Buddhas — one cast in gilt bronze, one modelled in clay.', ja: 'どちらも高句麗の仏像です。金銅の仏と土で作った仏を比べてみてください。', zh: '两件都是高句丽佛像，一尊鎏金铜造，一尊泥塑。' },
-  'b_chimi|g_tile': { ko: '둘 다 기와예요. 고구려 무덤에서 나온 기와와 백제 지붕을 꾸미던 장식 기와를 비교해 보세요.', en: 'Both are roof tiles — compare tiles from a Goguryeo tomb with a Baekje roof-ridge ornament.', ja: 'どちらも瓦です。高句麗の古墳の瓦と百済の屋根飾りの瓦を比べてみてください。', zh: '两件都是瓦，比较一下高句丽古墓的瓦和百济屋脊上的装饰瓦。' },
-  'g_tripod|s_pottery': { ko: '고구려와 신라의 토기예요. 나라마다 그릇 모양이 어떻게 다른지 비교해 보세요.', en: 'Pottery from Goguryeo and Silla — see how vessel shapes differ between kingdoms.', ja: '高句麗と新羅の土器です。国ごとの器の形の違いを比べてみてください。', zh: '高句丽和新罗的陶器，看看各国器形有什么不同。' },
-  'b_ossuary|g_tripod': { ko: '고구려와 백제의 토기예요. 쓰임에 따라 모양이 어떻게 달라졌는지 보세요.', en: 'Pottery from Goguryeo and Baekje — see how the shape follows the use.', ja: '高句麗と百済の土器です。用途によって形がどう違うか見てください。', zh: '高句丽和百济的陶器，看看用途不同，形状怎样不同。' },
-  'b_ossuary|s_pottery': { ko: '둘 다 흙으로 빚은 그릇이에요. 신라의 여러 토기와 백제의 뼈단지를 비교해 보세요.', en: "Both are clay vessels — compare Silla's many pots with a Baekje bone urn.", ja: 'どちらも土で作った器です。新羅の様々な土器と百済の骨壺を比べてみてください。', zh: '都是陶土器皿，比较一下新罗的各式陶器和百济的骨灰罐吧。' },
-  's_pottery|s_toou': { ko: '둘 다 신라 사람들이 흙으로 빚은 거예요. 그릇과 작은 흙 인형을 함께 보세요.', en: 'Both were shaped from clay by Silla people — vessels and tiny figurines.', ja: 'どちらも新羅の人々が土でこしらえたものです。器と小さな人形を一緒に見てください。', zh: '都是新罗人用泥土捏制的，器皿和小泥偶一起看看吧。' },
-  'b_cauldron|g_stove': { ko: '부뚜막에는 솥을 걸었어요. 고구려의 부뚜막과 백제의 청동 솥을 함께 보세요.', en: "A pot sat on a stove like this — see Goguryeo's stove with Baekje's bronze cauldron.", ja: 'かまどには釜を掛けました。高句麗のかまどと百済の青銅の釜を一緒に見てください。', zh: '灶上要架锅，高句丽的灶和百济的青铜锅一起看吧。' },
-  'b_sheep|s_glass': { ko: '둘 다 바다 건너 다른 나라에서 들어온 것으로 여겨져요. 그때의 교류를 떠올려 보세요.', en: 'Both are thought to have come from abroad — a glimpse of trade in those days.', ja: 'どちらも海を越えて外国から来たと考えられています。当時の交流を思い浮かべてみてください。', zh: '两件都被认为是从海外传入的，想象一下当时的交流吧。' },
-  'b_beads|s_earring': { ko: '둘 다 금으로 만든 장신구예요. 백제와 신라의 금 세공 솜씨를 비교해 보세요.', en: 'Both are gold jewellery — compare Baekje and Silla goldsmithing.', ja: 'どちらも金の装身具です。百済と新羅の金細工を比べてみてください。', zh: '两件都是金饰，比较一下百济和新罗的金工手艺吧。' },
-  'b_beads|b_flower': { ko: '둘 다 백제의 작은 금 장식이에요. 작은 조각을 수없이 이어 만들었어요.', en: 'Both are small Baekje gold pieces, made by joining many tiny parts.', ja: 'どちらも百済の小さな金の飾りで、小さな部品をたくさんつないで作られています。', zh: '两件都是百济的小金饰，由许多小部件连缀而成。' },
-  's_earring|silla': { ko: '신라는 ‘황금의 나라’라고 불려요. 금관과 금허리띠도 함께 보세요.', en: 'Silla is called the kingdom of gold — see its gold crown and belt too.', ja: '新羅は「黄金の国」と呼ばれます。金冠と金の帯も一緒に見てください。', zh: '新罗被称为“黄金之国”，金冠和金腰带也一起看看吧。' },
-  's_belt|silla': { ko: '같은 신라의 금허리띠예요. 길게 늘어진 장식을 서로 비교해 보세요.', en: 'Another Silla gold belt — compare the long dangling ornaments.', ja: '同じ新羅の金の帯です。長い垂れ飾りを比べてみてください。', zh: '同为新罗金腰带，比较一下长长的垂饰吧。' },
-  's_capcrown|silla': { ko: '신라의 관모와 금관이에요. 신라 왕족의 머리 장식을 함께 보세요.', en: "Silla's cap and its gold crown — royal headwear side by side.", ja: '新羅の冠帽と金冠です。王族の頭飾りを一緒に見てください。', zh: '新罗的冠帽与金冠，一起看看王族的头饰。' },
-  'gaya|s_horseman': { ko: '말을 타던 사람들의 시대예요. 가야 무사의 투구와 갑옷도 함께 보세요.', en: 'An age of riders — see the helmet and armour of a Gaya warrior too.', ja: '馬に乗る人々の時代です。加耶の武人の兜と鎧も見てください。', zh: '那是骑马的时代，再看看伽倻武士的头盔和铠甲吧。' },
-  's_boat|s_horseman': { ko: '둘 다 무언가를 본떠 만든 신라 토기예요. 말 탄 사람과 배를 비교해 보세요.', en: 'Both are Silla pots shaped like something — a rider and a boat.', ja: 'どちらも何かをかたどった新羅の土器です。馬に乗る人と舟を比べてみてください。', zh: '两件都是仿形的新罗陶器——骑马人和船。' },
-  's_horseman|s_toou': { ko: '사람과 동물의 모습을 흙으로 빚었어요. 작은 토우들도 함께 보세요.', en: 'People and animals shaped in clay — see the little clay figurines too.', ja: '人や動物の姿を土でこしらえています。小さな土偶も一緒に見てください。', zh: '用泥土塑出人和动物的样子，小泥偶也一起看看吧。' },
+  'g_stele|gogu': { ko: '두 유물 모두 광개토대왕의 이름이 새겨져 있어요. 고구려의 거대한 비석과, 신라 무덤에서 나온 그릇이에요.', en: "Both carry King Gwanggaeto's name — one on Goguryeo's giant stele, the other on a bowl found in a Silla tomb.", ja: 'どちらにも広開土王の名が刻まれています。一つは高句麗の巨大な石碑、もう一つは新羅の古墳から出た器です。', zh: '两件都刻有广开土王的名字——一件是高句丽的巨碑，另一件是新罗古墓出土的器皿。' },
+  'g_sanggo|g_stele': { ko: '고구려 사람들이 남긴 글자가 있어요. 커다란 비석의 글씨와 작은 토기 조각의 글씨, 느낌이 사뭇 달라요.', en: 'Both show writing left by the people of Goguryeo — compare the letters on a huge stele and a small pottery shard.', ja: '高句麗の人々が残した文字が見られます。巨大な石碑と小さな土器片の文字を比べてみてください。', zh: '都能看到高句丽人留下的文字，比较一下巨碑和小陶片上的字吧。' },
+  'g_crown1|s_capcrown': { ko: '같은 시대 고구려와 신라의 관이에요. 두 나라가 관을 어떻게 꾸몄는지 견주어 볼 만해요.', en: 'Headwear from the same era in Goguryeo and Silla — compare their shapes and decoration.', ja: '同じ時代の高句麗と新羅の冠です。形や飾りの違いを比べてみてください。', zh: '同一时代高句丽与新罗的冠，比较一下形状和装饰的不同吧。' },
+  'g_crown1|g_crown2': { ko: '고구려 금동관이 하나 더 있어요. 두 관의 무늬를 나란히 놓고 보시면 좋아요.', en: "There's another Goguryeo gilt-bronze crown — compare the two side by side.", ja: '高句麗の金銅冠がもう一つあります。二つの文様を見比べてみてください。', zh: '还有一顶高句丽鎏金铜冠，把两顶的纹样对照看看吧。' },
+  'b_cap|g_crown2': { ko: '둘 다 금속판에 구멍을 뚫어 무늬를 냈어요. 같은 기법을 고구려와 백제는 어떻게 썼을까요?', en: 'Both have patterns made by piercing holes in metal sheet — compare Goguryeo and Baekje craftsmanship.', ja: 'どちらも金属板に穴を開けて文様を表しています。高句麗と百済の技を比べてみてください。', zh: '两件都是在金属板上镂孔做出纹样，比较一下高句丽和百济的手艺吧。' },
+  'b_cap|s_capcrown': { ko: '백제와 신라의 관모예요. 모자 모양은 비슷해도 꾸밈은 나라마다 달라요.', en: 'Caps from Baekje and Silla — the same kind of headgear, decorated differently in each kingdom.', ja: '百済と新羅の冠帽です。同じ帽子の形でも国ごとに飾りが違います。', zh: '百济与新罗的冠帽，同样是帽子的形状，各国装饰却不同。' },
+  'b_crownorn|s_capcrown': { ko: '둘 다 관을 꾸미던 장식이에요. 백제 왕비의 관 장식 옆에 신라의 것을 두고 보세요.', en: "Both decorated a crown or cap — compare the Baekje queen's ornament with Silla's.", ja: 'どちらも冠を飾った装飾です。百済の王妃のものと新羅のものを比べてみてください。', zh: '两件都是装饰冠帽的饰物，比较一下百济王妃的和新罗的吧。' },
+  'b_crownorn|b_flower': { ko: '둘 다 얇은 금으로 만든 백제의 꾸미개예요. 하나는 불꽃무늬, 하나는 꽃무늬예요.', en: 'Both are Baekje ornaments of thin gold — see the flame pattern and the flower pattern together.', ja: 'どちらも薄い金で作った百済の飾りです。炎の文様と花の文様を一緒に見てください。', zh: '两件都是用薄金片做的百济饰物，火焰纹和花纹一起看看吧。' },
+  'g_shoes|s_shoes': { ko: '둘 다 금동으로 만든 신발이에요. 고구려 것과 신라 것, 바닥 장식부터 살펴보세요.', en: 'Both are gilt-bronze shoes — compare the patterns and sole studs of Goguryeo and Silla.', ja: 'どちらも金銅の履物です。高句麗と新羅の文様や底の飾りを比べてみてください。', zh: '两件都是鎏金铜鞋，比较一下高句丽和新罗鞋子的纹样和鞋底装饰吧。' },
+  'g_clay|g_yeonga': { ko: '둘 다 고구려의 불상이에요. 하나는 금동으로 만들었고, 하나는 흙으로 빚었어요.', en: 'Both are Goguryeo Buddhas — one cast in gilt bronze, one modelled in clay.', ja: 'どちらも高句麗の仏像です。金銅の仏と土で作った仏を比べてみてください。', zh: '两件都是高句丽佛像，一尊鎏金铜造，一尊泥塑。' },
+  'b_chimi|g_tile': { ko: '둘 다 기와예요. 고구려 무덤에서 나온 기와와, 백제 지붕을 꾸미던 장식 기와예요.', en: 'Both are roof tiles — compare tiles from a Goguryeo tomb with a Baekje roof-ridge ornament.', ja: 'どちらも瓦です。高句麗の古墳の瓦と百済の屋根飾りの瓦を比べてみてください。', zh: '两件都是瓦，比较一下高句丽古墓的瓦和百济屋脊上的装饰瓦。' },
+  'g_tripod|s_pottery': { ko: '고구려와 신라의 토기예요. 그릇 모양에서 두 나라의 차이가 드러나요.', en: 'Pottery from Goguryeo and Silla — see how vessel shapes differ between kingdoms.', ja: '高句麗と新羅の土器です。国ごとの器の形の違いを比べてみてください。', zh: '高句丽和新罗的陶器，看看各国器形有什么不同。' },
+  'b_ossuary|g_tripod': { ko: '고구려와 백제의 토기예요. 어디에 썼느냐에 따라 모양도 달라졌어요.', en: 'Pottery from Goguryeo and Baekje — see how the shape follows the use.', ja: '高句麗と百済の土器です。用途によって形がどう違うか見てください。', zh: '高句丽和百济的陶器，看看用途不同，形状怎样不同。' },
+  'b_ossuary|s_pottery': { ko: '둘 다 흙으로 빚은 그릇이에요. 신라의 여러 토기와 백제의 뼈단지는 쓰임부터 달랐어요.', en: "Both are clay vessels — compare Silla's many pots with a Baekje bone urn.", ja: 'どちらも土で作った器です。新羅の様々な土器と百済の骨壺を比べてみてください。', zh: '都是陶土器皿，比较一下新罗的各式陶器和百济的骨灰罐吧。' },
+  's_pottery|s_toou': { ko: '둘 다 신라 사람들이 흙으로 빚었어요. 그릇 곁에 작은 흙 인형도 함께 보세요.', en: 'Both were shaped from clay by Silla people — vessels and tiny figurines.', ja: 'どちらも新羅の人々が土でこしらえたものです。器と小さな人形を一緒に見てください。', zh: '都是新罗人用泥土捏制的，器皿和小泥偶一起看看吧。' },
+  'b_cauldron|g_stove': { ko: '부뚜막에는 솥을 걸었죠. 고구려의 부뚜막 옆에 백제의 청동 솥을 놓고 보세요.', en: "A pot sat on a stove like this — see Goguryeo's stove with Baekje's bronze cauldron.", ja: 'かまどには釜を掛けました。高句麗のかまどと百済の青銅の釜を一緒に見てください。', zh: '灶上要架锅，高句丽的灶和百济的青铜锅一起看吧。' },
+  'b_sheep|s_glass': { ko: '둘 다 바다 건너 들어온 것으로 여겨져요. 그 시절 오가던 교류의 흔적이에요.', en: 'Both are thought to have come from abroad — a glimpse of trade in those days.', ja: 'どちらも海を越えて外国から来たと考えられています。当時の交流を思い浮かべてみてください。', zh: '两件都被认为是从海外传入的，想象一下当时的交流吧。' },
+  'b_beads|s_earring': { ko: '둘 다 금으로 만든 장신구예요. 백제와 신라의 금 세공 솜씨를 견주어 보세요.', en: 'Both are gold jewellery — compare Baekje and Silla goldsmithing.', ja: 'どちらも金の装身具です。百済と新羅の金細工を比べてみてください。', zh: '两件都是金饰，比较一下百济和新罗的金工手艺吧。' },
+  'b_beads|b_flower': { ko: '둘 다 백제의 작은 금 장식이에요. 작은 조각을 수없이 이어 붙여 만들었어요.', en: 'Both are small Baekje gold pieces, made by joining many tiny parts.', ja: 'どちらも百済の小さな金の飾りで、小さな部品をたくさんつないで作られています。', zh: '两件都是百济的小金饰，由许多小部件连缀而成。' },
+  's_earring|silla': { ko: '신라는 ‘황금의 나라’로 불려요. 귀걸이를 보셨다면 금관과 금허리띠도 보세요.', en: 'Silla is called the kingdom of gold — see its gold crown and belt too.', ja: '新羅は「黄金の国」と呼ばれます。金冠と金の帯も一緒に見てください。', zh: '新罗被称为“黄金之国”，金冠和金腰带也一起看看吧。' },
+  's_belt|silla': { ko: '같은 신라의 금허리띠예요. 길게 늘어진 장식을 나란히 놓고 보세요.', en: 'Another Silla gold belt — compare the long dangling ornaments.', ja: '同じ新羅の金の帯です。長い垂れ飾りを比べてみてください。', zh: '同为新罗金腰带，比较一下长长的垂饰吧。' },
+  's_capcrown|silla': { ko: '신라의 관모와 금관이에요. 신라 왕족이 머리에 쓰던 것들이에요.', en: "Silla's cap and its gold crown — royal headwear side by side.", ja: '新羅の冠帽と金冠です。王族の頭飾りを一緒に見てください。', zh: '新罗的冠帽与金冠，一起看看王族的头饰。' },
+  'gaya|s_horseman': { ko: '말을 타던 사람들의 시대예요. 말 탄 사람 토기와 가야 무사의 투구·갑옷을 함께 보세요.', en: 'An age of riders — see the helmet and armour of a Gaya warrior too.', ja: '馬に乗る人々の時代です。加耶の武人の兜と鎧も見てください。', zh: '那是骑马的时代，再看看伽倻武士的头盔和铠甲吧。' },
+  's_boat|s_horseman': { ko: '둘 다 무언가를 본떠 만든 신라 토기예요. 하나는 말 탄 사람, 하나는 배예요.', en: 'Both are Silla pots shaped like something — a rider and a boat.', ja: 'どちらも何かをかたどった新羅の土器です。馬に乗る人と舟を比べてみてください。', zh: '两件都是仿形的新罗陶器——骑马人和船。' },
+  's_horseman|s_toou': { ko: '사람과 동물의 모습을 흙으로 빚었어요. 작은 토우들도 곁에 두고 보세요.', en: 'People and animals shaped in clay — see the little clay figurines too.', ja: '人や動物の姿を土でこしらえています。小さな土偶も一緒に見てください。', zh: '用泥土塑出人和动物的样子，小泥偶也一起看看吧。' },
   'absent|baek': { ko: '둘 다 산과 구름이 어우러진, 백제 사람들이 꿈꾼 세계를 담았어요.', en: 'Both show mountains and clouds — the ideal world Baekje people imagined.', ja: 'どちらも山と雲が織りなす、百済の人々が思い描いた世界を表しています。', zh: '两件都表现了山峦与云气交织、百济人心中的理想世界。' },
 };
 const relWhy = (a, b) => RELWHY[[a, b].sort().join('|')] || null;
@@ -2460,7 +2460,7 @@ function qiMoodPoke() { qiMoodLast = performance.now(); }
   if (!PRESENT) return; { const f = $('#askform .field'), st = $('#btn-stop'); if (f && st) { f.appendChild(st); st.setAttribute('aria-label', t('stopTalk')); st.title = t('stopTalk'); } }   // stop button replaces the mic while QI speaks
   renderSimPanel(); $('#sp-onb').onclick = e => { e.stopPropagation(); unlockAudio(); onbOpen(); }; $('#sp-leave').onclick = e => { e.stopPropagation(); simLeave(); };
   const sv = $('#sp-voice'), voiceLine = () => { const st = LOCAL_LANGS.includes(S.set.lang) ? LOCAL.st : 'off';   // tells the presenters whether QI's real voice is ready yet
-    const [cls, txt] = st === 'ready' ? ['ok', '큐아이 목소리 준비 완료'] : st === 'loading' || st === 'idle' ? ['wait', `큐아이 목소리 준비 중 ${Math.round((LOCAL.prog || 0) * 100)}% · 끝나기 전엔 기본 목소리로 말해요`] : ['', '기본 목소리로 말해요 (새 목소리를 쓸 수 없는 환경)'];
+    const [cls, txt] = st === 'ready' ? ['ok', '큐아이 목소리 준비 완료'] : st === 'loading' || st === 'idle' ? ['wait', `큐아이 목소리 준비 중 ${Math.round((LOCAL.prog || 0) * 100)}% · 준비 전에는 기본 목소리로 말해요`] : ['', '기본 목소리로 말해요 (이 환경에서는 새 목소리를 쓸 수 없어요)'];
     sv.className = 'sp-voice ' + cls; sv.innerHTML = '<i></i><span></span>'; sv.querySelector('span').textContent = txt; };
   voiceLine(); setInterval(voiceLine, 1000);
   const tav = $('#v-agent .tav'); if (!tav) return;
@@ -2485,16 +2485,37 @@ function qiMoodPoke() { qiMoodLast = performance.now(); }
     if (phone.dataset.mood === 'sleep') { qiMoodPoke(); S.noticeAt = performance.now(); const m = t('wakeUp'); addMsg('qa', m); speak(m); return; }
     tav.classList.remove('hop'); void tav.offsetWidth; tav.classList.add('hop'); play('soft', .5); setTimeout(() => tav.classList.remove('hop'), 600); });
 })();
+/* ---- UX writing pass (2026-12-14h, user: "no AI feel — kind, and asking like a real curator would"). Korean only; the other languages keep their text. ---- */
+Object.assign(T.ko, {
+  exploreFree: '편하게 둘러보세요. 마음에 드는 유물 앞에 잠깐 서 계시면 제가 먼저 말씀드릴게요.', ph: '궁금한 걸 물어보세요',
+  hiReply: '안녕하세요, 국립중앙박물관 도슨트 큐아이예요. 걷다가 궁금한 유물이 보이면 편하게 물어보세요.',
+  whoAmI: '저는 국립중앙박물관 도슨트 큐아이예요. 유물 앞에 머무르시면 먼저 말을 건네고, 이야기와 퀴즈로 함께 감상하도록 도와드려요.',
+  fallbackMsg: '제가 잘 못 알아들었어요. 지금 보고 계신 유물에 대해 물어봐 주시면 답해 드릴게요.', helpMsg: '궁금한 유물 앞에 잠깐 머무르시거나, “이거 설명해 줘”처럼 말씀해 주세요.',
+  thanksMsg: '천만에요. 천천히 보세요.', byeMsg: '오늘 관람 즐거우셨길 바라요. 또 뵈어요.', noAnswer: '그 부분은 제가 아직 정확히 몰라요. 아래에서 다른 걸 골라 보시겠어요?',
+  quietOnMsg: '네, 부르실 때까지 조용히 있을게요.', quietOffMsg: '네, 유물 앞에 머무르시면 다시 말씀드릴게요.', micDenied: '마이크 사용이 막혀 있어요. 브라우저 설정에서 마이크를 허용해 주세요.',
+  right: '맞아요.', wrong: '아쉽지만 아니에요.', added: '도감에 담았어요', puzzleHelp: '빠진 조각을 고른 다음, 들어갈 자리를 눌러 주세요.', notFound: '아직 못 만났어요',
+  chipMore: '더 듣고 싶어요', chipMade: '누가, 왜 만들었어요?', chipEasy: '쉽게 풀어 주세요', chipToday: '오늘 뭐부터 볼까요?',
+  laterOk: '네, 편하게 보세요. 궁금한 게 생기면 불러 주세요.', alreadyDex: '이미 도감에 있는 유물이에요', stopped: '잠시 멈출게요. 궁금한 점이 있으면 편하게 물어보세요.',
+  facilityMsg: '화장실이나 식당 위치는 제가 정확히 알지 못해요. 안내 데스크나 층별 안내도에서 확인해 주세요.',
+  todayReply: '마음 가는 곳부터 천천히 보세요. 유물 가까이 잠깐 머무르시면 휴대폰이 살짝 떨리고, 제가 먼저 여쭤볼게요.',
+  piecesNote: '듣기·질문·퀴즈·퍼즐 중 세 가지를 하시거나, 퀴즈와 퍼즐을 모두 푸시면 도감에 담겨요.', stSpeaking: '이야기하는 중', gotPiece: n => `조각 하나를 모았어요 · ${n} / 3`, pieceDone: '조각 3개를 다 모으셨어요.', dexGot: '도감에 담겼어요',
+  keepTalking: '이야기 더 나누기', chipAskGo: '더 물어보기', quizLead: '방금 들으신 이야기로 문제를 내 볼게요.', quizGood: (r, n) => `${n}문제 중 ${r}문제 맞히셨어요.`,
+  quizTry: '조금 까다로웠죠. 퍼즐을 맞춰 보시거나, 궁금한 걸 더 물어보셔도 좋아요.', puzzleLead: '이번엔 빠진 조각을 맞춰 보실래요?', puzzleDone: '다 맞추셨어요. 원래 모습 그대로예요.',
+  qNear: '지금 보고 계신 유물, 이야기 들려드릴까요?', yesN: '네, 들을래요', noN: '괜찮아요', nearLead: '이 유물 앞에 멈추셨네요',
+  lenQ: '얼마나 들려드릴까요?', lenShort: '짧게, 핵심만', lenShortSub: '20초쯤', lenLongSub: '만든 배경까지, 1분쯤', vzText: '글로 읽기',
+  pushMsg: n => `‘${n}’도 함께 보시면 좋아요`, pushGo: '보러 갈게요', pushLater: '다음에 볼게요', pushOk: '네, 천천히 둘러보세요.',
+  stSleep: '꾸벅꾸벅…', wakeUp: '앗, 잠깐 졸았네요. 궁금한 유물 앞에 서 계시면 바로 말씀드릴게요.' });
+applyI18n();
 startFree({ silent: true });   // 2026-12-06: QI starts with "안녕하세요, 큐아이예요." the moment the app opens (no Start button needed)
 /* ---- onboarding (2026-12-14g, presentation page): 3 centred pages — QI is the National Museum of Korea's AI docent; it notices when you stay by a piece; you listen and collect pieces into your Dex ---- */
 Object.assign(T.en, { obSkip: 'Skip', obNext: 'Next', obStart: 'Get started', obTag: 'National Museum of Korea', obGot: 'Added to your Dex',
   ob: [['AI docent', 'Your own docent\nat the museum', 'Walk the galleries freely — QI tells you the story of the pieces you meet.'],
     ['Speaks up first', "Stay by a piece\nand QI speaks up", 'Linger for a moment and your phone buzzes gently, asking if you want to hear about it.'],
     ['Listen and collect', 'Listen, then collect it\ninto your Dex', 'Try a quiz or puzzle along the way, and keep each piece you met in your own Dex.']] });
-Object.assign(T.ko, { obSkip: '건너뛰기', obNext: '다음', obStart: '시작하기', obTag: '국립중앙박물관', obGot: '도감에 담았어요',
-  ob: [['국립중앙박물관 AI 도슨트', '박물관을 함께 걷는\n나만의 도슨트', '전시실을 자유롭게 걸어 보세요.\n유물 이야기는 큐아이가 들려드릴게요.'],
-    ['먼저 다가가는 도슨트', '유물 앞에 머물면\n먼저 말을 걸어요', '잠시 머무르면 휴대폰이 살짝 떨리고,\n설명을 들을지 물어봐요.'],
-    ['듣고 모으는 재미', '설명을 듣고\n유물을 도감에 모아요', '퀴즈와 퍼즐도 풀면서,\n만난 유물을 나만의 도감에 담아요.']] });
+Object.assign(T.ko, { obSkip: '건너뛰기', obNext: '다음', obStart: '시작하기', obTag: '국립중앙박물관', obGot: '도감에 담겼어요',
+  ob: [['국립중앙박물관 AI 도슨트', '박물관을 함께 걷는\n도슨트, 큐아이', '발길 닿는 대로 걸어 보세요.\n유물 이야기는 제가 곁에서 들려드릴게요.'],
+    ['먼저 다가가는 도슨트', '유물 앞에 머무르면\n먼저 말을 건네요', '잠시 서 계시면 휴대폰이 살짝 떨려요.\n들으실지는 직접 고르시면 돼요.'],
+    ['듣고, 풀고, 모으고', '이야기를 듣고 나면\n도감에 하나씩 쌓여요', '퀴즈와 퍼즐도 곁들였어요.\n오늘 만난 유물을 도감으로 남겨 보세요.']] });
 Object.assign(T.ja, { obSkip: 'スキップ', obNext: '次へ', obStart: 'はじめる', obTag: '国立中央博物館', obGot: '図鑑に入りました',
   ob: [['国立中央博物館 AIドーセント', '博物館を一緒に歩く\nあなたのドーセント', '展示室を自由に歩いてみてください。\n展示の物語はキューアイがお話しします。'],
     ['自分から声をかける', '展示の前でとどまると\n声をかけます', '少しとどまるとスマホが軽く震え、\n解説を聞くかたずねます。'],
