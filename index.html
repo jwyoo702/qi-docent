@@ -581,6 +581,103 @@ body.present #msgs { padding-top:146px; }
 #phone[data-mood="sleep"] .fx-zz { opacity:1; } #phone[data-mood="sleep"] .tav .qi-eye { animation:none; transform:scaleY(.1); } #phone[data-mood="sleep"] .tav .qi-head { animation:qiDoze 4s ease-in-out infinite; } @keyframes qiDoze { 0%,100% { transform:translateY(10px) rotate(0); } 50% { transform:translateY(13px) rotate(-6deg); } }
 body.present .tav.hop { animation:fxHop .55s ease; }
 @media (prefers-reduced-motion:reduce) { #phone[data-mood] .tav, #phone[data-mood] .tav * { animation:none !important; } }
+
+/* ===== 2026-12-14e: onboarding (presentation page) — what QI offers and why it is different, in 5 swipeable pages ===== */
+#onb { display:none; }
+body.present #onb.on { display:flex; }
+#onb { position:absolute; inset:0; z-index:60; flex-direction:column; background:var(--bg); padding:54px 0 34px; border-radius:inherit; overflow:hidden; animation:obIn .35s ease both; }
+#onb.off { animation:obOut .32s ease both; pointer-events:none; } @keyframes obIn { from { opacity:0; } } @keyframes obOut { to { opacity:0; transform:scale(1.03); } }
+.ob-top { flex:none; height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 var(--m); }
+.ob-step { font-size:14px; line-height:21px; font-weight:600; color:var(--hint); font-variant-numeric:tabular-nums; } .ob-step b { color:var(--ink); font-weight:600; }
+.ob-skip { height:40px; padding:0 2px; background:none; font-size:15px; line-height:22px; font-weight:500; color:var(--mut); }
+.ob-view { flex:1; min-height:0; overflow:hidden; touch-action:pan-y; cursor:grab; } .ob-view.drag { cursor:grabbing; }
+.ob-track { display:flex; height:100%; transition:transform .45s cubic-bezier(.2,.8,.2,1); } .ob-view.drag .ob-track { transition:none; }
+.ob-pg { flex:none; width:100%; height:100%; display:flex; flex-direction:column; padding:4px var(--m) 0; box-sizing:border-box; }
+.ob-pg em { font-style:normal; font-size:15px; line-height:22px; font-weight:600; color:var(--primary); }
+.ob-pg h2 { margin:6px 0 0; font-size:26px; line-height:36px; font-weight:700; letter-spacing:-.6px; color:var(--ink); white-space:pre-line; word-break:keep-all; }
+.ob-pg p { margin:10px 0 0; font-size:16px; line-height:24px; color:var(--body); word-break:keep-all; letter-spacing:-.2px; }
+.ob-pg.cur > em, .ob-pg.cur > h2, .ob-pg.cur > p { animation:obUp .5s cubic-bezier(.2,.8,.2,1) both; } .ob-pg.cur > h2 { animation-delay:.06s; } .ob-pg.cur > p { animation-delay:.12s; }
+@keyframes obUp { from { opacity:0; transform:translateY(10px); } }
+.ob-art { flex:1; min-height:0; position:relative; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.ob-foot { flex:none; padding:12px var(--m) 8px; display:flex; flex-direction:column; align-items:center; gap:20px; }
+.ob-dots { display:flex; gap:6px; } .ob-dots i { width:6px; height:6px; border-radius:3px; background:#D1D6DB; transition:width .3s, background .3s; } .ob-dots i.on { width:18px; background:var(--primary); }
+.ob-tile { display:grid; place-items:center; background:#fff; border-radius:18px; box-shadow:0 6px 20px rgba(25,31,40,.08); } .ob-tile img { width:78%; height:78%; object-fit:contain; display:block; }
+/* 1 · hello */
+.oa1 { position:relative; width:300px; height:300px; }
+.oa1-glow { position:absolute; left:50%; top:50%; width:220px; height:220px; margin:-110px 0 0 -110px; border-radius:50%; background:radial-gradient(circle, #DCEBFF 0%, #EAF3FF 45%, rgba(242,244,246,0) 70%); }
+.oa1-qi { position:absolute; left:50%; top:50%; width:150px; height:150px; margin:-80px 0 0 -75px; }
+.oa1 .ob-tile { position:absolute; left:50%; top:50%; width:64px; height:64px; margin:-32px 0 0 -32px; transform:translate(var(--x), var(--y)); }
+.ob-pg.cur .oa1 .ob-tile { animation:oa1In .6s cubic-bezier(.3,1.5,.5,1) both, oa1Float 3.2s ease-in-out infinite; animation-delay:var(--d), calc(var(--d) + .6s); }
+@keyframes oa1In { from { opacity:0; transform:translate(0,0) scale(.3); } } @keyframes oa1Float { 0%,100% { transform:translate(var(--x), var(--y)); } 50% { transform:translate(var(--x), calc(var(--y) - 8px)); } }
+.oa1-chips { position:absolute; left:0; right:0; bottom:4px; display:flex; justify-content:center; gap:6px; } .oa1-chips span { padding:5px 12px; border-radius:980px; background:#fff; font-size:13px; line-height:19px; font-weight:600; color:var(--body); }
+.ob-pg.cur .oa1-chips span { animation:obUp .4s ease both; } .ob-pg.cur .oa1-chips span:nth-child(2) { animation-delay:.08s; } .ob-pg.cur .oa1-chips span:nth-child(3) { animation-delay:.16s; } .ob-pg.cur .oa1-chips span:nth-child(4) { animation-delay:.24s; }
+/* 2 · notices you first: a 5-second ring, then the phone buzzes with the question */
+.oa2 { width:100%; display:flex; flex-direction:column; align-items:center; gap:18px; }
+.oa2-ex { position:relative; width:112px; height:112px; } .oa2-ex .ob-tile { position:absolute; inset:12px; border-radius:50%; }
+.oa2-ex svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); } .oa2-ex circle { fill:none; stroke-width:5; stroke-linecap:round; } .oa2-ex .bg { stroke:#E5E8EB; } .oa2-ex .fg { stroke:var(--primary); stroke-dasharray:327; stroke-dashoffset:327; }
+.ob-pg.cur .oa2-ex .fg { animation:oa2Ring 5s linear infinite; } @keyframes oa2Ring { 0% { stroke-dashoffset:327; } 50%,100% { stroke-dashoffset:0; } }
+.oa2-sec { position:absolute; right:-6px; bottom:4px; padding:2px 8px; border-radius:980px; background:var(--ink); color:#fff !important; font-size:12px !important; line-height:18px !important; font-weight:700; font-style:normal; }
+.oa2-card { width:100%; box-sizing:border-box; padding:20px; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(25,31,40,.08); display:flex; flex-direction:column; gap:12px; opacity:0; }
+.ob-pg.cur .oa2-card { animation:oa2Card 5s ease infinite; }
+@keyframes oa2Card { 0%,50% { opacity:0; transform:translateY(16px); } 54% { opacity:1; transform:translateY(0); } 56% { transform:translateX(-5px); } 58% { transform:translateX(5px); } 60% { transform:translateX(-4px); } 62% { transform:translateX(3px); } 64%,94% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
+.oa2-lead { display:flex; align-items:center; gap:6px; font-size:14px; line-height:21px; font-weight:600; color:var(--primary-strong); } .oa2-lead svg { width:18px; height:18px; flex:none; }
+.ob-pg.cur .oa2-lead svg { animation:oa2Buzz 5s linear infinite; } @keyframes oa2Buzz { 0%,54% { transform:none; } 55%,59%,63% { transform:rotate(-14deg); } 57%,61% { transform:rotate(14deg); } 65%,100% { transform:none; } }
+.oa2-q { font-size:17px; line-height:25.5px; font-weight:600; color:var(--ink); letter-spacing:-.3px; word-break:keep-all; }
+.oa2-acts { display:flex; gap:8px; } .oa2-acts span { flex:1; height:48px; border-radius:14px; display:grid; place-items:center; font-size:16px; font-weight:600; background:#F2F4F6; color:var(--body); } .oa2-acts span.y { background:var(--primary); color:#fff; }
+.ob-pg.cur .oa2-acts span.y { animation:oa2Tap 5s ease infinite; } @keyframes oa2Tap { 0%,76% { transform:none; } 80% { transform:scale(.94); background:var(--primary-strong); } 84%,100% { transform:none; } }
+/* 3 · choose the length, watch as you listen */
+.oa3 { width:100%; display:flex; flex-direction:column; gap:12px; }
+.oa3-len { display:flex; gap:8px; } .oa3-len span { flex:1; min-width:0; padding:12px 14px; border-radius:16px; background:#fff; display:flex; flex-direction:column; } .oa3-len b { font-size:15px; line-height:22px; font-weight:600; color:var(--ink); } .oa3-len small { font-size:12px; line-height:18px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.oa3-len span.on { box-shadow:inset 0 0 0 1.5px var(--primary); background:var(--primary-soft); } .oa3-len span.on b { color:var(--primary-strong); }
+.oa3-card { border-radius:20px; background:#fff; overflow:hidden; box-shadow:0 10px 30px rgba(25,31,40,.08); }
+.oa3-stage { position:relative; height:190px; background:#F2F4F6; overflow:hidden; }
+.oa3-bars { position:absolute; left:12px; right:12px; top:10px; z-index:3; display:flex; gap:4px; } .oa3-bars i { flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.55); overflow:hidden; position:relative; box-shadow:0 0 0 .5px rgba(25,31,40,.08); } .oa3-bars i::after { content:""; position:absolute; inset:0; background:var(--primary); transform-origin:0 50%; transform:scaleX(0); }
+.ob-pg.cur .oa3-bars i:nth-child(1)::after { animation:oa3B1 9s linear infinite; } .ob-pg.cur .oa3-bars i:nth-child(2)::after { animation:oa3B2 9s linear infinite; } .ob-pg.cur .oa3-bars i:nth-child(3)::after { animation:oa3B3 9s linear infinite; }
+@keyframes oa3B1 { 0% { transform:scaleX(0); } 33.3%,100% { transform:scaleX(1); } } @keyframes oa3B2 { 0%,33.3% { transform:scaleX(0); } 66.6%,100% { transform:scaleX(1); } } @keyframes oa3B3 { 0%,66.6% { transform:scaleX(0); } 100% { transform:scaleX(1); } }
+.oa3-sc { position:absolute; inset:0; opacity:0; display:flex; align-items:center; justify-content:center; } .oa3-sc .tg { position:absolute; left:12px; top:22px; z-index:2; padding:3px 9px; border-radius:980px; background:rgba(25,31,40,.62); color:#fff; font-size:12px; line-height:18px; font-weight:600; font-style:normal; }
+.oa3-sc.s1 img { width:100%; height:100%; object-fit:cover; } .oa3-sc.s2 { background:#EEF4FB; } .oa3-sc.s2 svg { height:92%; width:auto; } .oa3-sc.s3 { background:radial-gradient(circle at 50% 60%, #fff 0%, #E8F3FF 70%); } .oa3-sc.s3 img { width:62%; height:80%; object-fit:contain; }
+.oa3-sc.s1 { opacity:1; } .ob-pg.cur .oa3-sc.s1 { animation:oa3S1 9s ease infinite; } .ob-pg.cur .oa3-sc.s2 { animation:oa3S2 9s ease infinite; } .ob-pg.cur .oa3-sc.s3 { animation:oa3S3 9s ease infinite; }
+.ob-pg.cur .oa3-sc.s1 img { animation:oa3Ken 9s ease-out infinite; } .ob-pg.cur .oa3-sc.s3 img { animation:lspin 3s ease-in-out infinite; }
+@keyframes oa3S1 { 0%,30% { opacity:1; } 34%,96% { opacity:0; } 100% { opacity:1; } } @keyframes oa3S2 { 0%,30% { opacity:0; } 34%,63% { opacity:1; } 67%,100% { opacity:0; } } @keyframes oa3S3 { 0%,63% { opacity:0; } 67%,96% { opacity:1; } 100% { opacity:0; } }
+@keyframes oa3Ken { 0% { transform:scale(1); } 33% { transform:scale(1.12); } 100% { transform:scale(1.12); } }
+.oa3-cap { position:relative; height:66px; } .oa3-cap span { position:absolute; inset:0; padding:14px 18px; font-size:15px; line-height:22px; color:var(--ink); opacity:0; word-break:keep-all; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.oa3-cap span:nth-child(1) { opacity:1; } .ob-pg.cur .oa3-cap span:nth-child(1) { animation:oa3S1 9s ease infinite; } .ob-pg.cur .oa3-cap span:nth-child(2) { animation:oa3S2 9s ease infinite; } .ob-pg.cur .oa3-cap span:nth-child(3) { animation:oa3S3 9s ease infinite; }
+/* 4 · quiz + puzzle */
+.oa4 { position:relative; width:100%; height:390px; }
+.oa4-quiz { position:absolute; left:0; top:0; width:250px; padding:18px; box-sizing:border-box; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(25,31,40,.08); display:flex; flex-direction:column; gap:10px; z-index:1; }
+.oa4-quiz .tg { align-self:flex-start; padding:2px 9px; border-radius:980px; background:var(--primary-soft); color:var(--primary-strong); font-size:12px; line-height:18px; font-weight:700; font-style:normal; }
+.oa4-quiz b { font-size:16px; line-height:23px; font-weight:600; color:var(--ink); letter-spacing:-.3px; word-break:keep-all; }
+.oa4-quiz span { height:40px; padding:0 14px; border-radius:12px; background:#F2F4F6; display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:500; color:var(--body); } .oa4-quiz span i { font-style:normal; font-weight:700; opacity:0; }
+.ob-pg.cur .oa4-quiz span.ok { animation:oa4Ok 5s ease infinite; } .ob-pg.cur .oa4-quiz span.ok i { animation:oa4Chk 5s ease infinite; }
+@keyframes oa4Ok { 0%,34% { background:#F2F4F6; color:var(--body); transform:none; } 38% { transform:scale(.96); } 42%,92% { background:#E5F8EF; color:#03894F; transform:none; } 100% { background:#F2F4F6; color:var(--body); } }
+@keyframes oa4Chk { 0%,40% { opacity:0; transform:scale(.4); } 46%,92% { opacity:1; transform:none; } 100% { opacity:0; } }
+.oa4-puz { position:absolute; right:0; bottom:0; width:172px; padding:14px; box-sizing:border-box; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(25,31,40,.1); transform:rotate(3deg); display:flex; flex-direction:column; gap:10px; z-index:2; }
+.oa4-puz small { font-size:12px; line-height:18px; font-weight:600; color:var(--mut); }
+.oa4-grid { position:relative; display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; } .oa4-grid i { aspect-ratio:1; border-radius:6px; background-color:#E8F3FF; background-repeat:no-repeat; background-size:300% 300%; }
+.oa4-grid i.gap { background-image:none !important; background-color:transparent; box-shadow:inset 0 0 0 1.5px #C9E2FF; }
+.oa4-grid i.fly { position:absolute; width:calc((100% - 6px) / 3); z-index:2; box-shadow:0 6px 14px rgba(25,31,40,.18); opacity:0; }
+.ob-pg.cur .oa4-grid i.fly { animation:oa4Fly 5s cubic-bezier(.3,1.2,.5,1) infinite; animation-delay:var(--dl); }
+@keyframes oa4Fly { 0%,20% { opacity:0; transform:translate(var(--fx), 70px) rotate(-12deg); } 26% { opacity:1; } 46%,90% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
+/* 5 · Dex + "see this next" */
+.oa5 { width:100%; display:flex; flex-direction:column; gap:12px; }
+.oa5-push { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:18px; background:#fff; box-shadow:0 10px 30px rgba(25,31,40,.1); opacity:0; }
+.ob-pg.cur .oa5-push { animation:oa5Push 6s cubic-bezier(.2,.8,.2,1) infinite; } @keyframes oa5Push { 0%,30% { opacity:0; transform:translateY(-14px); } 36%,92% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-6px); } }
+.oa5-push .av { width:34px; height:34px; flex:none; } .oa5-push > div:not(.av) { flex:1; min-width:0; } .oa5-push small { display:block; font-size:12px; line-height:18px; color:var(--mut); } .oa5-push small b { color:var(--ink); font-weight:600; margin-right:4px; }
+.oa5-push p { margin:0; font-size:14px; line-height:20px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.2px; } .oa5-push img { width:40px; height:40px; border-radius:10px; background:#F2F4F6; object-fit:contain; flex:none; }
+.oa5-dex { padding:18px; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(25,31,40,.08); display:flex; flex-direction:column; gap:10px; }
+.oa5-hd { display:flex; align-items:baseline; justify-content:space-between; } .oa5-hd b { font-size:16px; line-height:23px; font-weight:700; color:var(--ink); } .oa5-hd span { font-size:13px; line-height:19px; font-weight:600; color:var(--primary-strong); }
+.oa5-bar { height:6px; border-radius:3px; background:#F2F4F6; overflow:hidden; } .oa5-bar i { display:block; height:100%; width:16%; border-radius:3px; background:var(--primary); }
+.ob-pg.cur .oa5-bar i { animation:oa5Bar 6s ease infinite; } @keyframes oa5Bar { 0%,10% { width:12%; } 22%,100% { width:16%; } }
+.oa5-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.oa5-grid .c { position:relative; aspect-ratio:1; border-radius:14px; background:#F2F4F6; display:grid; place-items:center; overflow:hidden; } .oa5-grid .c img { width:74%; height:74%; object-fit:contain; }
+.ob-pg.cur .oa5-grid .c img { animation:var(--mo) 2.4s ease-in-out infinite; } .oa5-grid .c.lock { color:#B0B8C1; font-size:22px; font-weight:700; }
+.oa5-grid .c.new { background:var(--primary-soft); } .oa5-grid .c .nb { position:absolute; left:6px; top:6px; z-index:2; padding:1px 6px; border-radius:980px; background:var(--danger); color:#fff; font-size:10px; line-height:15px; font-weight:700; font-style:normal; }
+.ob-pg.cur .oa5-grid .c.new { animation:oa5New 6s cubic-bezier(.3,1.5,.5,1) infinite; } @keyframes oa5New { 0%,8% { transform:scale(.6); opacity:0; } 16%,100% { transform:none; opacity:1; } }
+.oa5-grid .c.new::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%); transform:translateX(-120%); }
+.ob-pg.cur .oa5-grid .c.new::after { animation:lshine 2.6s ease-in-out infinite; }
+/* presenters can replay it from the simulator panel */
+.sp-onb { flex:none; align-self:center; padding:2px 4px; background:none; font-size:13px; line-height:19px; font-weight:500; color:var(--mut); text-decoration:underline; text-underline-offset:3px; }
+@media (prefers-reduced-motion:reduce) { #onb *, #onb *::after { animation-duration:.01s !important; animation-iteration-count:1 !important; } #onb .oa2-card, #onb .oa5-push, #onb .oa4-grid i.fly { opacity:1 !important; } }
 </style>
 </head>
 <body>
@@ -606,12 +703,13 @@ body.present .tav.hop { animation:fxHop .55s ease; }
   <div id="worldmsg"></div>
   <div id="ctrlhint"></div>
 </div>
-<aside id="simpanel" aria-label="전시실 시뮬레이터"><div class="sp-hd"><em>발표용 · 전시실 시뮬레이터</em><b>관람객이 지금 어디 있나요?</b><p>유물을 누르면 관람객이 그 앞에 머무는 것으로 쳐요. 잠깐 뒤 휴대폰이 진동하고 큐아이가 먼저 말을 걸어요.</p></div><div class="sp-list" id="sp-list"></div><div class="sp-voice" id="sp-voice"></div><button type="button" class="sp-leave" id="sp-leave" disabled>유물에서 떨어지기</button></aside>
+<aside id="simpanel" aria-label="전시실 시뮬레이터"><div class="sp-hd"><em>발표용 · 전시실 시뮬레이터</em><b>관람객이 지금 어디 있나요?</b><p>유물을 누르면 관람객이 그 앞에 머무는 것으로 쳐요. 잠깐 뒤 휴대폰이 진동하고 큐아이가 먼저 말을 걸어요.</p></div><div class="sp-list" id="sp-list"></div><div class="sp-voice" id="sp-voice"></div><button type="button" class="sp-onb" id="sp-onb">온보딩 다시 보기</button><button type="button" class="sp-leave" id="sp-leave" disabled>유물에서 떨어지기</button></aside>
 <div id="box">
 <div id="phone" data-view="splash" data-sub="ask" data-state="idle" data-watch="0" data-hold="0" data-quiet="0" data-cam="0" data-simbar="0">
   <div id="sbar"><span>9:41</span><svg width="68" height="12" viewBox="0 0 68 12"><g fill="#191F28"><rect y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="8" rx="1"/><rect x="15" y="0.5" width="3" height="10.5" rx="1"/></g><g fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round"><path d="M23 4.4a8.6 8.6 0 0 1 12.2 0"/><path d="M25.8 7.3a4.7 4.7 0 0 1 6.6 0"/></g><circle cx="29.1" cy="9.6" r="1.3" fill="#191F28"/><rect x="42.5" y="0.5" width="22" height="11" rx="3.4" fill="none" stroke="#191F28" stroke-opacity=".4"/><rect x="44" y="2" width="19" height="8" rx="2.2" fill="#191F28"/><path d="M66 4v4" stroke="#191F28" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></svg></div>
   <div id="hbar"></div>
   <div id="qpush" aria-live="polite"><button type="button" class="qp"><div class="qp-av qiav"></div><div class="qp-tx"><div class="qp-hd"><b>QI · 큐아이</b><span class="qp-now"></span></div><p class="qp-msg"></p><p class="qp-why"></p></div><img class="qp-th" alt=""></button><button type="button" class="qp-x" aria-label="close">✕</button></div>
+  <section id="onb" aria-label="onboarding"></section>
 
   <!-- ===== THREAD (the whole app) ===== -->
   <section class="scr" id="v-agent">
@@ -1907,14 +2005,14 @@ function startFree(opt) {   // opt.silent: called on page open — browsers bloc
 // The very first tap/click/key on the page (the moment the browser allows sound): QI says the hello it already showed —
 // unless the visitor has already moved on to an exhibit.
 (function greetOnFirstTouch() {
-  const go = () => { ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, go, true));
+  const go = () => { if (document.querySelector('#onb.on')) return;   /* onboarding is open: QI says hello when it closes (qiGreetNow) */ ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, go, true));
     const g = S.greetPending; S.greetPending = null; if (!g) return; unlockAudio(); play('greet'); haptic([30], .2);
     // wait for the new on-device voice (it needs a few seconds to load even when it is already saved on the device) — 2026-12-06: the hello was said in the old voice
     const t0 = performance.now(), sayIt = () => { if (S.speaking || $('#msgs .tcard, #msgs .msg.me')) return; /* the visitor already moved on to an exhibit or asked something */
       speak(g); S.idleTalk = true; log('hello spoken (' + (HELLO_CLIP.on() ? 'recorded new voice' : LOCAL.st === 'ready' ? 'new voice' : 'standard voice, new voice ' + LOCAL.st) + ', after ' + Math.round(performance.now() - t0) + ' ms)'); };
     const wait = () => { if (HELLO_CLIP.on() || LOCAL.st === 'ready' || !LOCAL_LANGS.includes(S.set.lang) || LOCAL.st === 'off' || LOCAL.st === 'failed' || performance.now() - t0 > 20000) sayIt(); else setTimeout(wait, 200); };
     wait(); };
-  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, go, true));
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, go, true)); window.qiGreetNow = go;
 })();
 function plan() { startFree(); }
 
@@ -2358,7 +2456,7 @@ function renderSimPanel() { const box = $('#sp-list'); if (!box) return; box.inn
 function simLabel(b, txt) { const sm = b && b.querySelector('small'); if (sm) { const e = exhOf(b.dataset.id); sm.textContent = txt || `${KO_NAT[e.nation] || ''}실 · ${ROOMNO[e.nation] || ''}`; } }
 function simLeave() { clearTimeout(SIM.timer); cancelAnimationFrame(SIM.raf); $$('#sp-list .sp-it').forEach(b => { b.classList.remove('here'); b.style.setProperty('--sp', 0); simLabel(b); }); SIM.here = null; const l = $('#sp-leave'); if (l) l.disabled = true; }
 function simGo(id) {   // "the visitor is now standing near this piece": a short stay bar, then the same flow as the 3D world (vibrate → question)
-  if (!exhOf(id)) return; simLeave(); let b = $(`#sp-list .sp-it[data-id="${id}"]`);
+  if (!exhOf(id)) return; if ($('#onb.on')) onbClose(); simLeave(); let b = $(`#sp-list .sp-it[data-id="${id}"]`);
   if (!b) { b = simItem(id, true); if (!b) return; $('#sp-list').appendChild(b); }
   b.classList.add('here'); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); SIM.here = id; $('#sp-leave').disabled = false; simLabel(b, '머무는 중…');
   const t0 = performance.now(), dur = SIM_STAY * 1000;
@@ -2374,7 +2472,7 @@ let qiMoodLast = performance.now();
 function qiMoodPoke() { qiMoodLast = performance.now(); }
 (function qiMood() {
   if (!PRESENT) return; { const f = $('#askform .field'), st = $('#btn-stop'); if (f && st) { f.appendChild(st); st.setAttribute('aria-label', t('stopTalk')); st.title = t('stopTalk'); } }   // stop button replaces the mic while QI speaks
-  renderSimPanel(); $('#sp-leave').onclick = e => { e.stopPropagation(); simLeave(); };
+  renderSimPanel(); $('#sp-onb').onclick = e => { e.stopPropagation(); unlockAudio(); onbOpen(); }; $('#sp-leave').onclick = e => { e.stopPropagation(); simLeave(); };
   const sv = $('#sp-voice'), voiceLine = () => { const st = LOCAL_LANGS.includes(S.set.lang) ? LOCAL.st : 'off';   // tells the presenters whether QI's real voice is ready yet
     const [cls, txt] = st === 'ready' ? ['ok', '큐아이 목소리 준비 완료'] : st === 'loading' || st === 'idle' ? ['wait', `큐아이 목소리 준비 중 ${Math.round((LOCAL.prog || 0) * 100)}% · 끝나기 전엔 기본 목소리로 말해요`] : ['', '기본 목소리로 말해요 (새 목소리를 쓸 수 없는 환경)'];
     sv.className = 'sp-voice ' + cls; sv.innerHTML = '<i></i><span></span>'; sv.querySelector('span').textContent = txt; };
@@ -2402,6 +2500,77 @@ function qiMoodPoke() { qiMoodLast = performance.now(); }
     tav.classList.remove('hop'); void tav.offsetWidth; tav.classList.add('hop'); play('soft', .5); setTimeout(() => tav.classList.remove('hop'), 600); });
 })();
 startFree({ silent: true });   // 2026-12-06: QI starts with "안녕하세요, 큐아이예요." the moment the app opens (no Start button needed)
+/* ---- onboarding (2026-12-14e, presentation page): what QI offers and what makes it different — 5 pages, swipe or tap ---- */
+Object.assign(T.en, { obSkip: 'Skip', obNext: 'Next', obStart: 'Get started', obQuiz: 'Quiz', obQ: 'What are these shoes made of?', obOpts: ['Gilt bronze', 'Iron', 'Clay'], obSec: '5 s',
+  ob: [['QI', 'The museum docent\nthat comes to you', 'Walk the Goguryeo, Baekje, Gaya and Silla galleries together and hear the story behind each piece.'],
+    ['Notices you first', "Linger by a piece\nand I'll speak up first", 'Stay about 5 seconds and your phone gives a gentle buzz. You decide whether to listen.'],
+    ['Watch as you listen', 'Your length,\nwith pictures', 'Just the key point, or in detail. Photos, maps and 3D views change with the story.'],
+    ['Never boring', 'Quizzes and puzzles\nto try yourself', 'Answer a question and fit the missing pieces — the piece stays with you longer.'],
+    ['The joy of collecting', 'Everything you collect\ngoes into your Dex', "Gather 3 pieces to add it to your Dex. When you finish, I'll suggest what to see next."]] });
+Object.assign(T.ko, { obSkip: '건너뛰기', obNext: '다음', obStart: '시작하기', obQuiz: '퀴즈', obQ: '이 신발은 무엇으로 만들었을까요?', obOpts: ['금동', '철', '흙'], obSec: '5초',
+  ob: [['QI · 큐아이', '먼저 다가오는\n박물관 도슨트', '고구려·백제·가야·신라 전시실을 함께 걸으며, 유물마다 숨은 이야기를 들려드려요.'],
+    ['먼저 알아채는 안내', '유물 앞에 머물면\n제가 먼저 말을 걸어요', '5초쯤 머무르면 휴대폰이 살짝 떨려요. 설명을 들을지는 직접 골라 주세요.'],
+    ['보면서 듣는 설명', '원하는 길이로,\n눈으로 보며 들어요', '짧게 핵심만, 또는 자세히. 사진·지도·입체 장면이 설명에 맞춰 바뀌어요.'],
+    ['지루할 틈 없이', '퀴즈와 퍼즐로\n직접 풀어 봐요', '문제를 풀고 빠진 조각을 맞추다 보면, 유물이 더 오래 기억에 남아요.'],
+    ['모으는 재미', '모은 유물은\n나만의 도감에 담겨요', '조각 3개를 모으면 도감 획득! 다 보고 나면 이어서 볼 유물도 추천해 드려요.']] });
+Object.assign(T.ja, { obSkip: 'スキップ', obNext: '次へ', obStart: 'はじめる', obQuiz: 'クイズ', obQ: 'この履物は何でできている？', obOpts: ['金銅', '鉄', '土'], obSec: '5秒',
+  ob: [['QI · キューアイ', '自分から声をかける\n博物館ドーセント', '高句麗・百済・加耶・新羅の展示室を一緒に歩き、展示ごとの物語をお話しします。'],
+    ['先に気づく案内', '展示の前で立ち止まると\n私から声をかけます', '5秒ほどとどまるとスマホが軽く震えます。聞くかどうかはご自身で選べます。'],
+    ['見ながら聞く解説', '好きな長さで、\n目で見ながら', '要点だけでも、詳しくでも。写真・地図・立体の場面が解説に合わせて変わります。'],
+    ['飽きさせない', 'クイズとパズルで\n自分で解いてみよう', '問題を解き、欠けたピースをはめていくと、展示がもっと記憶に残ります。'],
+    ['集める楽しさ', '集めた展示は\nあなたの図鑑に', 'ピースを3つ集めると図鑑に入ります。見終わったら、次に見たい展示もおすすめします。']] });
+Object.assign(T.zh, { obSkip: '跳过', obNext: '下一步', obStart: '开始', obQuiz: '测验', obQ: '这双鞋是用什么做的？', obOpts: ['鎏金铜', '铁', '陶土'], obSec: '5秒',
+  ob: [['QI', '主动走近你的\n博物馆讲解员', '和你一起走过高句丽、百济、伽倻、新罗展厅，讲述每件展品背后的故事。'],
+    ['主动发现', '在展品前停留\n我会先跟你打招呼', '停留约5秒，手机会轻轻震动。要不要听讲解，由你决定。'],
+    ['边看边听', '想听多长都行，\n还能边看边听', '只听重点或详细讲解。照片、地图和立体画面会随讲解切换。'],
+    ['一点也不无聊', '用测验和拼图\n亲手试一试', '答题、补上缺失的拼块，展品会在记忆中留得更久。'],
+    ['收集的乐趣', '收集的展品\n都会放进你的图鉴', '集齐3块碎片即可收入图鉴。看完后，我还会推荐接下来值得看的展品。']] });
+const ONB = { i: 0, n: 5, built: '' };
+function onbArt(k) {
+  const ic = id => `assets/icons/${id}.webp`, tile = (id, st) => `<span class="ob-tile" style="${st || ''}"><img src="${ic(id)}" alt=""></span>`;
+  if (k === 0) return `<div class="oa1"><div class="oa1-glow"></div>${[['g_shoes', -112, -92, .1], ['b_sheep', 104, -100, .2], ['s_horseman', -116, 66, .3], ['gaya', 112, 58, .4]].map(([id, x, y, d]) => tile(id, `--x:${x}px;--y:${y}px;--d:${d}s`)).join('')}<div class="oa1-qi qiav">${QI_SVG}</div><div class="oa1-chips">${['gogu', 'baek', 'gaya', 'silla'].map(n => `<span>${esc(t('nations')[n])}</span>`).join('')}</div></div>`;
+  if (k === 1) return `<div class="oa2"><div class="oa2-ex"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="52"/><circle class="fg" cx="56" cy="56" r="52"/></svg>${tile('s_horseman')}<em class="oa2-sec">${esc(t('obSec'))}</em></div>
+    <div class="oa2-card"><div class="oa2-lead">${ICON_VIB}<span>${esc(t('nearLead'))}</span></div><div class="oa2-q">${esc(t('qNear'))}</div><div class="oa2-acts"><span>${esc(t('noN'))}</span><span class="y">${esc(t('yesN'))}</span></div></div></div>`;
+  if (k === 2) { const ex = EXHMAP.g_shoes, ss = (ex ? L(ex.note) : '').split(/(?<=[.!?。！？])\s*/).filter(Boolean);
+    return `<div class="oa3"><div class="oa3-len"><span class="on"><b>${esc(t('lenShort'))}</b><small>${esc(t('lenShortSub'))}</small></span><span><b>${esc(t('lenLong'))}</b><small>${esc(t('lenLongSub'))}</small></span></div>
+    <div class="oa3-card"><div class="oa3-stage"><div class="oa3-bars"><i></i><i></i><i></i></div><div class="oa3-sc s1"><em class="tg">${esc(t('vzPhoto'))}</em><img src="assets/exhibits/g_shoes.jpg" alt=""></div><div class="oa3-sc s2"><em class="tg">${esc(t('vzMap'))}</em>${mapSvg('gogu')}</div><div class="oa3-sc s3"><em class="tg">${esc(t('vz3D'))}</em><img src="${ic('g_shoes')}" alt=""></div></div>
+    <div class="oa3-cap"><span>${esc(ss[0] || (ex ? L(ex.name) : ''))}</span><span>${esc(t('vzMapCap'))}</span><span>${esc(ss[1] || ss[0] || '')}</span></div></div></div>`; }
+  if (k === 3) { const bg = `background-image:url(${ic('b_sheep')})`, pos = n => `background-position:${(n % 3) * 50}% ${Math.floor(n / 3) * 50}%`;
+    const cells = [...Array(9)].map((_, n) => `<i class="${n === 4 || n === 6 ? 'gap' : ''}" style="${bg};${pos(n)}"></i>`).join('');
+    const fly = (n, fx, dl) => `<i class="fly" style="${bg};${pos(n)};left:calc(${n % 3} * (100% + 3px) / 3);top:calc(${Math.floor(n / 3)} * (100% + 3px) / 3);--fx:${fx}px;--dl:${dl}s"></i>`;
+    return `<div class="oa4"><div class="oa4-quiz"><em class="tg">${esc(t('obQuiz'))}</em><b>${esc(t('obQ'))}</b>${t('obOpts').map((o, n) => `<span class="${n ? '' : 'ok'}">${esc(o)}<i>✓</i></span>`).join('')}</div>
+    <div class="oa4-puz"><small>${esc(t('puzzleTitle'))}</small><div class="oa4-grid">${cells}${fly(4, 40, .4)}${fly(6, -30, 1.1)}</div></div></div>`; }
+  const ids = [['g_shoes', 'lhop'], ['b_sheep', 'lrock'], ['s_horseman', 'lgallop'], ['s_glass', 'lspin', 1]], to = EXHMAP.s_shoes;
+  return `<div class="oa5"><div class="oa5-push"><div class="av qiav">${QI_SVG}</div><div><small><b>QI · 큐아이</b>${esc(t('pushNow'))}</small><p>${esc(t('pushMsg')(to ? L(to.name) : ''))}</p></div><img src="${ic('s_shoes')}" alt=""></div>
+    <div class="oa5-dex"><div class="oa5-hd"><b>${esc(t('dexTitle'))}</b><span>${esc(t('dexCount')(5, dexIds().length))}</span></div><div class="oa5-bar"><i></i></div>
+    <div class="oa5-grid">${ids.map(([id, mo, nw]) => `<div class="c${nw ? ' new' : ''}" style="--mo:${mo}">${nw ? '<em class="nb">NEW</em>' : ''}<img src="${ic(id)}" alt=""></div>`).join('')}<div class="c lock">?</div><div class="c lock">?</div></div></div></div>`;
+}
+function onbBuild() {
+  const box = $('#onb'), key = S.set.lang; if (ONB.built === key) return; ONB.built = key; const ob = t('ob');
+  box.innerHTML = `<div class="ob-top"><span class="ob-step"></span><button type="button" class="ob-skip">${esc(t('obSkip'))}</button></div>
+    <div class="ob-view"><div class="ob-track">${ob.map(([e, h, p], k) => `<div class="ob-pg"><em>${esc(e)}</em><h2>${esc(h)}</h2><p>${esc(p)}</p><div class="ob-art">${onbArt(k)}</div></div>`).join('')}</div></div>
+    <div class="ob-foot"><div class="ob-dots">${ob.map(() => '<i></i>').join('')}</div><button type="button" class="cta ob-next"></button></div>`;
+  box.querySelector('.ob-skip').onclick = e => { e.stopPropagation(); unlockAudio(); onbClose(); };
+  box.querySelector('.ob-next').onclick = e => { e.stopPropagation(); unlockAudio(); if (ONB.i >= ONB.n - 1) onbClose(); else onbGo(ONB.i + 1); };
+  const view = box.querySelector('.ob-view'), track = box.querySelector('.ob-track'); let x0 = null, dx = 0;
+  const scale = () => { const r = phone.getBoundingClientRect(); return r.width / (phone.offsetWidth || r.width) || 1; };   // the phone is scaled to fit the window
+  view.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; view.classList.add('drag'); try { view.setPointerCapture(e.pointerId); } catch (er) {} });
+  view.addEventListener('pointermove', e => { if (x0 == null) return; dx = (e.clientX - x0) / scale(); track.style.transform = `translateX(calc(${-ONB.i * 100}% + ${dx}px))`; });
+  const up = () => { if (x0 == null) return; x0 = null; view.classList.remove('drag'); if (dx < -50 && ONB.i < ONB.n - 1) onbGo(ONB.i + 1); else if (dx > 50 && ONB.i > 0) onbGo(ONB.i - 1); else onbGo(ONB.i); };
+  view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+}
+function onbGo(i) {
+  const box = $('#onb'); ONB.i = Math.max(0, Math.min(ONB.n - 1, i)); box.querySelector('.ob-track').style.transform = `translateX(${-ONB.i * 100}%)`;
+  box.querySelectorAll('.ob-pg').forEach((p, k) => p.classList.toggle('cur', k === ONB.i)); box.querySelectorAll('.ob-dots i').forEach((d, k) => d.classList.toggle('on', k === ONB.i));
+  box.querySelector('.ob-step').innerHTML = `<b>${ONB.i + 1}</b> / ${ONB.n}`; box.querySelector('.ob-next').textContent = t(ONB.i === ONB.n - 1 ? 'obStart' : 'obNext');
+}
+function onbOpen() { if (!PRESENT) return; closeSheets(); hidePush(); setView('agent'); onbBuild(); const box = $('#onb'); box.classList.remove('off'); box.classList.add('on'); onbGo(0); log('onboarding opened'); }
+function onbClose() {
+  const box = $('#onb'); if (!box.classList.contains('on') || box.classList.contains('off')) return; box.classList.add('off'); qiMoodPoke();
+  setTimeout(() => { box.classList.remove('on', 'off'); if (window.qiGreetNow) qiGreetNow(); }, 320); log('onboarding closed at page ' + (ONB.i + 1));
+}
+addEventListener('keydown', e => { if (!$('#onb.on') || (e.target.closest && e.target.closest('input'))) return; if (e.key === 'ArrowRight') onbGo(ONB.i + 1); else if (e.key === 'ArrowLeft') onbGo(ONB.i - 1); else if (e.key === 'Escape') onbClose(); });
+if (PRESENT && new URLSearchParams(location.search).get('onb') !== '0') onbOpen();   // the presentation page opens with the onboarding (?onb=0 skips it)
 
 </script>
 <script type="module" src="world.js?v=20261214"></script>
