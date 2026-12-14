@@ -543,7 +543,10 @@ body.present .who { position:relative; z-index:2; margin-top:-6px; padding:3px 1
 body.present .who b { display:none; } body.present .who span { display:block; color:var(--mut); font-size:12px; line-height:18px; font-weight:500; white-space:nowrap; } body.present .who:has(span:empty) { visibility:hidden; }
 body.present .tbtns { position:static; }
 body.present #btn-dex, body.present #btn-settings { position:absolute; top:14px; width:48px; height:48px; border-radius:50%; background:#fff; box-shadow:0 4px 16px rgba(25,31,40,.08); } body.present #btn-dex { left:20px; } body.present #btn-settings { right:20px; }
-body.present #btn-stop { position:absolute; right:20px; top:74px; margin:0; }
+/* stop button sits where the mic is while QI is speaking (2026-12-14d, user request) */
+body.present #btn-stop { width:36px; height:36px; padding:0; margin:0; border-radius:12px; background:#191F28; justify-content:center; flex:none; position:static; }
+body.present #btn-stop span { display:none; } body.present #btn-stop i { width:12px; height:12px; border-radius:3px; }
+body.present #phone[data-speak="1"][data-started="1"] #btn-mic { display:none; } body.present #sendbtn.show ~ #btn-stop { display:none !important; }
 body.present #msgs { padding-top:146px; }
 .qi-fx { display:none; } body.present .qi-fx { display:block; position:absolute; inset:0; pointer-events:none; }
 .qi-fx > * { position:absolute; opacity:0; transition:opacity .25s; }
@@ -2370,7 +2373,8 @@ function simFire(id) {
 let qiMoodLast = performance.now();
 function qiMoodPoke() { qiMoodLast = performance.now(); }
 (function qiMood() {
-  if (!PRESENT) return; renderSimPanel(); $('#sp-leave').onclick = e => { e.stopPropagation(); simLeave(); };
+  if (!PRESENT) return; { const f = $('#askform .field'), st = $('#btn-stop'); if (f && st) { f.appendChild(st); st.setAttribute('aria-label', t('stopTalk')); st.title = t('stopTalk'); } }   // stop button replaces the mic while QI speaks
+  renderSimPanel(); $('#sp-leave').onclick = e => { e.stopPropagation(); simLeave(); };
   const sv = $('#sp-voice'), voiceLine = () => { const st = LOCAL_LANGS.includes(S.set.lang) ? LOCAL.st : 'off';   // tells the presenters whether QI's real voice is ready yet
     const [cls, txt] = st === 'ready' ? ['ok', '큐아이 목소리 준비 완료'] : st === 'loading' || st === 'idle' ? ['wait', `큐아이 목소리 준비 중 ${Math.round((LOCAL.prog || 0) * 100)}% · 끝나기 전엔 기본 목소리로 말해요`] : ['', '기본 목소리로 말해요 (새 목소리를 쓸 수 없는 환경)'];
     sv.className = 'sp-voice ' + cls; sv.innerHTML = '<i></i><span></span>'; sv.querySelector('span').textContent = txt; };
