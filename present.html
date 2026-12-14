@@ -626,14 +626,16 @@ body.present #onb.on { display:flex; }
 .oa1 { position:relative; width:300px; height:300px; }
 .oa1-glow { position:absolute; left:50%; top:50%; width:230px; height:230px; margin:-115px 0 0 -115px; border-radius:50%; background:radial-gradient(circle, #E3EEFF 0%, #EFF5FF 45%, rgba(255,255,255,0) 70%); }
 .oa1-qi { position:absolute; left:50%; top:50%; width:184px; height:184px; margin:-92px 0 0 -92px; }
-/* 2 · a piece, QI's speech bubble, a 5-second badge */
+/* 2 · (12-14k, user: bubble + timer looked cheap) the piece standing in a soft pool of light, QI floating nearby having noticed it */
 .oa2 { position:relative; width:300px; height:300px; }
-.oa2-ex { left:50%; top:50%; width:178px; height:178px; margin:-80px 0 0 -89px; }
-.oa2-bub { left:28px; top:34px; width:92px; height:66px; }
-.oa2-bub svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 10px 14px rgba(49,130,246,.28)); }
-.oa2-sec { right:34px; bottom:44px; width:70px; height:70px; border-radius:50%; background:#fff; box-shadow:0 10px 24px rgba(25,31,40,.14); display:grid; place-items:center; }
-.oa2-sec b { font-size:22px; line-height:1; font-weight:800; color:var(--primary); letter-spacing:-.5px; } .oa2-sec b small { font-size:13px; font-weight:700; margin-left:1px; }
-.oa2-sec::before { content:""; position:absolute; inset:6px; border-radius:50%; border:3px solid #E8F3FF; border-top-color:var(--primary); border-right-color:var(--primary); }
+.oa2-pool { position:absolute; left:50%; top:206px; width:240px; height:64px; margin-left:-120px; border-radius:50%; background:radial-gradient(closest-side, rgba(49,130,246,.30) 0%, rgba(49,130,246,.12) 55%, rgba(49,130,246,0) 100%); }
+.ob-pg.cur .oa2-pool { animation:oa2Pool 3.2s ease-in-out infinite; }
+@keyframes oa2Pool { 0%,100% { transform:scale(.92); opacity:.75; } 50% { transform:scale(1.05); opacity:1; } }
+.oa2-ex { left:50%; top:62px; width:176px; height:176px; margin-left:-98px; }
+.oa2-qi { right:14px; top:22px; width:96px; height:96px; }
+.oa2-qi .qiav { display:block; width:100%; height:100%; filter:drop-shadow(0 10px 16px rgba(25,31,40,.14)); }
+.oa2-qi i { position:absolute; right:8px; top:6px; width:26px; height:26px; border-radius:50%; background:var(--primary); border:3px solid #fff; box-sizing:border-box; display:grid; place-items:center; color:#fff; font:800 14px/1 system-ui, sans-serif; font-style:normal; box-shadow:0 4px 10px rgba(49,130,246,.35); }
+.ob-pg.cur .oa2-qi i { animation:oa3Ok .5s cubic-bezier(.3,1.5,.5,1) .6s both; }
 /* 3 · pieces landing in the Dex */
 .oa3 { position:relative; width:300px; height:300px; }
 .oa3-c { position:absolute; left:50%; top:50%; width:118px; height:150px; margin:-75px 0 0 -59px; border-radius:22px; background:#fff; box-shadow:0 12px 30px rgba(25,31,40,.12); display:grid; place-items:center; transform:translateX(var(--x)) rotate(var(--r)); }
@@ -2533,7 +2535,7 @@ function onbArt(k) {
   const ico = (id, cls, st) => `<img class="ob-fl ob-ico ${cls}" src="assets/icons/${id}.webp" alt="" style="${st}">`;
   const sp = (c, st) => `<span class="oa-sp" style="${st}"><svg viewBox="0 0 16 16"><path d="M8 0c.6 4.2 3.8 7.4 8 8-4.2.6-7.4 3.8-8 8-.6-4.2-3.8-7.4-8-8 4.2-.6 7.4-3.8 8-8z" fill="${c}"/></svg></span>`;
   if (k === 0) return `<div class="oa1"><div class="oa1-glow"></div>${ico('s_capcrown', 'd2', 'left:14px;top:30px;width:74px;height:74px;rotate:-10deg')}${ico('s_glass', 'd3', 'right:20px;top:18px;width:62px;height:62px;rotate:12deg')}${ico('g_shoes', 'd3', 'left:6px;bottom:42px;width:82px;height:60px;rotate:8deg')}${ico('b_sheep', 'd2', 'right:8px;bottom:36px;width:76px;height:76px;rotate:-6deg')}<div class="oa1-qi qiav ob-fl">${QI_SVG}</div></div>`;
-  if (k === 1) return `<div class="oa2">${ico('b_sheep', '', '').replace('class="ob-fl ob-ico ', 'class="ob-fl ob-ico oa2-ex ')}<span class="ob-fl oa2-bub d2"><svg viewBox="0 0 92 66"><path d="M18 0h56a18 18 0 0 1 18 18v18a18 18 0 0 1-18 18H34l-16 12 2-12h-2A18 18 0 0 1 0 36V18A18 18 0 0 1 18 0z" fill="#3182F6"/><circle cx="28" cy="27" r="6" fill="#fff"/><circle cx="46" cy="27" r="6" fill="#fff"/><circle cx="64" cy="27" r="6" fill="#fff"/></svg></span><span class="ob-fl oa2-sec d3"><b>5<small>${S.set.lang === 'ko' ? '초' : S.set.lang === 'ja' || S.set.lang === 'zh' ? '秒' : 's'}</small></b></span>${sp('#FFC84A', 'left:52px;bottom:70px')}${sp('#8FC1FF', 'right:58px;top:52px;width:12px;height:12px')}</div>`;
+  if (k === 1) return `<div class="oa2"><div class="oa2-pool"></div>${ico('b_sheep', 'oa2-ex', '')}<span class="ob-fl oa2-qi d2"><span class="qiav">${QI_SVG}</span><i>!</i></span>${sp('#FFC84A', 'left:34px;top:74px')}${sp('#8FC1FF', 'left:58px;top:44px;width:11px;height:11px')}</div>`;
   const card = (id, cls, x, r) => `<div class="oa3-c ${cls}" style="--x:${x}px;--r:${r}deg"><img src="assets/icons/${id}.webp" alt=""></div>`;
   return `<div class="oa3">${card('g_shoes', '', -92, -10)}${card('s_glass', '', 92, 10)}${card('s_horseman', 'mid', 0, 0)}<span class="oa3-ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${sp('#FFC84A', 'left:30px;top:30px')}${sp('#8FC1FF', 'right:26px;top:44px;width:12px;height:12px')}${sp('#FF9DBB', 'right:44px;bottom:40px;width:12px;height:12px')}</div>`;
 }
