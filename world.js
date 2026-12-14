@@ -34,7 +34,7 @@ import * as THREE from './vendor/three/three.module.js';
   const SIGNS = ROOMS;
   const STN = { gogu: { x: 27, z: -40 }, baek: { x: 13, z: -70 }, absent: { x: 27, z: -72 }, gaya: { x: 27, z: -104 }, silla: { x: 14, z: -120 } };
   const STAND = { gogu: [22.5, -37], baek: [17.5, -67], absent: [22.5, -69], gaya: [22.5, -101], silla: [19.5, -117] };
-  const SPINE = [[0, 3], [0, -16], [20, -16], [20, -37], [20, -69], [20, -101], [20, -117]];
+  const SPINE = [[0, 3], [0, -16], [20, -16], [20, -37], [20, -69], [20, -101], [20, -117], [20, -147]];   // centre line of the hall + wing (way-finding dots follow it)
   const ART_Y = 1.9;
 
   /* ------------------------------------------------------------ scene, environment */
@@ -204,10 +204,10 @@ import * as THREE from './vendor/three/three.module.js';
     else if (kind === 'free') { vitrine(x, z, 1.5, .9, 1.9, th.frame); g.position.set(x, ART_Y, z); }
     else if (kind === 'hex') { hexCase(x, z, yaw); g.position.set(x, ART_Y, z); s = 1.25; }
     else if (kind === 'table') { box(2.7, .9, 1.4, x, .45, z, BLACK); box(2.8, .06, 1.5, x, .93, z, TRIM); add(new THREE.Mesh(new THREE.BoxGeometry(2.55, .02, 1.25), GLASS), x, 1.0, z); OBST.push({ x0: x - 1.65, x1: x + 1.65, z0: z - 1, z1: z + 1 });
-      const m = plateFor(scene, id, 2.2, { tint: '#d8d8d8' }); m.rotation.x = -Math.PI / 2; m.position.set(x, 1.02, z); m.rotation.z = yaw; const scr = new THREE.Mesh(new THREE.PlaneGeometry(.9, .45), new THREE.MeshBasicMaterial({ color: '#3a7a9a' })); scr.rotation.x = -Math.PI / 2 + .35; add(scr, x, 1.0, z + .85); { const tg = new THREE.Group(); tg.position.set(x - .55, 1.75, z - .1); scene.add(tg); iconFor(tg, id, 1.3, { shadow: true, shadowY: -.72 }); m.position.x += .5; } ITEMS.push({ id, nation: e.nation, x, y: 1.3, z, r: 1.3 }); return; }   // r: how big it looks (m) — the table, the rubbing and the floating icon all count
+      const m = plateFor(scene, id, 2.2, { tint: '#d8d8d8' }); m.rotation.x = -Math.PI / 2; m.position.set(x, 1.02, z); m.rotation.z = yaw; const scr = new THREE.Mesh(new THREE.PlaneGeometry(.9, .45), new THREE.MeshBasicMaterial({ color: '#3a7a9a' })); scr.rotation.x = -Math.PI / 2 + .35; add(scr, x, 1.0, z + .85); { const tg = new THREE.Group(); tg.position.set(x - .55, 1.75, z - .1); scene.add(tg); iconFor(tg, id, 1.3, { shadow: true, shadowY: -.72 }); m.position.x += .5; } ITEMS.push({ id, nation: e.nation, x, y: 1.3, z, r: 1.3, yaw }); return; }   // r: how big it looks (m) — the table, the rubbing and the floating icon all count
     else if (kind === 'podium') { box(2.2, .5, 2.2, x, .25, z, BLACK); OBST.push({ x0: x - 1.6, x1: x + 1.6, z0: z - 1.6, z1: z + 1.6 }); g.position.set(x, 1.85, z); s = 2.6; y = 1.85; }
     else if (kind === 'wallcase') { /* big wall case (north wall of Silla) */ g.position.set(x, 2.2, z); s = 7; y = 2.2; const f = new THREE.Mesh(new THREE.BoxGeometry(8.2, 3.9, .3), BLACK); f.position.set(x, 2.2, z - .22); scene.add(f); }
-    scene.add(g); const hasShadow = kind === 'free' || kind === 'hex' || kind === 'podium'; iconFor(g, id, s * (kind === 'wallcase' ? .62 : .98), { clamp: kind === 'niche' ? .3 : kind === 'wallcase' ? .35 : kind === 'hex' ? .5 : .65, fallback: () => plateFor(g, id, s), shadow: hasShadow, shadowY: kind === 'free' ? -.9 : kind === 'hex' ? -.9 : -1.35, dy: kind === 'wallcase' ? -.3 : 0 }); ITEMS.push({ id, nation: e.nation, x, y, z, r: kind === 'wallcase' ? 2.4 : Math.max(.6, s * .5) });
+    scene.add(g); const hasShadow = kind === 'free' || kind === 'hex' || kind === 'podium'; iconFor(g, id, s * (kind === 'wallcase' ? .62 : .98), { clamp: kind === 'niche' ? .3 : kind === 'wallcase' ? .35 : kind === 'hex' ? .5 : .65, fallback: () => plateFor(g, id, s), shadow: hasShadow, shadowY: kind === 'free' ? -.9 : kind === 'hex' ? -.9 : -1.35, dy: kind === 'wallcase' ? -.3 : 0 }); ITEMS.push({ id, nation: e.nation, x, y, z, r: kind === 'wallcase' ? 2.4 : Math.max(.6, s * .5), yaw });   // yaw: which way it faces (where a visitor stands to see it)
   }
   const PI2 = Math.PI / 2;
   // Goguryeo (105): niches along both walls, free cases, a low table with the stele rubbing
@@ -289,7 +289,7 @@ import * as THREE from './vendor/three/three.module.js';
   for (let i = 0; i < 140; i++) { const d = new THREE.Mesh(dotGeo, new THREE.MeshBasicMaterial({ color: '#35B39A', transparent: true, opacity: .95, depthWrite: false })); d.rotation.x = -Math.PI / 2; d.visible = false; scene.add(d); DOTS.push(d); }
   function projectOnSpine(px, pz) { let best = { d: 1e9, i: 0, t: 0, x: 0, z: 0 }; for (let i = 0; i < SPINE.length - 1; i++) { const [ax, az] = SPINE[i], [bx, bz] = SPINE[i + 1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz; let tt = ((px - ax) * dx + (pz - az) * dz) / l2; tt = Math.max(0, Math.min(1, tt)); const x = ax + dx * tt, z = az + dz * tt, d = Math.hypot(px - x, pz - z); if (d < best.d) best = { d, i, t: tt, x, z }; } return best; }
   function pathTo(id, px, pz) {
-    const st = STAND[id], pr = projectOnSpine(px, pz), tp = projectOnSpine(st[0], st[1]); const pts = [[px, pz], [pr.x, pr.z]];
+    const st = standOf(id) || STAND[id], pr = projectOnSpine(px, pz), tp = projectOnSpine(st[0], st[1]); const pts = [[px, pz], [pr.x, pr.z]];
     const pu = pr.i + pr.t, tu = tp.i + tp.t;
     if (tu >= pu) { for (let i = pr.i + 1; i <= tp.i; i++) pts.push(SPINE[i]); } else { for (let i = pr.i; i > tp.i; i--) pts.push(SPINE[i]); }
     pts.push([tp.x, tp.z]); pts.push([st[0], st[1]]); return pts;
@@ -322,11 +322,12 @@ import * as THREE from './vendor/three/three.module.js';
     on: true, autoWalk, distTo(id) { const a = STN[id]; return a ? Math.hypot(a.x - P.x, a.z - P.z) : 1e9; },
     release() { if (document.pointerLockElement) document.exitPointerLock(); },
     setPose(x, z, yaw, pitch) { place(x, z, yaw); if (pitch != null) P.pitch = pitch; },
-    teleport(id) { if (!id) { place(0, 3, 0); P.pitch = 0; return; } const s = STAND[id], a = STN[id]; place(s[0], s[1], Math.atan2(-(a.x - s[0]), -(a.z - s[1]))); P.pitch = Math.atan2(ART_Y - EYE, Math.hypot(a.x - s[0], a.z - s[1])); log('teleport → ' + id); },
+    teleport(id) { if (!id) { place(0, 3, 0); P.pitch = 0; return; } if (!STN[id]) { goTo(id); return; } const s = STAND[id], a = STN[id]; place(s[0], s[1], Math.atan2(-(a.x - s[0]), -(a.z - s[1]))); P.pitch = Math.atan2(ART_Y - EYE, Math.hypot(a.x - s[0], a.z - s[1])); log('teleport → ' + id); },
     teleportRoom(no) { const r = ROOMS.find(x => x.no === no); if (!r) return; place(20, r.z0 - 3, 0); P.pitch = 0; },
     state: () => ({ x: P.x, z: P.z, yaw: P.yaw, locked }), items: () => ITEMS.map(i => i.id),
     introduce: id => showItemCard(id),
-    debug: () => ({ ITEMS, STN, STAND, ART_Y, EYE, P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, looking: dwell.id }),   // read-only snapshot for tests (looking: exhibit under the crosshair)
+    guideTo: id => guideTo(id), goTo: id => goTo(id), where: id => whereOf(id), standOf: id => standOf(id), guiding: () => GUIDE.id,   // way-finding to any of the 32 exhibits (QI's "see this one too")
+    debug: () => ({ ITEMS, STN, STAND, ART_Y, EYE, P: { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, looking: dwell.id, near: dwell.id, nearT: +dwell.t.toFixed(2), fired: !!dwell.fired, guide: GUIDE.id }),   // read-only snapshot for tests (near/looking: the exhibit the visitor is standing at)
   };
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; const k = e.code; keys[k] = true; if (S.view === 'chat' && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) miniChat(); if (k === 'KeyF') { S.manualLook = true; renderLab(); clearTimeout(window._flook); window._flook = setTimeout(() => { S.manualLook = false; renderLab(); }, 1600); log('F: looked at phone'); } if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k) && S.view === 'agent' && e.target === document.body) e.preventDefault(); });
   addEventListener('keyup', e => { keys[e.code] = false; });
@@ -336,40 +337,57 @@ import * as THREE from './vendor/three/three.module.js';
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
   $('#hud-lab').onclick = () => $('#lab').classList.toggle('open');
 
-  /* ------------------------------------------------------------ gaze / proximity → phone app */
-  const ITEM_R = 16;   // reach (m) for gazing at an exhibit (was 12.5 — the far wall cases were just out of reach from across the room)
+  /* ------------------------------------------------------------ proximity → phone app */
+  // 2026-12-14 (user decision): NOT gaze any more. Stay within a few metres of an exhibit for 5 s → the phone vibrates →
+  // QI asks in the chat "Shall I tell you about the piece you're looking at?" (yes / no). One rule for all 32 exhibits.
+  const NEAR_S = 5;    // seconds of staying near an exhibit
   const MAIN_R = .8;   // the five pieces in the tall cases (gogu/baek/absent/gaya/silla) are about 1.5 m tall/wide
-  const STAGED = Object.keys(STN).map(id => ({ id, nation: (ART[id] && ART[id].nation) || id, x: STN[id].x, y: ART_Y, z: STN[id].z, r: MAIN_R }));   // gazed at exactly like every other exhibit
-  const FWD = new THREE.Vector3(); const dwell = { id: null, t: 0 }; const shownAt = {}; let cardTimer = 0;
-  const HP = new THREE.Vector3(); const angTo = (x, y, z) => { const cx = x - HP.x, cy = y - HP.y, cz = z - HP.z, len = Math.hypot(cx, cy, cz); return Math.acos(Math.min(1, Math.max(-1, (FWD.x * cx + FWD.y * cy + FWD.z * cz) / len))); };
-  // How well the crosshair is on an object: < 1 means "on it". Counts the object's real size, so standing close and looking at
-  // its edge still counts (was: only within ~10° of its centre point, which missed close-up looks at the edge of a big piece).
-  const gazeScore = (x, y, z, r, minAng) => { const len = Math.hypot(x - HP.x, y - HP.y, z - HP.z); return angTo(x, y, z) / Math.max(minAng, Math.asin(Math.min(.95, r / Math.max(len, .01)))); };
-  function showItemCard(id) {   // no corner card any more: QI explains in the chat thread
+  const STAGED = Object.keys(STN).map(id => ({ id, nation: (ART[id] && ART[id].nation) || id, x: STN[id].x, y: ART_Y, z: STN[id].z, r: MAIN_R, yaw: STN[id].x > 20 ? -PI2 : PI2 }));
+  const ALLI = () => ITEMS.concat(STAGED), itemOf = id => ALLI().find(i => i.id === id);
+  const nearR = it => Math.max(2.8, (it.r || .6) + 2);   // how close (m, on the floor, from the exhibit's centre) counts as "at this exhibit" — the space in front of its case
+  const FWD = new THREE.Vector3(); const dwell = { id: null, t: 0, fired: false, firedAt: 0 }; const shownAt = {};
+  const HP = new THREE.Vector3();
+  function standOf(id) {   // where a visitor stands to see this exhibit: in front of it, on the walkable floor, inside its "near" circle
+    const it = itemOf(id); if (!it) return STAND[id] || null; const fx = Math.sin(it.yaw || 0), fz = Math.cos(it.yaw || 0);
+    for (let d = Math.max(1.9, (it.r || .6) + 1.3); d < 7; d += .3) { const x = it.x + fx * d, z = it.z + fz * d; if (inside(x, z)) return [x, z]; }
+    return [it.x + fx * 2.5, it.z + fz * 2.5];
+  }
+  function whereOf(id) {   // for QI's words: which room, which side (walking in from the great hall), how far
+    const it = itemOf(id); if (!it) return null; const r = ROOMS.find(x => it.z <= x.z0 && it.z > x.z1);
+    return { room: r ? r.no : '', key: r ? (r.key || '') : '', side: it.x < 17 ? 'left' : it.x > 23 ? 'right' : 'center', dist: Math.round(Math.hypot(it.x - P.x, it.z - P.z)), here: !!r && P.z <= r.z0 && P.z > r.z1 && P.x > 8 };
+  }
+  const GUIDE = { id: null, t0: 0 };   // way-finding dots on the floor to a recommended exhibit (QI's "see this one too" banner)
+  function guideTo(id) { if (!id) { GUIDE.id = null; return true; } if (!itemOf(id)) return false; GUIDE.id = id; GUIDE.t0 = performance.now(); log('guide → ' + id); return true; }
+  function goTo(id) { const it = itemOf(id), st = it && standOf(id); if (!st) return false; place(st[0], st[1], Math.atan2(-(it.x - st[0]), -(it.z - st[1]))); P.pitch = Math.atan2(it.y - EYE, Math.hypot(it.x - st[0], it.z - st[1])) * .7; log('go → ' + id); return true; }
+  function nearBuzz() {   // VR: both controllers buzz twice (the headset has no phone to vibrate)
+    try { const sess = renderer.xr.getSession && renderer.xr.getSession(); if (!sess) return; for (const src of sess.inputSources) { const h = src.gamepad && src.gamepad.hapticActuators && src.gamepad.hapticActuators[0]; if (h && h.pulse) { h.pulse(.6, 110); setTimeout(() => { try { h.pulse(.6, 110); } catch (e) {} }, 220); } } } catch (e) {}
+  }
+  function showItemCard(id) {   // no corner card any more: QI asks in the chat thread
     const e = typeof exhOf === 'function' ? exhOf(id) : EXHMAP[id]; if (!e) return; shownAt[id] = performance.now();
     if (!S.prog[id]) { S.prog[id] = { seen: true }; save(); log('seen: ' + id); }
-    const fresh = !S.started; if (fresh) { try { startFree(); } catch (x) {} }          // looking at an exhibit before pressing Start: open the conversation first
-    // QI may be busy (answering, quiz…): keep trying for 30 s; if it never fits, forget it so the next look triggers it again (was: gave up after 7 s and ignored the exhibit for 10 min)
+    const fresh = !S.started; if (fresh) { try { startFree(); } catch (x) {} }
+    // QI may be busy (answering, quiz…): keep trying for 30 s while the visitor is still there; if it never fits, forget it
     let tries = 0; const go = () => { if (window.qiIntroduce && qiIntroduce(id)) { shownAt[id] = performance.now(); return; } if (++tries < 60 && (tries < 14 || dwell.id === id)) setTimeout(go, 500); else { delete shownAt[id]; log('intro skipped (QI busy): ' + id); } };
     if (fresh) { setTimeout(() => { try { stopSpeak(); } catch (x) {} go(); }, 900); } else go();
   }
   function updateAgentLink(dt, realDt = dt) {
     camera.getWorldDirection(FWD); if (renderer.xr.isPresenting) camera.getWorldPosition(HP); else HP.set(P.x, EYE, P.z);
-    // FREE BROWSING — ONE RULE FOR ALL 32 EXHIBITS (user decision 2026-12-02: there are no "main" artifacts):
-    // look at any exhibit for ~1.6 s → the crosshair ring fills → QI asks "Curious about this one?". Start pressed or not, whatever QI did before.
-    // (Removed here: the old walk-near → observe → signal → "press F" flow for the five former main pieces. It filled no ring, never asked
-    //  with a mouse, and after its story screen QI ignored every other exhibit.)
     if (S.worldGaze) { S.worldGaze = false; renderLab(); }
-    let best = null, ba = 1e9;
-    // the object itself AND its case below it (name plate, plinth) both count as "looking at this exhibit"
-    if (S.view === 'agent' && !document.hidden && !VR.look) for (const it of ITEMS.concat(STAGED)) { const d = Math.hypot(it.x - P.x, it.z - P.z); if (d > ITEM_R) continue; const r = it.r || .6, m = d > 8 ? .12 : .17;
-      let sc = gazeScore(it.x, it.y, it.z, r, m); if (it.y > 1.3) sc = Math.min(sc, gazeScore(it.x, Math.max(.6, it.y - 1.1), it.z, Math.min(r, .7), m) * 1.05);
-      if (sc < 1 && sc < ba) { ba = sc; best = it; } }
-    if (best && best.id === dwell.id) dwell.t += realDt; else { dwell.id = best ? best.id : null; dwell.t = 0; dwell.fired = false; }
-    // once per look: every time the visitor looks at an exhibit for ~1.6 s, QI asks (qiIntroduce itself skips it when it is already explaining/asking that one)
-    if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000; if (dwell.t > 1.6 && !dwell.fired) { dwell.fired = true; showItemCard(best.id); } }
-    const xh = $('#xhair'); xh.classList.toggle('on', !!best);
-    xh.style.setProperty('--gz', best ? Math.min(100, dwell.t / 1.6 * 100) : 0);
+    const xh = $('#xhair'); xh.classList.remove('on'); xh.style.setProperty('--gz', 0);
+    const pill = $('#nearpill');
+    if (S.view === 'agent' && !document.hidden) {   // (while the Dex or another screen is open, the timer just pauses — it doesn't restart)
+      let best = null, bd = 1e9;
+      for (const it of ALLI()) { const d = Math.hypot(it.x - HP.x, it.z - HP.z); if (d > nearR(it) + (it.id === dwell.id ? .6 : 0)) continue; const e = d - (it.r || .6); if (e < bd) { bd = e; best = it; } }   // the nearest one wins; a little slack for the one we're already at
+      if (best && best.id === dwell.id) dwell.t += realDt; else { dwell.id = best ? best.id : null; dwell.t = 0; dwell.fired = false; }
+      // once per stay: leave its circle and come back to be asked again (qiIntroduce itself skips it when QI is already explaining/asking that one)
+      if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000;
+        if (dwell.t > NEAR_S && !dwell.fired) { dwell.fired = true; dwell.firedAt = performance.now(); nearBuzz(); showItemCard(best.id); } }
+      if (pill) { const show = !!best && (!dwell.fired || performance.now() - dwell.firedAt < 3500);
+        pill.classList.toggle('on', show);
+        if (best) { const e = typeof exhOf === 'function' ? exhOf(best.id) : null, nm = e ? L(e.name) : '';
+          const lab = dwell.fired ? t('nearCheck') : nm; if (pill._lab !== lab) { pill._lab = lab; pill.querySelector('b').textContent = lab; }
+          pill.classList.toggle('done', dwell.fired); pill.style.setProperty('--np', Math.min(100, dwell.t / NEAR_S * 100) + '%'); } }
+    } else if (pill) pill.classList.remove('on');
     for (const id of Object.keys(ARTW)) { const w = ARTW[id], isNear = S.focus === id; let target = 0.0; if (isNear) target = S.intro ? 1.6 : .8; w.light.intensity += (target * 5 - w.light.intensity) * Math.min(1, dt * 4);
       const pulse = isNear && S.state === 'guide' ? 1 + S.lvl * .25 : 1; w.group.scale.setScalar(pulse); if (w.billboard) w.billboard.material.uniforms.glow.value = isNear ? S.lvl + .3 : 0; }
   }
@@ -390,6 +408,7 @@ import * as THREE from './vendor/three/three.module.js';
     for (const it of ITEMS) { mg.beginPath(); mg.arc(mx(it.x), mz(it.z), 2.6, 0, 7); mg.fillStyle = S.prog[it.id] ? '#35B39A' : '#b0a99c'; mg.fill(); }
     const nx = S.started ? nextPending() : null;
     for (const id of Object.keys(STN)) { const s = STN[id], on = id === nx; mg.beginPath(); mg.arc(mx(s.x), mz(s.z), on ? 8 : 5, 0, 7); mg.fillStyle = S.done.has(id) ? '#8d8d92' : (on ? '#35B39A' : ART[id].c[1]); mg.fill(); if (on) { mg.strokeStyle = '#35B39A'; mg.lineWidth = 2; mg.beginPath(); mg.arc(mx(s.x), mz(s.z), 13, 0, 7); mg.stroke(); } }
+    if (GUIDE.id) { const g = itemOf(GUIDE.id); if (g) { const pr = 9 + Math.sin(performance.now() / 180) * 2.5; mg.strokeStyle = '#3182F6'; mg.lineWidth = 3; mg.beginPath(); mg.arc(mx(g.x), mz(g.z), pr, 0, 7); mg.stroke(); mg.fillStyle = '#3182F6'; mg.beginPath(); mg.arc(mx(g.x), mz(g.z), 4, 0, 7); mg.fill(); } }
     mg.save(); mg.translate(mx(P.x), mz(P.z)); mg.rotate(-P.yaw); mg.fillStyle = '#ff5a4d'; mg.strokeStyle = '#fff'; mg.lineWidth = 1.5; mg.beginPath(); mg.moveTo(0, -11); mg.lineTo(7.5, 8); mg.lineTo(0, 4); mg.lineTo(-7.5, 8); mg.closePath(); mg.fill(); mg.stroke(); mg.restore();
   }
   function roomName() { if (P.x < 8) return { name: S.set.lang === 'ko' ? '역사의 길 (대공간)' : 'Great Hall · History Road', sub: '1F' };
@@ -536,10 +555,11 @@ import * as THREE from './vendor/three/three.module.js';
     if (!S.started) { add($('#btn-start')); return { text: [vt(1)], btns }; }
     const items = msgs ? [...msgs.children] : [];
     for (let i = items.length - 1; i >= 0 && text.length < 2 && i > items.length - 9; i--) { const el = items[i], cl = el.classList; let tx = '';
-      if (cl.contains('msg') && !cl.contains('typing')) tx = el.textContent; else if (cl.contains('card-art') || cl.contains('card-quiz') || cl.contains('card-get')) tx = (el.querySelector('h3') || {}).textContent; else if (cl.contains('card-nudge')) tx = (el.querySelector('.ntxt') || {}).textContent; else if (cl.contains('card-prog')) tx = (el.querySelector('b') || {}).textContent; else if (cl.contains('card-puz')) tx = (el.querySelector('.qh2 b') || {}).textContent;
+      if (cl.contains('msg') && !cl.contains('typing')) tx = el.textContent; else if (cl.contains('card-art') || cl.contains('card-quiz') || cl.contains('card-get')) tx = (el.querySelector('h3') || {}).textContent; else if (cl.contains('card-nudge') || cl.contains('card-len')) tx = (el.querySelector('.ntxt') || {}).textContent; else if (cl.contains('card-viz')) tx = (el.querySelector('.vsub') || {}).textContent; else if (cl.contains('card-prog')) tx = (el.querySelector('b') || {}).textContent; else if (cl.contains('card-puz')) tx = (el.querySelector('.qh2 b') || {}).textContent;
       if (tx && !(cl.contains('card-nudge') && tx.includes(t('consentTitle')))) text.unshift(String(tx).replace(/\s+/g, ' ').trim()); }
     for (let i = items.length - 1; i >= 0 && i > items.length - 9; i--) { const el = items[i], cl = el.classList;
       if (cl.contains('chips')) { el.querySelectorAll('.chipx').forEach(b => add(b)); break; }
+      if (cl.contains('card-len')) { el.querySelectorAll('.lenopt').forEach(b => add(b, (b.querySelector('b') || b).textContent)); break; }
       if (cl.contains('card-nudge')) { if ((el.textContent || '').includes(t('consentTitle'))) { const later = el.querySelector('.acts .weak'); if (later) add(later); break; } if (el.querySelector('.codein')) { text.push(vt(3)); break; } el.querySelectorAll('.acts button').forEach(b => add(b)); break; }
       if (cl.contains('card-quiz') && !(S.quiz && S.quiz.done)) { el.querySelectorAll('.opt').forEach(b => add(b, (b.querySelector('i') || {}).textContent + '  ' + (b.querySelector('span') || b).textContent)); const cta = el.querySelector('.b48'); if (cta && !cta.disabled) add(cta); break; }
       if (cl.contains('card-get')) { el.querySelectorAll('.acts button').forEach(b => add(b)); break; }
@@ -668,7 +688,7 @@ import * as THREE from './vendor/three/three.module.js';
     // nod = answer "yes" to QI's question card (a glance down at the phone is not a nod: too deep, or the eyes landed on the phone)
     camera.getWorldDirection(FWD); const now = performance.now(); VR.pitchLog.push([now, fake && fake.fy != null ? fake.fy : FWD.y, VR.look]); while (VR.pitchLog.length && now - VR.pitchLog[0][0] > 1400) VR.pitchLog.shift();
     const q0 = document.querySelectorAll('#msgs .card-nudge'), card = q0.length ? q0[q0.length - 1] : null;
-    if (card && now - VR.nodAt > 2500 && (card.querySelector('.ntxt') || {}).textContent === t('q') && VR.pitchLog.length > 10 && !VR.pitchLog.some(p => p[2])) { const ys = VR.pitchLog.map(p => p[1]), lo = Math.min(...ys), iLo = ys.indexOf(lo), first = ys[0], lastY = ys[ys.length - 1]; if (first - lo > .13 && first - lo < .36 && lastY - lo > .1 && iLo > 2 && iLo < ys.length - 2) { VR.nodAt = now; const yes = card.querySelector('.acts .primary'); if (yes) { try { unlockAudio(); } catch (e) {} yes.click(); VR.sig = ''; VR.dirty = true; } } }
+    if (card && now - VR.nodAt > 2500 && card.dataset.ask && VR.pitchLog.length > 10 && !VR.pitchLog.some(p => p[2])) { const ys = VR.pitchLog.map(p => p[1]), lo = Math.min(...ys), iLo = ys.indexOf(lo), first = ys[0], lastY = ys[ys.length - 1]; if (first - lo > .13 && first - lo < .36 && lastY - lo > .1 && iLo > 2 && iLo < ys.length - 2) { VR.nodAt = now; const yes = card.querySelector('.acts .primary'); if (yes) { try { unlockAudio(); } catch (e) {} yes.click(); VR.sig = ''; VR.dirty = true; } } }
   }
   /* the "Enter VR" button: only where the browser can do immersive VR (Meta Quest browser, desktop Chrome with a headset runtime) */
   if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (!ok) return;
@@ -701,7 +721,8 @@ import * as THREE from './vendor/three/three.module.js';
     for (const id of Object.keys(ARTW)) { const w = ARTW[id]; if (!w.fixed) w.group.position.y = w.y0 + Math.sin(tAcc * 1.4 + STN[id].z) * .04; if (w.billboard) w.billboard.rotation.y = Math.atan2(P.x - w.group.position.x, P.z - w.group.position.z); else if (w.base) w.base.rotation.y += dt * .5; }
     /* artifacts stay still (museum objects don't spin) */
     updateAgentLink(dt, realDt);
-    const nx = document.body.classList.contains('demo') && S.started && S.view === 'agent' ? nextPending() : null; if (nx && Math.hypot(STN[nx].x - P.x, STN[nx].z - P.z) > 4.2) placeDots(pathTo(nx, P.x, P.z), tAcc); else placeDots([[0, 0], [0, 0]], tAcc);
+    if (GUIDE.id) { const g = itemOf(GUIDE.id); if (!g || Math.hypot(g.x - P.x, g.z - P.z) < nearR(g) || performance.now() - GUIDE.t0 > 240000) { log('guide done: ' + GUIDE.id); GUIDE.id = null; } }   // arrived (or 4 min passed): the dots go away
+    const nx = GUIDE.id || (document.body.classList.contains('demo') && S.started && S.view === 'agent' ? nextPending() : null); if (nx && (GUIDE.id || Math.hypot(STN[nx].x - P.x, STN[nx].z - P.z) > 4.2)) placeDots(pathTo(nx, P.x, P.z), tAcc); else placeDots([[0, 0], [0, 0]], tAcc);
     if (!xr) { updateHud(); drawMap(); } updateVRPanel(xr, dt); renderer.render(scene, camera); if (++frames === 40 && window.bootDone) bootDone();
   }
   refreshPlates(); renderer.setAnimationLoop(loop); console.log('world ready');

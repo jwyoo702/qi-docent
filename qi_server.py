@@ -105,6 +105,13 @@ Use the FACTS for specifics and add only well-established general knowledge. Nev
 No lists, no markdown, no emoji, no greeting, no closing question, and do not mention any other object."""
 
 
+NARRATE_SHORT = """
+SHORT NARRATION MODE: the visitor said yes to hearing about the CURRENT OBJECT and chose the SHORT version (about 20 seconds).
+Speak like a warm museum docent in exactly 3 short sentences: (1) what it is, in plain words; (2) the single most important or surprising point about it; (3) one thing to look for on it right now.
+Use the FACTS for specifics and add only well-established general knowledge. Never invent dates, measurements, inscriptions or find-spots.
+No lists, no markdown, no emoji, no greeting, no closing question, and do not mention any other object."""
+
+
 QUIZ = """
 QUIZ MODE: make a multiple-choice quiz about the CURRENT OBJECT for a visitor who has just heard a docent talk about it. Ignore the sentence limits above.
 Write exactly 3 questions of medium-to-hard difficulty. Test understanding, not trivia: material or technique, where or when it was found or used, its purpose or meaning, a distinguishing feature, or what it shows about the kingdom. Do NOT ask which kingdom made it or what the object is called.
@@ -117,7 +124,7 @@ def build_messages(body):
     lang = LANGS.get(body.get('lang', 'en'), 'English')
     facts = str(body.get('facts', ''))[:5000]
     cur = str(body.get('current', ''))[:80]
-    sys_msg = SYSTEM + {'narrate': NARRATE, 'quiz': QUIZ}.get(body.get('mode'), '') + f"\n\nLANGUAGE: {lang}\nCURRENT OBJECT ID (what the visitor is looking at): {cur or 'none yet'}\n\nFACTS:\n{facts or '(no object selected)'}"
+    sys_msg = SYSTEM + {'narrate': NARRATE, 'narrate_short': NARRATE_SHORT, 'quiz': QUIZ}.get(body.get('mode'), '') + f"\n\nLANGUAGE: {lang}\nCURRENT OBJECT ID (what the visitor is looking at): {cur or 'none yet'}\n\nFACTS:\n{facts or '(no object selected)'}"
     msgs = [{'role': 'system', 'content': sys_msg}]
     for h in (body.get('history') or [])[-8:]:
         if h.get('role') in ('user', 'assistant') and isinstance(h.get('content'), str):
@@ -132,7 +139,7 @@ def chat_payload(msgs, mode=''):
     if MODEL.startswith(('gpt-5', 'o1', 'o3', 'o4')):
         p = {'model': MODEL, 'messages': msgs, 'max_completion_tokens': 3000 if long else 1500}   # 추론 모델은 temperature 를 못 바꾸고, 생각하는 데도 토큰이 든다
     else:
-        p = {'model': MODEL, 'messages': msgs, 'temperature': 0.7 if mode == 'quiz' else 0.6 if mode == 'narrate' else 0.5, 'max_tokens': 900 if long else 320}
+        p = {'model': MODEL, 'messages': msgs, 'temperature': 0.7 if mode == 'quiz' else 0.6 if mode in ('narrate', 'narrate_short') else 0.5, 'max_tokens': 900 if long else 320}
     if mode == 'quiz':
         p['response_format'] = {'type': 'json_object'}
     return p

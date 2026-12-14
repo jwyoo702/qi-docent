@@ -450,6 +450,74 @@ button:focus-visible, input:focus-visible { outline:2px solid var(--primary-mid)
 .card-quiz .qimg { width:100%; margin:0; height:132px; padding:8px; box-sizing:border-box; object-fit:contain; background:#E8F3FF; flex:none; }
 .tile { box-shadow:inset 0 0 0 1px rgba(25,31,40,.08); background-color:#E8F3FF; } .tile.empty { background:#F2F4F6; box-shadow:inset 0 0 0 2px #D1D6DB; } .ptray .pc { box-shadow:0 0 0 1px rgba(25,31,40,.1); background-color:#E8F3FF; border-radius:10px; }
 .codein { width:100%; height:48px; border:1px solid var(--line); border-radius:14px; padding:0 16px; font-size:16px; background:#fff; margin:4px 0 8px; outline:none; } .codein:focus { border-color:var(--primary); }
+
+/* ===== 2026-12-14: stay near → vibrate → ask · length choice · visual narration · related-exhibit push · living Dex cards ===== */
+#nearpill { position:absolute; left:50%; top:calc(50% + 34px); transform:translate(-50%, 6px); min-width:150px; max-width:46vw; padding:9px 16px 11px; border-radius:16px; background:rgba(25,31,40,.78); color:#fff; backdrop-filter:blur(8px); text-align:center; opacity:0; transition:opacity .3s, transform .3s; }
+#nearpill.on { opacity:1; transform:translate(-50%, 0); } #nearpill b { display:block; font-size:14px; line-height:20px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#nearpill i { display:block; height:4px; margin-top:7px; border-radius:2px; background:rgba(255,255,255,.25); overflow:hidden; } #nearpill i::after { content:""; display:block; height:100%; width:var(--np,0%); background:#fff; border-radius:2px; transition:width .2s linear; }
+#nearpill.done { background:rgba(49,130,246,.92); } #nearpill.done i { display:none; }
+.card-nudge .lead.vib { display:flex; align-items:center; gap:6px; } .card-nudge .lead.vib svg { width:18px; height:18px; flex:none; animation:vibic .5s ease-in-out 3; }
+@keyframes vibic { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-14deg); } 75% { transform:rotate(14deg); } }
+.card-len { padding:20px; display:flex; flex-direction:column; gap:16px; } .card-len .ntxt { font-size:17px; line-height:25.5px; font-weight:600; letter-spacing:-.2px; }
+.lens { display:flex; flex-direction:column; gap:8px; } .lenopt { display:flex; align-items:center; gap:14px; width:100%; min-height:64px; padding:12px 16px; border-radius:16px; background:var(--chip); text-align:left; transition:transform .12s, background .2s; }
+.lenopt:active { transform:scale(.97); } .lenopt > i { width:40px; height:40px; border-radius:12px; background:#fff; display:grid; place-items:center; flex:none; } .lenopt > i svg { width:22px; height:22px; }
+.lenopt span { flex:1; min-width:0; display:flex; flex-direction:column; } .lenopt b { font-size:17px; line-height:25.5px; font-weight:600; letter-spacing:-.2px; color:var(--ink); } .lenopt small { font-size:13px; line-height:19px; color:var(--mut); }
+.lenopt > svg { width:18px; height:18px; flex:none; color:#B0B8C1; } .lenopt.last { background:var(--primary-soft); } .lenopt.last > i { background:#fff; }
+.card-viz { display:flex; flex-direction:column; }
+.vstage { position:relative; height:232px; background:#191F28; overflow:hidden; }
+.vbars { position:absolute; left:12px; right:12px; top:10px; z-index:3; display:flex; gap:4px; } .vbars i { flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.35); overflow:hidden; } .vbars s { display:block; height:100%; width:0; background:#fff; }
+.vbars i.done s { width:100%; } .vbars i.now s { animation:vbar var(--dur,6s) linear forwards; } @keyframes vbar { to { width:100%; } }
+.vtag { position:absolute; left:12px; top:22px; z-index:3; padding:3px 10px; border-radius:980px; background:rgba(0,0,0,.42); color:#fff; font-size:12px; line-height:18px; font-weight:600; backdrop-filter:blur(6px); }
+.vscene { position:absolute; inset:0; opacity:0; transition:opacity .7s ease; } .vscene.on { opacity:1; }
+.vscene img.kb { width:100%; height:100%; object-fit:cover; display:block; transform-origin:var(--fo,50% 50%); }
+.vscene.on img.kb { animation:kburns var(--kd,9s) ease-out forwards; } @keyframes kburns { from { transform:scale(1.02); } to { transform:scale(var(--kz,1.14)) translate(var(--kx,0), var(--ky,0)); } }
+.vs-zoom .lens2 { position:absolute; right:12px; bottom:12px; width:64px; height:64px; border-radius:12px; border:2px solid #fff; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.3); } .vs-zoom .lens2 img { width:100%; height:100%; object-fit:cover; display:block; }
+.vs-3d { background:radial-gradient(circle at 50% 40%, #fff 0%, var(--primary-soft) 70%); display:grid; place-items:center; } .vs-3d img { width:72%; height:84%; object-fit:contain; filter:drop-shadow(0 14px 16px rgba(25,31,40,.22)); }
+.vscene.on.vs-3d img { animation:turn3d 7s ease-in-out infinite; } @keyframes turn3d { 0%,100% { transform:perspective(700px) rotateY(-22deg) translateY(0); } 50% { transform:perspective(700px) rotateY(22deg) translateY(-6px); } }
+.vs-map { background:#EAF2FB; display:grid; place-items:center; } .vs-map svg { width:100%; height:100%; display:block; }
+.vs-map .vcap { position:absolute; right:12px; bottom:10px; font-size:12px; line-height:18px; color:var(--body); background:rgba(255,255,255,.85); padding:2px 8px; border-radius:980px; }
+.vs-map .pin { transform-box:fill-box; transform-origin:center; animation:pinp 1.6s ease-out infinite; } @keyframes pinp { 0% { transform:scale(.6); opacity:.9; } 100% { transform:scale(2.4); opacity:0; } }
+.vbody { padding:16px 20px 18px; display:flex; flex-direction:column; gap:10px; }
+.vhead { display:flex; align-items:center; gap:8px; font-size:12px; line-height:18px; color:var(--mut); } .vhead b { color:var(--primary-strong); font-weight:600; } .vhead .vnm { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vhead .vlen { margin-left:auto; flex:none; padding:2px 8px; border-radius:980px; background:var(--chip); color:var(--body); font-weight:500; }
+.vsub { margin:0; min-height:51px; font-size:17px; line-height:25.5px; letter-spacing:-.2px; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere; } .vsub.in { animation:subin .45s ease; } @keyframes subin { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+.vfoot { display:flex; gap:8px; } .vfoot button { height:36px; padding:0 14px; border-radius:980px; background:var(--chip); font-size:14px; line-height:21px; font-weight:500; color:var(--ink); } .vfoot .vre { display:none; } .card-viz.done .vfoot .vre { display:block; }
+.vfull { display:none; margin:0; padding:14px 16px; border-radius:14px; background:var(--bg); font-size:15px; line-height:24px; color:var(--body); white-space:pre-line; } .card-viz.open .vfull { display:block; }
+.card-viz.paused .vbars i.now s, .card-viz.done .vbars i.now s { animation-play-state:paused; } .card-viz.done .vscene.on img.kb, .card-viz.paused .vscene.on img.kb { animation-play-state:paused; }
+#qpush { position:absolute; left:12px; right:12px; top:52px; z-index:68; transform:translateY(-130%); opacity:0; transition:transform .5s cubic-bezier(.2,.9,.25,1.12), opacity .3s; pointer-events:none; }
+#qpush.on { transform:none; opacity:1; pointer-events:auto; }
+#qpush .qp { display:flex; gap:12px; align-items:center; width:100%; padding:14px 12px 14px 14px; border-radius:22px; background:#fff; box-shadow:0 12px 32px rgba(25,31,40,.2), 0 0 0 1px rgba(25,31,40,.05); text-align:left; cursor:pointer; }
+#qpush .qp-av { width:40px; height:40px; flex:none; } #qpush .qp-tx { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+#qpush .qp-hd { display:flex; align-items:center; gap:6px; font-size:12px; line-height:18px; color:var(--mut); } #qpush .qp-hd b { color:var(--ink); font-weight:600; }
+#qpush .qp-msg { margin:0; font-size:15px; line-height:22px; font-weight:600; letter-spacing:-.2px; color:var(--ink); word-break:keep-all; }
+#qpush .qp-why { margin:0; font-size:13px; line-height:19px; color:var(--body); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all; }
+#qpush .qp-th { width:52px; height:52px; flex:none; border-radius:12px; background:var(--primary-soft); padding:4px; box-sizing:border-box; object-fit:contain; }
+#qpush .qp-x { position:absolute; right:6px; top:6px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; color:#8B95A1; font-size:16px; line-height:1; }
+@media (max-width:480px) { #qpush { top:max(10px, env(safe-area-inset-top)); } }
+/* living Dex cards: collected pieces move, each in its own way */
+#v-dex .dx.live { transition:transform .15s; } #v-dex .dx.live:active { transform:scale(.96); }
+#v-dex .dx.live .im { position:relative; } #v-dex .dx.live .im.ic .ico { animation:var(--mv,lsway) var(--mt,3.6s) ease-in-out var(--d,0s) infinite; transform-origin:50% 85%; }
+.dx[data-mo="sway"], .dhero[data-mo="sway"] { --mv:lsway; } .dx[data-mo="rock"], .dhero[data-mo="rock"] { --mv:lrock; --mt:3.2s; } .dx[data-mo="hop"], .dhero[data-mo="hop"] { --mv:lhop; --mt:1.8s; }
+.dx[data-mo="gallop"], .dhero[data-mo="gallop"] { --mv:lgallop; --mt:1.1s; } .dx[data-mo="spin"], .dhero[data-mo="spin"] { --mv:lspin; --mt:5s; } .dx[data-mo="wobble"], .dhero[data-mo="wobble"] { --mv:lwobble; --mt:2.6s; } .dx[data-mo="float"], .dhero[data-mo="float"] { --mv:lfloat; --mt:4s; }
+@keyframes lsway { 0%,100% { transform:rotate(-4deg) translateY(0); } 50% { transform:rotate(4deg) translateY(-3px); } }
+@keyframes lrock { 0%,100% { transform:rotate(-7deg) translateX(-2px); } 50% { transform:rotate(7deg) translateX(2px); } }
+@keyframes lhop { 0%,60%,100% { transform:translateY(0) scale(1,1); } 20% { transform:translateY(-9px) scale(.96,1.05); } 40% { transform:translateY(0) scale(1.06,.94); } }
+@keyframes lgallop { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-6px) rotate(4deg); } }
+@keyframes lspin { 0%,100% { transform:perspective(500px) rotateY(-28deg); } 50% { transform:perspective(500px) rotateY(28deg); } }
+@keyframes lwobble { 0%,100% { transform:rotate(0) scale(1); } 25% { transform:rotate(-5deg) scale(1.03,.97); } 75% { transform:rotate(5deg) scale(.97,1.03); } }
+@keyframes lfloat { 0%,100% { transform:translateY(1px) scale(.98); } 50% { transform:translateY(-4px) scale(1.02); } }
+#v-dex .dx.live[data-gold="1"] .im::after, #det-hero[data-gold="1"]::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.75) 50%, transparent 65%); transform:translateX(-120%); animation:lshine 3.8s ease-in-out var(--d,0s) infinite; pointer-events:none; border-radius:inherit; }
+@keyframes lshine { 0%,55% { transform:translateX(-120%); } 85%,100% { transform:translateX(120%); } }
+#v-dex .dx.tap .im .ico { animation:ltap .32s cubic-bezier(.3,1.6,.5,1) both !important; } @keyframes ltap { 0% { transform:scale(1); } 50% { transform:scale(1.22) rotate(-6deg); } 100% { transform:scale(1.08); } }
+#v-dex .dx .newb { position:absolute; left:6px; top:6px; z-index:2; padding:1px 6px; border-radius:980px; background:var(--danger); color:#fff; font-size:10px; line-height:15px; font-weight:700; font-style:normal; }
+#v-dex .dx.new { animation:newin .6s cubic-bezier(.3,1.5,.5,1) both; } @keyframes newin { 0% { transform:scale(.7); opacity:0; } 100% { transform:none; opacity:1; } }
+#det-hero.ic { overflow:hidden; cursor:pointer; } #det-hero .tilt { display:block; width:100%; height:100%; transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .18s ease-out; }
+#det-hero.ic .tilt .ico { animation:var(--mv,lsway) calc(var(--mt,3.6s) * 1.3) ease-in-out infinite; transform-origin:50% 85%; } #det-hero.jump .tilt .ico { animation:ljump .7s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes ljump { 0% { transform:translateY(0) scale(1); } 25% { transform:translateY(6px) scale(1.08,.9); } 55% { transform:translateY(-28px) scale(.95,1.06) rotate(-8deg); } 80% { transform:translateY(0) scale(1.05,.95); } 100% { transform:none; } }
+.spk { position:absolute; left:var(--x); top:var(--y); width:10px; height:10px; margin:-5px; pointer-events:none; z-index:4; background:radial-gradient(circle, #fff 0 22%, transparent 24%), conic-gradient(from 45deg, transparent 0 20%, #FFD43B 20% 30%, transparent 30% 45%, #FFD43B 45% 55%, transparent 55% 70%, #FFD43B 70% 80%, transparent 80% 95%, #FFD43B 95%); border-radius:50%; animation:spk .9s ease-out var(--dl,0s) both; }
+@keyframes spk { 0% { transform:translate(0,0) scale(.2) rotate(0); opacity:0; } 20% { opacity:1; } 100% { transform:translate(var(--tx),var(--ty)) scale(1.3) rotate(120deg); opacity:0; } }
+.card-get .art { position:relative; overflow:visible !important; } .card-get .art > img:not(.ico) { border-radius:24px; } .card-get .art.ic .ico { animation:getin .9s cubic-bezier(.25,1.5,.45,1) both, lsway 3.6s ease-in-out 1s infinite; transform-origin:50% 85%; }
+@keyframes getin { 0% { transform:scale(.2) rotate(-25deg); opacity:0; } 60% { transform:scale(1.15) rotate(6deg); opacity:1; } 100% { transform:scale(1) rotate(0); } }
+@media (prefers-reduced-motion:reduce) { #v-dex .dx.live .im.ic .ico, #det-hero.ic .tilt .ico, .card-get .art.ic .ico, .vscene.on img.kb, .vscene.on.vs-3d img, .spk, #v-dex .dx.live[data-gold="1"] .im::after, #det-hero[data-gold="1"]::after, .vs-map .pin { animation:none !important; } #qpush { transition:opacity .2s; } }
 </style>
 </head>
 <body>
@@ -465,6 +533,7 @@ button:focus-visible, input:focus-visible { outline:2px solid var(--primary-mid)
 <canvas id="world"></canvas>
 <div id="hud">
   <div id="xhair"></div>
+  <div id="nearpill"><b></b><i></i></div>
   <div id="roomsign"><b id="rs-name">—</b><span id="rs-sub"></span></div>
   <div id="nexttag" style="display:none"></div>
   <button id="autowalk"></button>
@@ -478,6 +547,7 @@ button:focus-visible, input:focus-visible { outline:2px solid var(--primary-mid)
 <div id="phone" data-view="splash" data-sub="ask" data-state="idle" data-watch="0" data-hold="0" data-quiet="0" data-cam="0" data-simbar="0">
   <div id="sbar"><span>9:41</span><svg width="68" height="12" viewBox="0 0 68 12"><g fill="#191F28"><rect y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="8" rx="1"/><rect x="15" y="0.5" width="3" height="10.5" rx="1"/></g><g fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round"><path d="M23 4.4a8.6 8.6 0 0 1 12.2 0"/><path d="M25.8 7.3a4.7 4.7 0 0 1 6.6 0"/></g><circle cx="29.1" cy="9.6" r="1.3" fill="#191F28"/><rect x="42.5" y="0.5" width="22" height="11" rx="3.4" fill="none" stroke="#191F28" stroke-opacity=".4"/><rect x="44" y="2" width="19" height="8" rx="2.2" fill="#191F28"/><path d="M66 4v4" stroke="#191F28" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></svg></div>
   <div id="hbar"></div>
+  <div id="qpush" aria-live="polite"><button type="button" class="qp"><div class="qp-av qiav"></div><div class="qp-tx"><div class="qp-hd"><b>QI · 큐아이</b><span class="qp-now"></span></div><p class="qp-msg"></p><p class="qp-why"></p></div><img class="qp-th" alt=""></button><button type="button" class="qp-x" aria-label="close">✕</button></div>
 
   <!-- ===== THREAD (the whole app) ===== -->
   <section class="scr" id="v-agent">
@@ -951,7 +1021,7 @@ const speechEst = txt => Math.max(1400, txt.length * ({ en: 62, ko: 105, ja: 120
    Runs in tts-worker.js so the 3D/WebXR frame loop is never blocked. English, Korean and Japanese (one shared voice); any failure falls back to the old path (ElevenLabs → browser voices).
    URL flags: ?tts=off (disable) · ?tts=wasm (skip WebGPU) · ?tts=now (start loading immediately). Notice + license: Settings → voice check, licenses/, THIRD_PARTY_NOTICES.md */
 const LOCAL = { st: /[?&]tts=off\b/.test(location.search) ? 'off' : 'idle', w: null, backend: '', prog: 0, rtf: 0, err: '', rid: 0, h: {}, total: 0 };   // st: idle | loading | ready | failed | off
-const QI_BUILD = '20261207';   // shown in Settings → voice check, so you can tell which version a device is running
+const QI_BUILD = '20261214';   // shown in Settings → voice check, so you can tell which version a device is running
 const LOCAL_MSG = {
   loading: { en: 'Downloading the new on-device voice (about 400 MB). QI keeps the current voice until it is ready.', ko: '기기 안에서 말하는 새 목소리를 내려받는 중이에요 (약 400MB). 준비될 때까지는 지금 목소리로 말해요.', ja: '端末内で話す新しい音声をダウンロード中です（約400MB）。準備ができるまで今の音声で話します。', zh: '正在下载设备内置的新语音（约400MB）。准备好之前继续使用当前语音。' },
   ready: { en: 'The new on-device voice is ready. QI speaks with it from now on.', ko: '새 목소리가 준비됐어요. 지금부터 이 목소리로 말해요.', ja: '新しい音声の準備ができました。これからこの音声で話します。', zh: '新语音已准备好，从现在起使用它。' },
@@ -1552,7 +1622,7 @@ async function handleAsk(text) {
 }
 $('#askin').oninput = e => $('#sendbtn').classList.toggle('show', e.target.value.trim().length > 0);
 $('#btn-stop').onclick = e => {   // stop talking, but keep the next-step chips at the bottom (re-show them if they were already used up)
-  e.stopPropagation(); stopSpeak(); S.intro = false; if (S.chat) S.chat.playing = false; addMsg('hint', t('stopped'));
+  e.stopPropagation(); vizHalt(); stopSpeak(); S.intro = false; if (S.chat) S.chat.playing = false; addMsg('hint', t('stopped'));
   const m = $('#msgs'), rows = m.querySelectorAll('.chips'), live = rows[rows.length - 1], id = curId();
   if (live && live.isConnected && live.children.length) m.appendChild(live); else if (id && isDexId(id)) offerNext(id);
   setTimeout(() => { m.scrollTop = m.scrollHeight; }, 40);
@@ -1673,6 +1743,36 @@ Object.assign(T.zh, { llmOn: 'AI回答已开启。看到什么都可以问我。
   quizLead: '来做道小测验吧？', quizGood: (r, n) => `${n}题答对了${r}题！`, quizTry: '有点难吧？可以试试拼图，或者继续问我。', puzzleLead: '要不要把缺的碎片拼上？', puzzleTitle: '请找出缺少的2块', piecesLeftLabel: '剩余碎片', seeResult: '查看结果',
   askLead: '你想知道什么？', pieceN: n => `碎片 ${n} / 3`, qLabel2: '答题结果', puzzleDone: '太棒了！拼图完成。', tasteRow: '今日喜好卡' });
 
+/* 2026-12-14: stay near an exhibit 5 s → vibrate → "Shall I tell you about it?" (yes/no) → choose short/long → visual narration → "see this one too" push */
+Object.assign(T.en, { qNear: "Shall I tell you about the piece you're looking at?", yesN: 'Yes', noN: 'No', nearLead: 'You stopped here for a while', nearCheck: 'Check your phone',
+  lenQ: 'How would you like to hear it?', lenShort: 'Short · just the key point', lenShortSub: 'About 20 seconds', lenLong: 'In detail', lenLongSub: 'About 1 minute · with the background story', lenTagS: 'Short', lenTagL: 'Detailed',
+  vzPhoto: 'Photo', vzZoom: 'Close-up', vzMap: 'Map', vz3D: '3D', vzMapCap: 'Approximate area · 5th–6th c.', vzText: 'Read as text', vzTextOff: 'Hide text', vzAgain: 'Play again',
+  pushNow: 'now', pushMsg: n => `You might also like to see “${n}”`, pushGuide: 'Show me the way', pushGo: 'Take me there', pushLater: 'Maybe later', pushOk: 'Okay. Enjoy looking around!',
+  guideOn: "I've put dots on the floor. Follow them and you'll get there.", sides: { left: 'left', right: 'right', center: 'middle' },
+  whereTxt: (w, nat) => w.here ? `It's in this room, on the ${w.side} — about ${w.dist} m from you.` : `It's in the ${nat} room (${w.room}), on the ${w.side} as you walk in — about ${w.dist} m away.`,
+  heroSub: "Stay near any piece that catches your eye.\nAfter about 5 seconds your phone buzzes and I'll speak up.", todayReply: "Start wherever you like. Stay near a piece for about 5 seconds — your phone will buzz and I'll offer to tell you about it." });
+Object.assign(T.ko, { qNear: '지금 보고 계시는 유물에 대해 설명해드릴까요?', yesN: '네', noN: '아니요', nearLead: '이 유물 앞에 머무셨네요', nearCheck: '휴대폰을 확인해 보세요',
+  lenQ: '어떻게 들려드릴까요?', lenShort: '짧게 핵심만', lenShortSub: '약 20초', lenLong: '자세히', lenLongSub: '약 1분 · 배경 이야기까지', lenTagS: '짧게', lenTagL: '자세히',
+  vzPhoto: '사진', vzZoom: '가까이 보기', vzMap: '지도', vz3D: '입체', vzMapCap: '대략적인 위치 · 5~6세기', vzText: '설명 글로 보기', vzTextOff: '글 접기', vzAgain: '다시 보기',
+  pushNow: '지금', pushMsg: n => `다른 유물 ‘${n}’도 한번 보면 좋겠어요`, pushGuide: '길 안내 받기', pushGo: '바로 가 볼게요', pushLater: '나중에 볼게요', pushOk: '알겠어요. 천천히 둘러보세요!',
+  guideOn: '바닥에 길 안내 점을 띄웠어요. 점을 따라가 보세요.', sides: { left: '왼쪽', right: '오른쪽', center: '가운데' },
+  whereTxt: (w, nat) => w.here ? `이 전시실 ${w.side}에 있어요. 여기서 약 ${w.dist}m예요.` : `${nat}실(${w.room})에 들어가서 ${w.side}에 있어요. 여기서 약 ${w.dist}m예요.`,
+  heroSub: '눈길이 가는 유물 가까이 머물러 보세요.\n5초쯤 지나면 휴대폰이 울리고 제가 말을 걸게요.', todayReply: '마음 가는 곳부터 보세요. 유물 가까이 5초쯤 머무르면 휴대폰이 진동하고, 제가 설명을 들려드릴지 여쭤볼게요.' });
+Object.assign(T.ja, { qNear: '今ご覧の遺物について、ご説明しましょうか？', yesN: 'はい', noN: 'いいえ', nearLead: 'この展示の前で立ち止まりましたね', nearCheck: 'スマホを見てください',
+  lenQ: 'どのくらい詳しく聞きますか？', lenShort: '短く要点だけ', lenShortSub: '約20秒', lenLong: 'くわしく', lenLongSub: '約1分・背景の話まで', lenTagS: '短く', lenTagL: 'くわしく',
+  vzPhoto: '写真', vzZoom: 'クローズアップ', vzMap: '地図', vz3D: '立体', vzMapCap: 'おおよその位置・5〜6世紀', vzText: '文章で読む', vzTextOff: '閉じる', vzAgain: 'もう一度',
+  pushNow: 'たった今', pushMsg: n => `ほかの展示「${n}」もぜひ見てみてください`, pushGuide: '道案内して', pushGo: 'すぐ行ってみる', pushLater: 'あとで見ます', pushOk: 'わかりました。ゆっくりご覧ください！',
+  guideOn: '床に案内の点を出しました。点をたどってみてください。', sides: { left: '左側', right: '右側', center: '中央' },
+  whereTxt: (w, nat) => w.here ? `この展示室の${w.side}にあります。ここから約${w.dist}mです。` : `${nat}の展示室（${w.room}）に入って${w.side}にあります。ここから約${w.dist}mです。`,
+  heroSub: '気になる展示の近くで立ち止まってみてください。\n5秒ほどでスマホが震え、私から声をかけます。', todayReply: '好きなところからどうぞ。展示の近くで5秒ほど立ち止まると、スマホが震えて解説をご案内します。' });
+Object.assign(T.zh, { qNear: '要我为您讲解正在看的这件文物吗？', yesN: '好的', noN: '不用了', nearLead: '您在这件展品前停留了一会儿', nearCheck: '请看手机',
+  lenQ: '想听多详细的讲解？', lenShort: '简短·只讲重点', lenShortSub: '约20秒', lenLong: '详细讲解', lenLongSub: '约1分钟·包括背景故事', lenTagS: '简短', lenTagL: '详细',
+  vzPhoto: '照片', vzZoom: '细节', vzMap: '地图', vz3D: '立体', vzMapCap: '大致位置·5–6世纪', vzText: '查看文字', vzTextOff: '收起', vzAgain: '再看一遍',
+  pushNow: '刚刚', pushMsg: n => `也推荐您看看“${n}”`, pushGuide: '给我带路', pushGo: '直接过去', pushLater: '以后再看', pushOk: '好的，慢慢参观吧！',
+  guideOn: '地上出现了引导点，跟着走就能到。', sides: { left: '左侧', right: '右侧', center: '中间' },
+  whereTxt: (w, nat) => w.here ? `就在这个展厅的${w.side}，距这里约${w.dist}米。` : `在${nat}展厅（${w.room}）进门${w.side}，距这里约${w.dist}米。`,
+  heroSub: '在感兴趣的展品附近停留一下。\n约5秒后手机会震动，我会主动开口。', todayReply: '从你喜欢的地方开始吧。在展品附近停留约5秒，手机会震动，我会问你要不要听讲解。' });
+
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function mk(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function put(node) { const m = $('#msgs'); m.appendChild(node); requestAnimationFrame(() => { m.scrollTop = m.scrollHeight; }); return node; }
@@ -1712,8 +1812,9 @@ const _withdraw = window.withdraw; window.withdraw = function (why) { _withdraw(
 
 /* ---- header status + hero ---- */
 function renderStatus() {
+  if (S.viz && S.viz.on && S.viz.sid >= 0 && sp.id !== S.viz.sid && !S.speaking) vizHalt();   // other speech (or the stop button) cut the visual narration short: freeze its card
   phone.dataset.started = S.started ? '1' : '0'; let s = '';
-  if (S.started) { if (S.quiz && !S.quiz.done) s = t('stQuiz'); else if (S.puz && !S.puz.over) s = t('stPuzzle'); else if (S.chat && !S.chat.finished) s = t('stExplain')(Math.min(S.chat.idx + 1, S.chat.total), S.chat.total);
+  if (S.started) { if (S.quiz && !S.quiz.done) s = t('stQuiz'); else if (S.puz && !S.puz.over) s = t('stPuzzle'); else if (vizLive()) s = t('stExplain')(Math.max(1, S.viz.i), S.viz.n); else if (S.chat && !S.chat.finished) s = t('stExplain')(Math.min(S.chat.idx + 1, S.chat.total), S.chat.total);
     else if (S.speaking) s = t('stSpeaking'); else if (['observe', 'signal', 'guide', 'question'].includes(S.state)) s = t('stLooking'); else s = t('stListening'); }
   if (s && S.camOn) s += ' · ' + ({ en: 'Camera on', ko: '카메라 켜짐', ja: 'カメラ オン', zh: '摄像头已开' }[S.set.lang] || 'Camera on');
   const e = $('#hstat'); if (e && e.textContent !== s) e.textContent = s;
@@ -1818,6 +1919,7 @@ function awardDex(id) {
   const msg = pcount(id) >= 3 ? t('pieceDone') : t('dexGot'); addMsg('qa', msg); speak(msg, null, voiceOf(id)); const im = dexImg(id), c = mk('div', 'tcard card-get');
   c.innerHTML = `<em>${esc(t('dexGot'))}</em><div class="art${iconImg(id) ? ' ic' : ''}">${iconImg(id) ? icoTag(id) : im ? `<img src="${im}" alt="">` : ''}</div><div><small>No. ${String(no).padStart(3, '0')} · ${esc(t('nations')[a ? id : e.nation])}</small><h3>${esc(dexName(id))}</h3><p>${esc(a ? t('types')[id] : t('nations')[e.nation])}</p></div>`;
   const row = mk('div', 'acts'); row.style.width = '100%'; row.appendChild(mkBtn(t('viewDex'), 'primary', () => openDex())); row.appendChild(mkBtn(t('keepTalking'), 'weak', () => { row.remove(); if (a) askChips(id, false); else if (llmOn()) { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); } })); c.appendChild(row); put(c);
+  const art = c.querySelector('.art'); if (art) setTimeout(() => sparkle(art, 14), 380);   // the piece pops in with a sparkle (living Dex, 2026-12-14)
 }
 
 function showCollected(id) {
@@ -1854,11 +1956,11 @@ async function askLLM(text, id, mode) {
 }
 /* ---- docent narration: a proper 40-second explanation of the exhibit's key points (AI), curated text as the fallback ---- */
 const NARR = {};
-async function getNarration(id) {
-  const key = id + '|' + S.set.lang; if (NARR[key]) return NARR[key];
-  const r = await askLLM('Narrate this object as a museum docent.', id, 'narrate');
+async function getNarration(id, mode) {   // mode 'short' (about 20 s, the key point) or 'long' (about 1 minute) — the visitor chooses (2026-12-14)
+  mode = mode === 'short' ? 'short' : 'long'; const key = id + '|' + S.set.lang + '|' + mode; if (NARR[key]) return NARR[key];
+  const r = await askLLM(mode === 'short' ? 'Tell me the key point about this object, briefly.' : 'Narrate this object as a museum docent.', id, mode === 'short' ? 'narrate_short' : 'narrate');
   if (r === 'NEEDCODE') { promptCodeOnce(); return null; } if (!r) return null;
-  const sents = sentSplit(r.replace(/\s+/g, ' ').trim()).slice(0, 10), out = []; for (let i = 0; i < sents.length; i += 2) out.push(sents.slice(i, i + 2).join(' '));
+  const sents = sentSplit(r.replace(/\s+/g, ' ').trim()).slice(0, mode === 'short' ? 4 : 10), out = []; for (let i = 0; i < sents.length; i += 2) out.push(sents.slice(i, i + 2).join(' '));
   return out.length ? (NARR[key] = out) : null;
 }
 function narrateLines(id, lines, done, tok) {   // one bubble + voice per short paragraph; the stop button cancels the voice callback, which ends the loop
@@ -1959,53 +2061,202 @@ function menuChips(id) {
   if (llmOn()) items.push([t('chipMore'), () => { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); }], [t('chipMade'), () => { addMsg('me', t('chipMade')); llmAnswer(t('chipMade'), id); }]);
   chipRow(items);
 }
-function qiIntroduce(id) {   // look at ANY exhibit ~1.6 s → QI asks "Curious about this one?" → yes → explainFree. All 32 exhibits the same, Start pressed or not.
-  // 2026-12-02 (user decision): there are no "main" artifacts any more — it is all free browsing. The old special path for gogu/baek/absent/gaya/silla
-  // (story screen + state 'explain') left QI deaf to every other exhibit afterwards, and the hidden state check here was why.
+function qiIntroduce(id) {   // stay near ANY exhibit ~5 s (world.js) → the phone vibrates → QI asks "Shall I tell you about the piece you're looking at?" → yes → length choice → explainFree. All 32 exhibits the same.
+  // 2026-12-02 (user decision): no "main" artifacts — all free browsing. 2026-12-14 (user decision): triggered by staying near an exhibit, not by gaze.
   const e = exhOf(id); if (!e || !S.started || S.view !== 'agent') return false;
-  // Nothing QI is doing blocks the question any more (was: waited while QI talked, and the visitor's glance was lost). Only exception:
-  // QI is already explaining — or already asking about — this very exhibit.
-  if (S.focus === id && (S.intro || $('#msgs .card-nudge[data-ask="' + id + '"]'))) return true;
-  document.querySelectorAll('#msgs .card-nudge[data-ask]').forEach(n => n.remove());   // an older unanswered "curious?" card gives way to the new one
-  stopSpeak(); S.intro = false; S.introTok = (S.introTok || 0) + 1; const p = S.prog[id] = S.prog[id] || {}; p.asked = true; save(); S.focus = id; const c = mk('div', 'tcard card-art');
+  // Nothing QI is doing blocks the question. Only exception: QI is already explaining — or already asking about — this very exhibit.
+  if (S.focus === id && (S.intro || $('#msgs .card-nudge[data-ask="' + id + '"], #msgs .card-len[data-len="' + id + '"]'))) return true;
+  document.querySelectorAll('#msgs .card-nudge[data-ask], #msgs .card-len').forEach(n => n.remove());   // an older unanswered question gives way to the new one
+  vizHalt(); hidePush(); stopSpeak(); S.intro = false; S.introTok = (S.introTok || 0) + 1; const p = S.prog[id] = S.prog[id] || {}; p.asked = true; save(); S.focus = id; const c = mk('div', 'tcard card-art');
   const photo = EXHMAP[id] ? EXH_IMG(id) : dexImg(id);
   c.innerHTML = `<div class="stage">${icoTag(id)}${photo ? `<img class="real" src="${photo}" alt="" onerror="this.remove()">` : ''}</div><div class="body"><div class="tag"><b>${esc(t('nations')[e.nation])}</b></div><h3>${esc(L(e.name))}</h3></div>`; put(c);
-  askCurious(id);   // always the same question — also for an exhibit the visitor already heard about (was: only quiz/puzzle chips, no question)
+  askCurious(id);
   log('QI met exhibit: ' + id); return true;
 }
-function askCurious(id) {
-  const c = mk('div', 'tcard card-nudge'); c.dataset.ask = id; c.appendChild(mk('div', 'ntxt', esc(t('q')))); const row = mk('div', 'acts');
-  row.appendChild(mkBtn(t('no'), 'weak', () => { c.remove(); stopSpeak(); const m = t('laterOk'); addMsg('qa', m); speak(m, null, voiceOf(id)); }));
-  row.appendChild(mkBtn(t('yes'), 'primary', () => { c.remove(); stopSpeak(); explainFree(id); }));   // same for every exhibit: QI explains right here in the chat thread
-  c.appendChild(row); put(c); speak(t('q'), null, voiceOf(id));
+const ICON_VIB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7.5" y="3" width="9" height="18" rx="2.4"/><path d="M4 9v6M20 9v6M11 18h2"/></svg>';
+function askCurious(id) {   // the phone vibrates, then the question with yes / no
+  haptic([90, 70, 90], .5); play('soft', .9);
+  const c = mk('div', 'tcard card-nudge'); c.dataset.ask = id; c.appendChild(mk('div', 'lead vib', ICON_VIB + `<span>${esc(t('nearLead'))}</span>`)); c.appendChild(mk('div', 'ntxt', esc(t('qNear')))); const row = mk('div', 'acts');
+  row.appendChild(mkBtn(t('noN'), 'weak', () => { c.remove(); stopSpeak(); addMsg('me', t('noN')); const m = t('laterOk'); addMsg('qa', m); speak(m, null, voiceOf(id)); }));
+  row.appendChild(mkBtn(t('yesN'), 'primary', () => { c.remove(); stopSpeak(); addMsg('me', t('yesN')); askLength(id); }));   // yes → first choose how long (2026-12-14)
+  c.appendChild(row); put(c); speak(t('qNear'), null, voiceOf(id));
 }
-async function explainFree(id) {
-  const e = exhOf(id); if (!e) return; S.focus = id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; let lines = null;
-  if (llmOn()) { const ty = addMsg('qa typing', '···'); lines = await getNarration(id); ty.remove(); if (S.introTok !== tok) return; }
-  narrateLines(id, lines || [L(e.note)], () => { if (S.introTok === tok) S.intro = false; addPiece(id, 'listen'); setTimeout(() => offerNext(id, 'listen'), 500); }, tok);
+/* ---- how long? (2026-12-14: some visitors want the key point, others the whole story) ---- */
+S.lenPref = (() => { try { return localStorage.getItem('qi_len'); } catch (x) { return null; } })();
+const ICON_BOLT = '<svg viewBox="0 0 24 24" fill="#3182F6"><path d="M13.4 2.5 5 13.6h5.7l-1.1 7.9 8.5-11.2h-5.8z"/></svg>';
+const ICON_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="#3182F6" stroke-width="1.9" stroke-linejoin="round"><path d="M3.5 5.6c2.9-1.4 5.7-1.4 8.5 0v13.9c-2.8-1.4-5.6-1.4-8.5 0z"/><path d="M20.5 5.6c-2.9-1.4-5.7-1.4-8.5 0v13.9c2.8-1.4 5.6-1.4 8.5 0z"/></svg>';
+const ICON_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+function askLength(id) {
+  const c = mk('div', 'tcard card-len'); c.dataset.len = id; c.appendChild(mk('div', 'ntxt', esc(t('lenQ')))); const box = mk('div', 'lens');
+  [['short', 'lenShort', 'lenShortSub', ICON_BOLT], ['long', 'lenLong', 'lenLongSub', ICON_BOOK]].forEach(([k, a, b, ic]) => {
+    const o = mk('button', 'lenopt' + (S.lenPref === k ? ' last' : '')); o.innerHTML = `<i>${ic}</i><span><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span>${ICON_CHEV}`;
+    o.onclick = ev => { ev.stopPropagation(); unlockAudio(); c.remove(); stopSpeak(); S.lenPref = k; try { localStorage.setItem('qi_len', k); } catch (x) {} addMsg('me', t(a)); explainFree(id, k); }; box.appendChild(o); });
+  c.appendChild(box); put(c); speak(t('lenQ'), null, voiceOf(id));
 }
+async function explainFree(id, mode) {
+  mode = mode === 'short' ? 'short' : 'long'; const e = exhOf(id); if (!e) return; S.focus = id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; let lines = null;
+  if (llmOn()) { const ty = addMsg('qa typing', '···'); lines = await getNarration(id, mode); ty.remove(); if (S.introTok !== tok) return; }
+  if (!lines || !lines.length) lines = fallbackLines(id, mode);
+  narrateViz(id, lines, mode, tok, () => { if (S.introTok === tok) S.intro = false; addPiece(id, 'listen');
+    setTimeout(() => { offerNext(id, 'listen'); setTimeout(() => { if (S.introTok === tok) pushRelated(id); }, 2600); }, 500); });
+}
+function fallbackLines(id, mode) { const a = ART[id], e = exhOf(id); if (mode === 'long' && a) return (a.story[S.set.lang] || a.story.en).slice(); return [L(e.note)]; }
+
+/* ---- visual narration (2026-12-14: "too long and dull" → moving photo, close-ups, a map and the 3D piece, with the line as a subtitle) ---- */
+const KAREA = { gogu: 'M0 0H200V146L152 146 122 148 84 152 0 152Z', baek: 'M0 152 84 152 122 148 112 172 104 190 100 240 0 240Z', silla: 'M122 148 152 146 200 146 200 240 143 240 144 197 140 186 132 170 112 172Z', gaya: 'M112 172 132 170 140 186 144 197 143 240 100 240 104 190Z' };
+const KLAND = 'M0 0H200V18L187 22 164 34 148 60 104 79 101 96 133 120 140 131 148 139 153 149 158 170 153 185 143 194 133 202 109 204 99 209 78 214 73 202 75 190 81 173 68 155 86 150 81 138 75 132 57 125 31 122 49 108 47 86 23 77 0 72Z';
+let mapN = 0;
+function mapSvg(nation) {   // schematic map of the four kingdoms (approximate, 5th–6th c.), the exhibit's kingdom in blue
+  const hi = nation === 'absent' ? 'baek' : nation, N = t('nations'), uid = 'qimap' + (++mapN);
+  const PIN = { gogu: [62, 100], baek: [89, 166], silla: [148, 181], gaya: [124, 182] }, LAB = { gogu: [104, 52], baek: [91, 195], silla: [142, 165], gaya: [121, 201] };
+  const areas = Object.keys(KAREA).map(k => `<path d="${KAREA[k]}" fill="${k === hi ? '#3182F6' : '#D1D6DB'}" stroke="#fff" stroke-width="1.2"/>`).join('');
+  const labs = Object.keys(LAB).map(k => `<text x="${LAB[k][0]}" y="${LAB[k][1]}" text-anchor="middle" font-size="${k === hi ? 12 : 10}" font-weight="${k === hi ? 700 : 500}" fill="${k === hi ? '#ffffff' : '#6B7684'}" font-family="Pretendard, -apple-system, sans-serif">${esc(N[k] || '')}</text>`).join('');
+  const pn = PIN[hi];
+  return `<svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="${uid}"><path d="${KLAND}"/></clipPath></defs><path d="${KLAND}" fill="#E5E8EB"/><ellipse cx="78" cy="233" rx="9" ry="3.6" fill="#E5E8EB"/><g clip-path="url(#${uid})">${areas}</g><path d="${KLAND}" fill="none" stroke="#B0B8C1" stroke-width=".8"/>${labs}${pn ? `<circle class="pin" cx="${pn[0]}" cy="${pn[1]}" r="5" fill="#ffffff"/><circle cx="${pn[0]}" cy="${pn[1]}" r="3.6" fill="#ffffff" stroke="#1B64DA" stroke-width="2"/>` : ''}</svg>`;
+}
+const FOCI = [['32% 38%', 1.85], ['68% 42%', 1.8], ['50% 68%', 1.9], ['42% 28%', 1.75]];
+function vizCard(id, lines, mode) {
+  const e = exhOf(id), photo = EXHMAP[id] ? EXH_IMG(id) : dexImg(id), ic = iconImg(id), c = mk('div', 'tcard card-viz'); c.dataset.viz = id;
+  const kinds = []; if (photo) kinds.push('photo'); kinds.push('map'); if (photo) kinds.push('zoom'); if (ic) { if (photo) kinds.push('3d'); else kinds.unshift('3d'); }
+  c._v = { id, lines, mode, kinds, zn: 0 };
+  const bad = `onerror="this.closest('.vscene').classList.add('broken')"`;
+  const scene = k => k === 'photo' ? `<div class="vscene vs-photo"><img class="kb" src="${photo}" alt="" ${bad}></div>`
+    : k === 'zoom' ? `<div class="vscene vs-zoom"><img class="kb" src="${photo}" alt="" ${bad}><span class="lens2"><img src="${photo}" alt=""></span></div>`
+    : k === 'map' ? `<div class="vscene vs-map">${mapSvg(e.nation)}<span class="vcap">${esc(t('vzMapCap'))}</span></div>`
+    : `<div class="vscene vs-3d"><img src="${ic}" alt="" draggable="false"></div>`;
+  c.innerHTML = `<div class="vstage"><div class="vbars">${lines.map(() => '<i><s></s></i>').join('')}</div><span class="vtag"></span>${kinds.map(scene).join('')}</div>`
+    + `<div class="vbody"><div class="vhead"><b>${esc(t('nations')[e.nation] || '')}</b><span class="vnm">${esc(L(e.name))}</span><span class="vlen">${esc(t(mode === 'short' ? 'lenTagS' : 'lenTagL'))}</span></div><p class="vsub"></p>`
+    + `<div class="vfoot"><button type="button" class="vtx">${esc(t('vzText'))}</button><button type="button" class="vre">${esc(t('vzAgain'))}</button></div><p class="vfull"></p></div>`;
+  c.querySelector('.vfull').textContent = lines.join('\n\n');
+  c.querySelector('.vtx').onclick = ev => { ev.stopPropagation(); const o = c.classList.toggle('open'); ev.currentTarget.textContent = t(o ? 'vzTextOff' : 'vzText'); };
+  c.querySelector('.vre').onclick = ev => { ev.stopPropagation(); unlockAudio(); replayViz(c); };
+  return c;
+}
+function vizSceneAt(c, i) { const ok = c._v.kinds.filter(k => { const el = c.querySelector('.vs-' + k); return el && !el.classList.contains('broken'); }); const k = ok.length ? ok[i % ok.length] : 'map'; return { kind: k, el: c.querySelector('.vs-' + k) }; }
+function vizShow(c, i, txt) {
+  const dur = Math.max(3500, speechEst(txt)) / 1000;
+  c.querySelectorAll('.vbars i').forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'now' : ''; if (k === i) b.style.setProperty('--dur', dur.toFixed(1) + 's'); });
+  const sc = vizSceneAt(c, i); c.querySelectorAll('.vscene').forEach(n => n.classList.toggle('on', n === sc.el));
+  const im = sc.el && sc.el.querySelector('img.kb');
+  if (im) { if (sc.kind === 'zoom') { const f = FOCI[(c._v.zn++) % FOCI.length]; im.style.setProperty('--fo', f[0]); im.style.setProperty('--kz', f[1]); } im.style.setProperty('--kd', (dur + 2).toFixed(1) + 's'); im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; }
+  c.querySelector('.vtag').textContent = t({ photo: 'vzPhoto', zoom: 'vzZoom', map: 'vzMap', '3d': 'vz3D' }[sc.kind]);
+  const sub = c.querySelector('.vsub'); sub.textContent = txt; sub.classList.remove('in'); void sub.offsetWidth; sub.classList.add('in');
+  const m = $('#msgs'); if (c === m.lastElementChild) requestAnimationFrame(() => { m.scrollTop = m.scrollHeight; });
+}
+function narrateViz(id, lines, mode, tok, done, reuse) {   // one subtitle + voice per short paragraph; any other speech (or the stop button) ends it
+  const c = reuse || put(vizCard(id, lines, mode)), nm = EXHMAP[id] ? L(EXHMAP[id].name) : ''; let i = 0;
+  S.viz = { on: true, id, i: 0, n: lines.length, card: c, sid: -1 };
+  const next = () => { if (S.introTok !== tok || !c.isConnected) return vizEnd(c, true); if (i >= lines.length) { vizEnd(c, false); return done && done(); }
+    const txt = lines[i]; vizShow(c, i, txt); i++; S.viz.i = i; speak(i === 1 && nm ? nm + '. ' + txt : txt, () => setTimeout(next, 350), voiceOf(id)); S.viz.sid = sp.id; };
+  next();
+}
+function vizEnd(c, stopped) { if (!c) return; c.classList.add('done'); if (stopped) c.classList.add('paused'); else c.querySelectorAll('.vbars i').forEach(b => { b.className = 'done'; }); if (S.viz && S.viz.card === c) S.viz.on = false; }
+function vizHalt() { if (S.viz && S.viz.on) vizEnd(S.viz.card, true); }
+function vizLive() { return !!(S.viz && S.viz.on && sp.id === S.viz.sid); }
+function replayViz(c) {
+  const V = c._v; vizHalt(); stopSpeak(); S.focus = V.id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true;
+  c.classList.remove('done', 'paused'); c.querySelectorAll('.vbars i').forEach(b => { b.className = ''; }); void c.offsetWidth; put(c);
+  narrateViz(V.id, V.lines, V.mode, tok, () => { if (S.introTok === tok) S.intro = false; }, c);
+}
+
+/* ---- "see this one too" — a push banner at the top of the phone after an explanation (2026-12-14): continue through how exhibits are related ---- */
+const REL = { g_stele: ['gogu', 'g_sanggo'], gogu: ['g_stele'], g_sanggo: ['g_stele'],
+  g_crown1: ['s_capcrown', 'g_crown2'], g_crown2: ['b_cap', 'g_crown1'], b_cap: ['g_crown2', 's_capcrown'], b_crownorn: ['s_capcrown', 'b_flower'], s_capcrown: ['b_crownorn', 'g_crown1', 'silla'],
+  g_shoes: ['s_shoes'], s_shoes: ['g_shoes'], g_yeonga: ['g_clay'], g_clay: ['g_yeonga'], g_tile: ['b_chimi'], b_chimi: ['g_tile'],
+  g_tripod: ['s_pottery', 'b_ossuary'], s_pottery: ['g_tripod', 's_toou'], b_ossuary: ['s_pottery', 'g_tripod'], g_stove: ['b_cauldron'], b_cauldron: ['g_stove'],
+  b_sheep: ['s_glass'], s_glass: ['b_sheep'], b_beads: ['s_earring', 'b_flower'], s_earring: ['b_beads', 'silla'], b_flower: ['b_crownorn', 'b_beads'],
+  s_horseman: ['gaya', 's_boat', 's_toou'], s_boat: ['s_horseman'], s_toou: ['s_horseman', 's_pottery'], gaya: ['s_horseman'],
+  silla: ['s_belt', 's_earring', 's_capcrown'], s_belt: ['silla'], baek: ['absent'], absent: ['baek'] };
+const RELWHY = {
+  'g_stele|gogu': { ko: '둘 다 광개토대왕의 이름이 새겨져 있어요. 하나는 고구려의 거대한 비석, 하나는 신라 무덤에서 나온 그릇이에요.', en: "Both carry King Gwanggaeto's name — one on Goguryeo's giant stele, the other on a bowl found in a Silla tomb.", ja: 'どちらにも広開土王の名が刻まれています。一つは高句麗の巨大な石碑、もう一つは新羅の古墳から出た器です。', zh: '两件都刻有广开土王的名字——一件是高句丽的巨碑，另一件是新罗古墓出土的器皿。' },
+  'g_sanggo|g_stele': { ko: '고구려 사람들이 남긴 글자를 볼 수 있어요. 큰 비석과 작은 토기 조각의 글씨를 비교해 보세요.', en: 'Both show writing left by the people of Goguryeo — compare the letters on a huge stele and a small pottery shard.', ja: '高句麗の人々が残した文字が見られます。巨大な石碑と小さな土器片の文字を比べてみてください。', zh: '都能看到高句丽人留下的文字，比较一下巨碑和小陶片上的字吧。' },
+  'g_crown1|s_capcrown': { ko: '같은 시대 고구려와 신라의 관이에요. 모양과 꾸밈이 어떻게 다른지 비교해 보세요.', en: 'Headwear from the same era in Goguryeo and Silla — compare their shapes and decoration.', ja: '同じ時代の高句麗と新羅の冠です。形や飾りの違いを比べてみてください。', zh: '同一时代高句丽与新罗的冠，比较一下形状和装饰的不同吧。' },
+  'g_crown1|g_crown2': { ko: '고구려 금동관이 하나 더 있어요. 두 관의 무늬를 나란히 비교해 보세요.', en: "There's another Goguryeo gilt-bronze crown — compare the two side by side.", ja: '高句麗の金銅冠がもう一つあります。二つの文様を見比べてみてください。', zh: '还有一顶高句丽鎏金铜冠，把两顶的纹样对照看看吧。' },
+  'b_cap|g_crown2': { ko: '둘 다 금속판에 구멍을 뚫어 무늬를 냈어요. 고구려와 백제의 솜씨를 비교해 보세요.', en: 'Both have patterns made by piercing holes in metal sheet — compare Goguryeo and Baekje craftsmanship.', ja: 'どちらも金属板に穴を開けて文様を表しています。高句麗と百済の技を比べてみてください。', zh: '两件都是在金属板上镂孔做出纹样，比较一下高句丽和百济的手艺吧。' },
+  'b_cap|s_capcrown': { ko: '백제와 신라의 관모예요. 같은 모자 모양이라도 나라마다 꾸밈이 달라요.', en: 'Caps from Baekje and Silla — the same kind of headgear, decorated differently in each kingdom.', ja: '百済と新羅の冠帽です。同じ帽子の形でも国ごとに飾りが違います。', zh: '百济与新罗的冠帽，同样是帽子的形状，各国装饰却不同。' },
+  'b_crownorn|s_capcrown': { ko: '둘 다 관을 꾸미던 장식이에요. 백제 왕비의 것과 신라의 것을 비교해 보세요.', en: "Both decorated a crown or cap — compare the Baekje queen's ornament with Silla's.", ja: 'どちらも冠を飾った装飾です。百済の王妃のものと新羅のものを比べてみてください。', zh: '两件都是装饰冠帽的饰物，比较一下百济王妃的和新罗的吧。' },
+  'b_crownorn|b_flower': { ko: '둘 다 얇은 금으로 만든 백제의 꾸미개예요. 불꽃무늬와 꽃무늬를 함께 보세요.', en: 'Both are Baekje ornaments of thin gold — see the flame pattern and the flower pattern together.', ja: 'どちらも薄い金で作った百済の飾りです。炎の文様と花の文様を一緒に見てください。', zh: '两件都是用薄金片做的百济饰物，火焰纹和花纹一起看看吧。' },
+  'g_shoes|s_shoes': { ko: '둘 다 금동으로 만든 신발이에요. 고구려와 신라 신발의 무늬와 바닥 장식을 비교해 보세요.', en: 'Both are gilt-bronze shoes — compare the patterns and sole studs of Goguryeo and Silla.', ja: 'どちらも金銅の履物です。高句麗と新羅の文様や底の飾りを比べてみてください。', zh: '两件都是鎏金铜鞋，比较一下高句丽和新罗鞋子的纹样和鞋底装饰吧。' },
+  'g_clay|g_yeonga': { ko: '둘 다 고구려의 불상이에요. 금동으로 만든 부처와 흙으로 빚은 부처를 비교해 보세요.', en: 'Both are Goguryeo Buddhas — one cast in gilt bronze, one modelled in clay.', ja: 'どちらも高句麗の仏像です。金銅の仏と土で作った仏を比べてみてください。', zh: '两件都是高句丽佛像，一尊鎏金铜造，一尊泥塑。' },
+  'b_chimi|g_tile': { ko: '둘 다 기와예요. 고구려 무덤에서 나온 기와와 백제 지붕을 꾸미던 장식 기와를 비교해 보세요.', en: 'Both are roof tiles — compare tiles from a Goguryeo tomb with a Baekje roof-ridge ornament.', ja: 'どちらも瓦です。高句麗の古墳の瓦と百済の屋根飾りの瓦を比べてみてください。', zh: '两件都是瓦，比较一下高句丽古墓的瓦和百济屋脊上的装饰瓦。' },
+  'g_tripod|s_pottery': { ko: '고구려와 신라의 토기예요. 나라마다 그릇 모양이 어떻게 다른지 비교해 보세요.', en: 'Pottery from Goguryeo and Silla — see how vessel shapes differ between kingdoms.', ja: '高句麗と新羅の土器です。国ごとの器の形の違いを比べてみてください。', zh: '高句丽和新罗的陶器，看看各国器形有什么不同。' },
+  'b_ossuary|g_tripod': { ko: '고구려와 백제의 토기예요. 쓰임에 따라 모양이 어떻게 달라졌는지 보세요.', en: 'Pottery from Goguryeo and Baekje — see how the shape follows the use.', ja: '高句麗と百済の土器です。用途によって形がどう違うか見てください。', zh: '高句丽和百济的陶器，看看用途不同，形状怎样不同。' },
+  'b_ossuary|s_pottery': { ko: '둘 다 흙으로 빚은 그릇이에요. 신라의 여러 토기와 백제의 뼈단지를 비교해 보세요.', en: "Both are clay vessels — compare Silla's many pots with a Baekje bone urn.", ja: 'どちらも土で作った器です。新羅の様々な土器と百済の骨壺を比べてみてください。', zh: '都是陶土器皿，比较一下新罗的各式陶器和百济的骨灰罐吧。' },
+  's_pottery|s_toou': { ko: '둘 다 신라 사람들이 흙으로 빚은 거예요. 그릇과 작은 흙 인형을 함께 보세요.', en: 'Both were shaped from clay by Silla people — vessels and tiny figurines.', ja: 'どちらも新羅の人々が土でこしらえたものです。器と小さな人形を一緒に見てください。', zh: '都是新罗人用泥土捏制的，器皿和小泥偶一起看看吧。' },
+  'b_cauldron|g_stove': { ko: '부뚜막에는 솥을 걸었어요. 고구려의 부뚜막과 백제의 청동 솥을 함께 보세요.', en: "A pot sat on a stove like this — see Goguryeo's stove with Baekje's bronze cauldron.", ja: 'かまどには釜を掛けました。高句麗のかまどと百済の青銅の釜を一緒に見てください。', zh: '灶上要架锅，高句丽的灶和百济的青铜锅一起看吧。' },
+  'b_sheep|s_glass': { ko: '둘 다 바다 건너 다른 나라에서 들어온 것으로 여겨져요. 그때의 교류를 떠올려 보세요.', en: 'Both are thought to have come from abroad — a glimpse of trade in those days.', ja: 'どちらも海を越えて外国から来たと考えられています。当時の交流を思い浮かべてみてください。', zh: '两件都被认为是从海外传入的，想象一下当时的交流吧。' },
+  'b_beads|s_earring': { ko: '둘 다 금으로 만든 장신구예요. 백제와 신라의 금 세공 솜씨를 비교해 보세요.', en: 'Both are gold jewellery — compare Baekje and Silla goldsmithing.', ja: 'どちらも金の装身具です。百済と新羅の金細工を比べてみてください。', zh: '两件都是金饰，比较一下百济和新罗的金工手艺吧。' },
+  'b_beads|b_flower': { ko: '둘 다 백제의 작은 금 장식이에요. 작은 조각을 수없이 이어 만들었어요.', en: 'Both are small Baekje gold pieces, made by joining many tiny parts.', ja: 'どちらも百済の小さな金の飾りで、小さな部品をたくさんつないで作られています。', zh: '两件都是百济的小金饰，由许多小部件连缀而成。' },
+  's_earring|silla': { ko: '신라는 ‘황금의 나라’라고 불려요. 금관과 금허리띠도 함께 보세요.', en: 'Silla is called the kingdom of gold — see its gold crown and belt too.', ja: '新羅は「黄金の国」と呼ばれます。金冠と金の帯も一緒に見てください。', zh: '新罗被称为“黄金之国”，金冠和金腰带也一起看看吧。' },
+  's_belt|silla': { ko: '같은 신라의 금허리띠예요. 길게 늘어진 장식을 서로 비교해 보세요.', en: 'Another Silla gold belt — compare the long dangling ornaments.', ja: '同じ新羅の金の帯です。長い垂れ飾りを比べてみてください。', zh: '同为新罗金腰带，比较一下长长的垂饰吧。' },
+  's_capcrown|silla': { ko: '신라의 관모와 금관이에요. 신라 왕족의 머리 장식을 함께 보세요.', en: "Silla's cap and its gold crown — royal headwear side by side.", ja: '新羅の冠帽と金冠です。王族の頭飾りを一緒に見てください。', zh: '新罗的冠帽与金冠，一起看看王族的头饰。' },
+  'gaya|s_horseman': { ko: '말을 타던 사람들의 시대예요. 가야 무사의 투구와 갑옷도 함께 보세요.', en: 'An age of riders — see the helmet and armour of a Gaya warrior too.', ja: '馬に乗る人々の時代です。加耶の武人の兜と鎧も見てください。', zh: '那是骑马的时代，再看看伽倻武士的头盔和铠甲吧。' },
+  's_boat|s_horseman': { ko: '둘 다 무언가를 본떠 만든 신라 토기예요. 말 탄 사람과 배를 비교해 보세요.', en: 'Both are Silla pots shaped like something — a rider and a boat.', ja: 'どちらも何かをかたどった新羅の土器です。馬に乗る人と舟を比べてみてください。', zh: '两件都是仿形的新罗陶器——骑马人和船。' },
+  's_horseman|s_toou': { ko: '사람과 동물의 모습을 흙으로 빚었어요. 작은 토우들도 함께 보세요.', en: 'People and animals shaped in clay — see the little clay figurines too.', ja: '人や動物の姿を土でこしらえています。小さな土偶も一緒に見てください。', zh: '用泥土塑出人和动物的样子，小泥偶也一起看看吧。' },
+  'absent|baek': { ko: '둘 다 산과 구름이 어우러진, 백제 사람들이 꿈꾼 세계를 담았어요.', en: 'Both show mountains and clouds — the ideal world Baekje people imagined.', ja: 'どちらも山と雲が織りなす、百済の人々が思い描いた世界を表しています。', zh: '两件都表现了山峦与云气交织、百济人心中的理想世界。' },
+};
+const relWhy = (a, b) => RELWHY[[a, b].sort().join('|')] || null;
+function pickRelated(id) { S.pushed = S.pushed || new Set(); const c = (REL[id] || []).filter(x => x !== id && exhOf(x) && relWhy(id, x)); return c.find(x => !dexGot(x) && !S.pushed.has(x)) || c.find(x => !S.pushed.has(x)) || null; }
+let pushT = 0;
+function pushRelated(id) {
+  if ($('#msgs .card-nudge[data-ask], #msgs .card-len') || vizLive()) return;   // QI is already asking or explaining something new
+  const to = pickRelated(id); if (!to) return; S.pushed.add(to); showPush(id, to);
+}
+function showPush(from, to) {
+  const P = $('#qpush'), e = exhOf(to); if (!P || !e) return; P.querySelector('.qp-now').textContent = t('pushNow'); P.querySelector('.qp-msg').textContent = t('pushMsg')(L(e.name)); P.querySelector('.qp-why').textContent = L(relWhy(from, to));
+  const th = P.querySelector('.qp-th'), ic = iconImg(to) || dexImg(to); if (ic) { th.src = ic; th.style.display = ''; } else th.style.display = 'none';
+  P._from = from; P._to = to; P.classList.add('on'); haptic([30], .2); play('soft', .7); clearTimeout(pushT); pushT = setTimeout(hidePush, 9000); log('push: ' + from + ' → ' + to);
+}
+function hidePush() { clearTimeout(pushT); const P = $('#qpush'); if (P) P.classList.remove('on'); }
+function exDivider(id) { const e = exhOf(id), ic = iconImg(id); addMsg('chdiv', `${ic ? `<img class="icon" src="${ic}" alt="">` : '<span class="ph32"></span>'}<div><b>${esc(L(e.name))}</b><span>${esc(t('nations')[e.nation] || '')}</span></div>`, false); }
+function openPush(from, to) {   // tapping the banner: why they belong together + where it is + way-finding dots
+  const e = exhOf(to); if (!e) return; closeSheets(); setView('agent'); vizHalt(); stopSpeak(); exDivider(to);
+  const W = window.WORLD_API && WORLD_API.where ? WORLD_API.where(to) : null; let msg = L(relWhy(from, to)) || '';
+  if (W) msg += ' ' + t('whereTxt')(Object.assign({}, W, { side: t('sides')[W.side] || W.side }), t('nations')[W.key] || '');
+  addMsg('qa', msg); speak(msg, null, voiceOf(to));
+  const items = []; if (W && WORLD_API.guideTo) { items.push([t('pushGuide'), () => { WORLD_API.guideTo(to); addMsg('qa', t('guideOn')); speak(t('guideOn')); }]); items.push([t('pushGo'), () => { stopSpeak(); WORLD_API.guideTo(null); WORLD_API.goTo(to); }]); }
+  items.push([t('pushLater'), () => { addMsg('qa', t('pushOk')); speak(t('pushOk')); }]); chipRow(items);
+}
+$('#qpush .qp').onclick = e => { e.stopPropagation(); unlockAudio(); const P = $('#qpush'); hidePush(); openPush(P._from, P._to); };
+$('#qpush .qp-x').onclick = e => { e.stopPropagation(); hidePush(); };
 
 /* ---- Dex screen + detail ---- */
 const ICONS = new Set(['gogu','gaya','baek','silla','absent']); EXH.forEach(e => ICONS.add(e.id));
 function iconImg(id) { return ICONS.has(id) ? 'assets/icons/' + id + '.webp' : null; }
 const icoTag = id => `<img class="ico" src="${iconImg(id)}" alt="" draggable="false">`;
-function openDex() { closeSheets(); setView('dex'); renderDex(); }
+// living Dex cards (2026-12-14): each collected piece moves in its own way — boats rock, shoes hop, the rider gallops, gold shines
+const MOTION = { s_boat: 'rock', b_sheep: 'rock', g_shoes: 'hop', s_shoes: 'hop', s_horseman: 'gallop', gaya: 'gallop', s_glass: 'spin', absent: 'spin', b_chimi: 'spin',
+  g_tripod: 'wobble', s_pottery: 'wobble', s_toou: 'wobble', g_stove: 'wobble', b_cauldron: 'wobble', g_sanggo: 'wobble', b_ossuary: 'wobble', gogu: 'wobble', g_stele: 'float', g_tile: 'float', g_yeonga: 'float', g_clay: 'float', baek: 'float' };
+const GOLD = new Set(['g_crown1', 'g_crown2', 'b_crownorn', 'b_cap', 'b_beads', 'b_flower', 's_capcrown', 's_earring', 's_belt', 'silla', 'g_shoes', 's_shoes', 'g_yeonga', 'absent']);
+const motionOf = id => MOTION[id] || 'sway';
+function sparkle(host, n) { for (let k = 0; k < n; k++) { const s = mk('i', 'spk'), a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 70; s.style.cssText = `--x:${44 + Math.random() * 12}%;--y:${38 + Math.random() * 14}%;--tx:${(Math.cos(a) * d).toFixed(0)}px;--ty:${(Math.sin(a) * d).toFixed(0)}px;--dl:${(Math.random() * .18).toFixed(2)}s`; host.appendChild(s); setTimeout(() => s.remove(), 1300); } }
+function openDex() { closeSheets(); hidePush(); setView('dex'); renderDex(); }
 function renderDex() {
   const ids = dexIds(), got = ids.filter(dexGot).length; $('#dex-count').textContent = t('dexCount')(got, ids.length); $('#dex-bar').style.width = Math.max(2, got / ids.length * 100) + '%';
   const f = $('#dex-filters'); f.innerHTML = ''; FILTERS.forEach(([k]) => { const b = mk('button', 'chipx' + (S.dexFilter === k ? ' on' : '')); b.textContent = k === 'all' ? t('all') : t('nations')[k]; b.onclick = () => { S.dexFilter = k; renderDex(); }; f.appendChild(b); });
-  const grid = $('#dexgrid'); grid.innerHTML = '';
+  const grid = $('#dexgrid'); grid.innerHTML = ''; let seenNew = false;
   ids.forEach((id, i) => { if (S.dexFilter !== 'all' && dexNation(id) !== S.dexFilter) return; const no = 'No. ' + String(i + 1).padStart(3, '0'), el = mk('button', 'dx');
-    if (dexGot(id)) { const img = dexImg(id), ic = iconImg(id); el.innerHTML = `<div class="im${ic ? ' ic' : ''}">${ic ? icoTag(id) : img ? `<img src="${img}" alt="">` : ''}</div><small>${no}</small><b></b>`; el.querySelector('b').textContent = dexName(id); el.onclick = () => openDetail(id); }
+    if (dexGot(id)) { const img = dexImg(id), ic = iconImg(id), p = S.prog[id], fresh = !p.dexSeen; el.className = 'dx live' + (fresh ? ' new' : ''); el.dataset.mo = motionOf(id); if (GOLD.has(id)) el.dataset.gold = '1'; el.style.setProperty('--d', (-(i * .37) % 3).toFixed(2) + 's');
+      el.innerHTML = `<div class="im${ic ? ' ic' : ''}">${fresh ? '<em class="newb">NEW</em>' : ''}${ic ? icoTag(id) : img ? `<img src="${img}" alt="">` : ''}</div><small>${no}</small><b></b>`; el.querySelector('b').textContent = dexName(id);
+      el.onclick = () => { if (el.classList.contains('tap')) return; el.classList.add('tap'); play('soft', .5); setTimeout(() => openDetail(id), 240); };
+      if (fresh) { p.dexSeen = true; seenNew = true; } }
     else { const n = pcount(id); el.className = 'dx ' + (n ? 'prog' : 'lock'); el.innerHTML = `<div class="im">?</div><small>${no}</small><b>${n ? esc(t('pieceN')(n)) : esc(t('notFound'))}</b>`; }
     grid.appendChild(el); });
+  if (seenNew) save();
 }
 function openDetail(id) { S.detailId = id; setView('detail'); renderDetail(id); }
 function renderDetail(id) {
   if (!id) return; const ex = EXHMAP[id], a = ART[id], p = S.prog[id] || {}, ids = dexIds(), no = 'No. ' + String(ids.indexOf(id) + 1).padStart(3, '0'), im = dexImg(id);
-  { const ic = iconImg(id), h = $('#det-hero'); h.className = 'dhero' + (ic ? ' ic' : ''); h.innerHTML = ic ? icoTag(id) + (im ? `<img class="real" src="${im}" alt="">` : '') : im ? `<img src="${im}" alt="">` : ''; } $('#det-no').textContent = `${no} · ${t('collectedOn')(p.date || '')}`; $('#det-name').textContent = dexName(id);
+  { const ic = iconImg(id), h = $('#det-hero'); h.className = 'dhero' + (ic ? ' ic' : ''); h.dataset.mo = motionOf(id); h.dataset.gold = GOLD.has(id) ? '1' : ''; h.innerHTML = ic ? `<span class="tilt">${icoTag(id)}</span>` + (im ? `<img class="real" src="${im}" alt="">` : '') : im ? `<img src="${im}" alt="">` : ''; } $('#det-no').textContent = `${no} · ${t('collectedOn')(p.date || '')}`; $('#det-name').textContent = dexName(id);
   $('#det-tags').innerHTML = ex ? `<span>${esc(t('nations')[ex.nation])}</span>` : `<span>${esc(t('nations')[id])}</span><span>${esc(t('types')[id])}</span>${a.absent ? `<span>${esc(t('elsewhere'))}</span>` : ''}`;
   $('#det-story').textContent = ex ? L(ex.note).replace(/([.!?。！？])\s+/g, '$1\n') : (a.story[S.set.lang] || a.story.en).join('\n'); const pc = $('#det-pieces'); pc.style.display = ''; fillProgress(pc, id);
 }
+(function livingHero() {   // the detail picture follows the finger / pointer in 3D and jumps with a sparkle when tapped
+  const h = $('#det-hero'); if (!h) return; const tilt = (x, y) => { const tl = h.querySelector('.tilt'); if (tl) { tl.style.setProperty('--ry', (x * 26).toFixed(1) + 'deg'); tl.style.setProperty('--rx', (-y * 20).toFixed(1) + 'deg'); } };
+  h.addEventListener('pointermove', e => { if (!h.classList.contains('ic')) return; const r = h.getBoundingClientRect(); tilt((e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5); });
+  h.addEventListener('pointerleave', () => tilt(0, 0));
+  h.addEventListener('click', () => { if (!h.classList.contains('ic')) return; unlockAudio(); h.classList.remove('jump'); void h.offsetWidth; h.classList.add('jump'); play('ok', .5); haptic([15], .1); sparkle(h, 10); clearTimeout(h._jt); h._jt = setTimeout(() => h.classList.remove('jump'), 750); });
+})();
 function talkAbout(id) {
   setView('agent'); const ex = EXHMAP[id]; if (ex) { S.focus = id; chatDivider(id); addMsg('qa', L(ex.note)); speak(L(ex.name) + '. ' + L(ex.note), null, NVOICE[ex.nation]); exhibitMenu(id); return; }
   S.near = S.last = id; chatDivider(id); addMsg('qa', t('askLead')); const items = ASKKEYS.map(([k, lab]) => [t(lab), () => userAsk(t(lab), k, false, id)]); items.push([t('storyAgain'), () => openChat(id)]); chipRow(items);
@@ -2020,6 +2271,6 @@ setView('agent'); applyI18n(); renderStatus();
 startFree({ silent: true });   // 2026-12-06: QI starts with "안녕하세요, 큐아이예요." the moment the app opens (no Start button needed)
 
 </script>
-<script type="module" src="world.js?v=20261207"></script>
+<script type="module" src="world.js?v=20261214"></script>
 </body>
 </html>
