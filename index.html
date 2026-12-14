@@ -518,6 +518,65 @@ button:focus-visible, input:focus-visible { outline:2px solid var(--primary-mid)
 .card-get .art { position:relative; overflow:visible !important; } .card-get .art > img:not(.ico) { border-radius:24px; } .card-get .art.ic .ico { animation:getin .9s cubic-bezier(.25,1.5,.45,1) both, lsway 3.6s ease-in-out 1s infinite; transform-origin:50% 85%; }
 @keyframes getin { 0% { transform:scale(.2) rotate(-25deg); opacity:0; } 60% { transform:scale(1.15) rotate(6deg); opacity:1; } 100% { transform:scale(1) rotate(0); } }
 @media (prefers-reduced-motion:reduce) { #v-dex .dx.live .im.ic .ico, #det-hero.ic .tilt .ico, .card-get .art.ic .ico, .vscene.on img.kb, .vscene.on.vs-3d img, .spk, #v-dex .dx.live[data-gold="1"] .im::after, #det-hero[data-gold="1"]::after, .vs-map .pin { animation:none !important; } #qpush { transition:opacity .2s; } }
+
+/* ===== 2026-12-14b: presentation mode (present.html → ?world=0&present=1; no 3D, no VR) ===== */
+/* exhibit simulator beside the phone: pressing a piece = "the visitor is standing near it" */
+#simpanel { display:none; }
+body.present #simpanel { display:flex; flex-direction:column; gap:16px; width:300px; max-height:calc(100vh - 48px); padding:24px 20px 20px; border-radius:24px; background:#fff; box-shadow:0 12px 40px rgba(25,31,40,.08); flex:none; }
+.sp-hd em { font-style:normal; font-size:12px; line-height:18px; font-weight:600; color:var(--primary-strong); } .sp-hd b { display:block; margin-top:2px; font-size:20px; line-height:29px; font-weight:700; letter-spacing:-.3px; color:var(--ink); } .sp-hd p { margin:6px 0 0; font-size:14px; line-height:21px; color:var(--mut); word-break:keep-all; }
+.sp-list { display:flex; flex-direction:column; gap:8px; overflow-y:auto; min-height:0; } .sp-list::-webkit-scrollbar { display:none; }
+.sp-it { position:relative; display:flex; align-items:center; gap:12px; width:100%; flex:none; padding:10px 12px; border-radius:16px; background:var(--chip); text-align:left; overflow:hidden; transition:transform .12s, background .2s, box-shadow .2s; }
+.sp-it:active { transform:scale(.97); } .sp-it::before { content:""; position:absolute; inset:0; background:var(--primary-mid); transform-origin:0 50%; transform:scaleX(var(--sp,0)); }
+.sp-it img { position:relative; z-index:1; width:44px; height:44px; flex:none; object-fit:contain; border-radius:12px; background:#fff; padding:3px; box-sizing:border-box; }
+.sp-it span { position:relative; z-index:1; flex:1; min-width:0; display:flex; flex-direction:column; } .sp-it b { font-size:15px; line-height:22px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .sp-it small { font-size:12px; line-height:18px; color:var(--mut); }
+.sp-it.here { background:#fff; box-shadow:inset 0 0 0 2px var(--primary); } .sp-it.here small { color:var(--primary-strong); font-weight:600; }
+.sp-it .rec { position:absolute; right:10px; top:8px; z-index:1; padding:1px 7px; border-radius:980px; background:var(--primary); color:#fff; font-size:10px; line-height:16px; font-weight:700; font-style:normal; }
+.sp-leave { flex:none; height:44px; border-radius:14px; background:var(--chip); font-size:14px; font-weight:600; color:var(--body); } .sp-leave[disabled] { opacity:.4; pointer-events:none; }
+@media (max-width:760px) { body.present #simpanel { display:none; } }
+/* QI at the top centre of the chat (like a mascot header): it explains, thinks, notices, yawns and dozes */
+body.present .thead { position:absolute; left:0; right:0; top:54px; height:168px; padding:0; display:block; z-index:6; pointer-events:none; background:linear-gradient(180deg, #F2F4F6 0%, #F2F4F6 80%, rgba(242,244,246,0) 100%); }
+body.present .thead .tw, body.present .thead button { pointer-events:auto; }
+body.present .tw { position:absolute; left:50%; top:6px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:0; }
+body.present .tav { position:relative; width:88px; height:88px; cursor:pointer; filter:drop-shadow(0 8px 14px rgba(25,31,40,.12)); }
+body.present .who { position:relative; z-index:2; margin-top:-10px; min-width:116px; padding:6px 16px 7px; border-radius:18px; background:#fff; box-shadow:0 4px 16px rgba(25,31,40,.08); text-align:center; }
+body.present .who b { font-size:15px; line-height:21px; } body.present .who span { color:var(--mut); font-size:12px; line-height:17px; white-space:nowrap; }
+body.present .tbtns { position:static; }
+body.present #btn-dex, body.present #btn-settings { position:absolute; top:14px; width:48px; height:48px; border-radius:50%; background:#fff; box-shadow:0 4px 16px rgba(25,31,40,.08); } body.present #btn-dex { left:20px; } body.present #btn-settings { right:20px; }
+body.present #btn-stop { position:absolute; right:20px; top:74px; margin:0; }
+body.present #msgs { padding-top:170px; }
+.qi-fx { display:none; } body.present .qi-fx { display:block; position:absolute; inset:0; pointer-events:none; }
+.qi-fx > * { position:absolute; opacity:0; transition:opacity .25s; }
+.fx-hold { left:-44px; top:14px; width:42px; height:42px; padding:4px; box-sizing:border-box; border-radius:12px; background:#fff; box-shadow:0 4px 12px rgba(25,31,40,.16); } .fx-hold img { width:100%; height:100%; object-fit:contain; display:block; }
+.fx-wave { right:-20px; top:38px; width:20px; height:24px; } .fx-wave i { position:absolute; left:0; top:50%; border-right:2.5px solid #3182F6; border-radius:50%; animation:fxWave 1s ease-out infinite; }
+.fx-wave i:nth-child(1) { width:8px; height:12px; margin-top:-6px; } .fx-wave i:nth-child(2) { width:16px; height:22px; margin-top:-11px; animation-delay:.25s; } @keyframes fxWave { 0% { opacity:0; } 40% { opacity:1; } 100% { opacity:0; } }
+.fx-dots { right:-22px; top:-2px; display:flex; gap:3px; padding:6px 8px; border-radius:12px; background:#fff; box-shadow:0 4px 12px rgba(25,31,40,.14); } .fx-dots i { width:5px; height:5px; border-radius:50%; background:#8B95A1; animation:fxDot 1s ease-in-out infinite; } .fx-dots i:nth-child(2) { animation-delay:.15s; } .fx-dots i:nth-child(3) { animation-delay:.3s; }
+@keyframes fxDot { 0%,60%,100% { transform:translateY(0); opacity:.5; } 30% { transform:translateY(-4px); opacity:1; } }
+.fx-bang { right:-6px; top:-6px; width:26px; height:26px; border-radius:50%; background:#3182F6; color:#fff; font-size:16px; line-height:26px; font-weight:800; text-align:center; box-shadow:0 4px 10px rgba(49,130,246,.4); }
+.fx-yawn { right:-34px; top:8px; font-size:12px; font-weight:700; color:#8B95A1; white-space:nowrap; } .fx-zz { right:-18px; top:-4px; width:30px; height:30px; } .fx-zz i { position:absolute; left:0; bottom:0; font-style:normal; font-weight:800; color:#8B95A1; animation:fxZ 3s ease-in-out infinite; } .fx-zz i:nth-child(1) { font-size:15px; } .fx-zz i:nth-child(2) { font-size:12px; animation-delay:1s; } .fx-zz i:nth-child(3) { font-size:10px; animation-delay:2s; }
+@keyframes fxZ { 0% { opacity:0; transform:translate(0,8px) scale(.6); } 30% { opacity:1; } 100% { opacity:0; transform:translate(12px,-20px) scale(1.1); } }
+/* explaining: holds up the piece, looks between it and you, talks with sound waves */
+#phone[data-mood="explain"] .fx-hold { opacity:1; animation:fxHold 1.8s ease-in-out infinite; } @keyframes fxHold { 0%,100% { transform:translateY(0) rotate(-7deg); } 50% { transform:translateY(-5px) rotate(5deg); } }
+#phone[data-mood="explain"] .fx-wave, #phone[data-mood="talk"] .fx-wave, #phone[data-mood="listen"] .fx-wave { opacity:1; }
+#phone[data-mood="explain"] .tav .qi-eye { animation:qiExplainEyes 3.6s ease-in-out infinite; } @keyframes qiExplainEyes { 0%,30%,100% { transform:translate(0,0); } 38%,62% { transform:translate(-6px,4px); } 70% { transform:translate(0,0); } 86% { transform:scaleY(.1); } 90% { transform:none; } }
+/* thinking (waiting for the AI) */
+#phone[data-mood="think"] .fx-dots { opacity:1; } #phone[data-mood="think"] .tav .qi-eye { animation:none; transform:translate(5px,-5px); } #phone[data-mood="think"] .tav .qi-head { animation:qiPonder 2.4s ease-in-out infinite; } @keyframes qiPonder { 0%,100% { transform:translateY(10px) rotate(4deg); } 50% { transform:translateY(9px) rotate(7deg); } }
+/* noticed the visitor (stayed 5 s): hop + "!" */
+#phone[data-mood="notice"] .fx-bang { opacity:1; animation:fxBang .5s cubic-bezier(.3,1.6,.5,1) both; } @keyframes fxBang { 0% { transform:scale(.2); } 100% { transform:scale(1); } }
+#phone[data-mood="notice"] .tav { animation:fxHop .55s ease 2; } @keyframes fxHop { 0%,100% { transform:translateY(0) scale(1); } 30% { transform:translateY(-12px) scale(.97,1.04); } 60% { transform:translateY(0) scale(1.05,.95); } }
+#phone[data-mood="notice"] .tav .qi-eye { animation:none; transform:scale(1.15,1.25); }
+/* listening (mic on) */
+#phone[data-mood="listen"] .tav .qi-eye { animation:none; transform:scale(1.08); }
+/* idle: breathes, blinks, looks around */
+#phone[data-mood="idle"] .tav .qi-eye { animation:qiIdleEyes 7s ease-in-out infinite; } @keyframes qiIdleEyes { 0%,36% { transform:translate(0,0); } 40%,50% { transform:translate(-6px,1px); } 54%,64% { transform:translate(6px,1px); } 68%,90% { transform:translate(0,0); } 93% { transform:scaleY(.08); } 96%,100% { transform:none; } }
+/* yawn (nothing happening for a while) */
+#phone[data-mood="yawn"] .fx-yawn { opacity:1; animation:fxYawnTxt 2.6s ease-out both; } @keyframes fxYawnTxt { 0% { opacity:0; transform:translateY(4px); } 25%,75% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-8px); } }
+#phone[data-mood="yawn"] .tav .qi-smile { opacity:0; } #phone[data-mood="yawn"] .tav .qi-talk { opacity:1; animation:qiYawnMouth 2.6s ease-in-out both; } @keyframes qiYawnMouth { 0% { transform:scale(.3); } 30%,68% { transform:scale(1.45,2.3); } 100% { transform:scale(.3); opacity:0; } }
+#phone[data-mood="yawn"] .tav .qi-eye { animation:qiYawnEye 2.6s ease-in-out both; } @keyframes qiYawnEye { 0%,100% { transform:scaleY(1); } 22%,78% { transform:scaleY(.12); } }
+#phone[data-mood="yawn"] .tav .qi-head { animation:qiStretch 2.6s ease-in-out both; } @keyframes qiStretch { 0%,100% { transform:translateY(10px); } 30% { transform:translateY(5px) scale(1.04,1.07) rotate(-5deg); } 60% { transform:translateY(5px) scale(1.04,1.07) rotate(5deg); } }
+/* dozing (nothing happening for long) — tap QI to wake it */
+#phone[data-mood="sleep"] .fx-zz { opacity:1; } #phone[data-mood="sleep"] .tav .qi-eye { animation:none; transform:scaleY(.1); } #phone[data-mood="sleep"] .tav .qi-head { animation:qiDoze 4s ease-in-out infinite; } @keyframes qiDoze { 0%,100% { transform:translateY(10px) rotate(0); } 50% { transform:translateY(13px) rotate(-6deg); } }
+body.present .tav.hop { animation:fxHop .55s ease; }
+@media (prefers-reduced-motion:reduce) { #phone[data-mood] .tav, #phone[data-mood] .tav * { animation:none !important; } }
 </style>
 </head>
 <body>
@@ -543,6 +602,7 @@ button:focus-visible, input:focus-visible { outline:2px solid var(--primary-mid)
   <div id="worldmsg"></div>
   <div id="ctrlhint"></div>
 </div>
+<aside id="simpanel" aria-label="전시실 시뮬레이터"><div class="sp-hd"><em>발표용 · 전시실 시뮬레이터</em><b>관람객이 지금 어디 있나요?</b><p>유물을 누르면 관람객이 그 앞에 머무는 것으로 쳐요. 잠깐 뒤 휴대폰이 진동하고 큐아이가 먼저 말을 걸어요.</p></div><div class="sp-list" id="sp-list"></div><button type="button" class="sp-leave" id="sp-leave" disabled>유물에서 떨어지기</button></aside>
 <div id="box">
 <div id="phone" data-view="splash" data-sub="ask" data-state="idle" data-watch="0" data-hold="0" data-quiet="0" data-cam="0" data-simbar="0">
   <div id="sbar"><span>9:41</span><svg width="68" height="12" viewBox="0 0 68 12"><g fill="#191F28"><rect y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="8" rx="1"/><rect x="15" y="0.5" width="3" height="10.5" rx="1"/></g><g fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round"><path d="M23 4.4a8.6 8.6 0 0 1 12.2 0"/><path d="M25.8 7.3a4.7 4.7 0 0 1 6.6 0"/></g><circle cx="29.1" cy="9.6" r="1.3" fill="#191F28"/><rect x="42.5" y="0.5" width="22" height="11" rx="3.4" fill="none" stroke="#191F28" stroke-opacity=".4"/><rect x="44" y="2" width="19" height="8" rx="2.2" fill="#191F28"/><path d="M66 4v4" stroke="#191F28" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></svg></div>
@@ -1714,6 +1774,8 @@ load(); renderSplashLang(); applyI18n(); setView('splash');
    QI v2 — ONE conversation thread (Figma "2차"). Everything the visitor does happens as messages/cards in #msgs.
    This block replaces the old orb screen, story screen, quiz screen, puzzle screen and result screen.
    ================================================================================================== */
+const PRESENT = new URLSearchParams(location.search).get('present') === '1';   // presentation page (present.html): no 3D world, exhibits are buttons beside the phone, QI sits at the top centre with moods
+if (PRESENT) document.body.classList.add('present');
 Object.assign(T.en, { llmOn: 'AI answers are on. Ask me anything about what you see.', chipMore: 'Tell me more', chipMade: 'Who made it, and why?', chipEasy: 'Explain it simply', thinking: 'Thinking…', detailTitle: 'Dex entry', laterOk: 'Okay. Ask me anytime you are curious.', alreadyDex: 'Already in your Dex', facilityMsg: "I don't know exactly where facilities such as restrooms or cafés are. Please check the information desk or the floor map.", stopTalk: 'Stop', stopped: 'Paused. Ask me anything about this piece.', 
   heroTitle: 'Explore\nfreely', heroSub: "Linger on anything that catches your eye.\nI'll speak up first if you look for a while.", chipToday: 'What should I see today?', chipLang: 'English · 한국어', chipVoice: 'Ask by voice',
   todayReply: "Start wherever you like. Stay in front of a piece for a few seconds and I'll tell you its story.", stListening: 'Listening', stLooking: 'Looking at an artifact', stSpeaking: 'Speaking', stExplain: (n, m) => `Telling the story · ${n}/${m}`, stQuiz: 'Quiz time', stPuzzle: 'Puzzle time',
@@ -1816,6 +1878,7 @@ function renderStatus() {
   phone.dataset.started = S.started ? '1' : '0'; let s = '';
   if (S.started) { if (S.quiz && !S.quiz.done) s = t('stQuiz'); else if (S.puz && !S.puz.over) s = t('stPuzzle'); else if (vizLive()) s = t('stExplain')(Math.max(1, S.viz.i), S.viz.n); else if (S.chat && !S.chat.finished) s = t('stExplain')(Math.min(S.chat.idx + 1, S.chat.total), S.chat.total);
     else if (S.speaking) s = t('stSpeaking'); else if (['observe', 'signal', 'guide', 'question'].includes(S.state)) s = t('stLooking'); else s = t('stListening'); }
+  if (PRESENT && S.started) { const md = phone.dataset.mood; if (md === 'notice') s = t('stLooking'); else if (md === 'think') s = t('thinking'); else if (md === 'yawn') s = t('stYawn'); else if (md === 'sleep') s = t('stSleep'); }
   if (s && S.camOn) s += ' · ' + ({ en: 'Camera on', ko: '카메라 켜짐', ja: 'カメラ オン', zh: '摄像头已开' }[S.set.lang] || 'Camera on');
   const e = $('#hstat'); if (e && e.textContent !== s) e.textContent = s;
   const c = S.chat; if (c && c.bar && c.bar.isConnected) { const lines = (ART[c.id].story[S.set.lang] || ART[c.id].story.en).length; let frac = c.finished ? 1 : (c.idx + (c.cur ? Math.min(1, (performance.now() - c.cur.start) / Math.max(1, c.cur.est)) : 0)) / lines; c.bar.querySelector('.bar i').style.width = Math.min(100, frac * 100) + '%'; }
@@ -2212,9 +2275,11 @@ function exDivider(id) { const e = exhOf(id), ic = iconImg(id); addMsg('chdiv', 
 function openPush(from, to) {   // tapping the banner: why they belong together + where it is + way-finding dots
   const e = exhOf(to); if (!e) return; closeSheets(); setView('agent'); vizHalt(); stopSpeak(); exDivider(to);
   const W = window.WORLD_API && WORLD_API.where ? WORLD_API.where(to) : null; let msg = L(relWhy(from, to)) || '';
+  if (!W && PRESENT && ROOMNO[e.nation]) msg += ' ' + t('whereRoom')(t('nations')[e.nation] || '', ROOMNO[e.nation]);
   if (W) msg += ' ' + t('whereTxt')(Object.assign({}, W, { side: t('sides')[W.side] || W.side }), t('nations')[W.key] || '');
   addMsg('qa', msg); speak(msg, null, voiceOf(to));
   const items = []; if (W && WORLD_API.guideTo) { items.push([t('pushGuide'), () => { WORLD_API.guideTo(to); addMsg('qa', t('guideOn')); speak(t('guideOn')); }]); items.push([t('pushGo'), () => { stopSpeak(); WORLD_API.guideTo(null); WORLD_API.goTo(to); }]); }
+  if (!W && PRESENT) items.push([t('pushGo'), () => { stopSpeak(); simGo(to); }]);
   items.push([t('pushLater'), () => { addMsg('qa', t('pushOk')); speak(t('pushOk')); }]); chipRow(items);
 }
 $('#qpush .qp').onclick = e => { e.stopPropagation(); unlockAudio(); const P = $('#qpush'); hidePush(); openPush(P._from, P._to); };
@@ -2268,6 +2333,65 @@ $('#btn-dex').onclick = e => { e.stopPropagation(); openDex(); }; $('#dex-back')
 $('#det-talk').onclick = () => talkAbout(S.detailId); $('#btn-taste').onclick = () => { closeSheets(); showCard(); };
 $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
+
+/* ===== 2026-12-14b: presentation page (present.html → index.html?world=0&present=1). The 3D world and VR are untouched. ===== */
+Object.assign(T.en, { stYawn: 'Yawn~', stSleep: 'Dozing…', wakeUp: "Oops, I dozed off! Stand by a piece you're curious about.", whereRoom: (nat, room) => `It's in the ${nat} room (${room}).` });
+Object.assign(T.ko, { stYawn: '하아암~', stSleep: '꾸벅꾸벅 조는 중…', wakeUp: '앗, 깜빡 졸았어요! 궁금한 유물 앞에 서 보세요.', whereRoom: (nat, room) => `${nat}실(${room})에 있어요.` });
+Object.assign(T.ja, { stYawn: 'ふあぁ〜', stSleep: 'うとうと…', wakeUp: 'あっ、うとうとしちゃいました！気になる展示の前に立ってみてください。', whereRoom: (nat, room) => `${nat}の展示室（${room}）にあります。` });
+Object.assign(T.zh, { stYawn: '哈欠~', stSleep: '打瞌睡中…', wakeUp: '哎呀，我打了个盹！到感兴趣的展品前站一站吧。', whereRoom: (nat, room) => `在${nat}展厅（${room}）。` });
+const ROOMNO = { gogu: '105', baek: '106', gaya: '107', silla: '108–110' };
+const SIM_IDS = ['g_stele', 'g_shoes', 'gogu', 'b_sheep', 'baek', 'gaya', 's_horseman', 's_shoes', 'silla'];
+const SIM_STAY = Math.max(0, Math.min(10, +(new URLSearchParams(location.search).get('stay') || 2)));   // seconds the visitor "stays" before QI notices (real app: 5 s; shortened for the stage, ?stay=5 to match)
+const SIM = { here: null, timer: 0, raf: 0 };
+const KO_NAT = { gogu: '고구려', baek: '백제', gaya: '가야', silla: '신라' };
+function simItem(id, rec) {
+  const e = exhOf(id); if (!e) return null; const b = mk('button', 'sp-it'); b.type = 'button'; b.dataset.id = id; const ic = iconImg(id) || dexImg(id);
+  b.innerHTML = `${ic ? `<img src="${ic}" alt="">` : ''}<span><b></b><small></small></span>${rec ? '<em class="rec">추천</em>' : ''}`;
+  b.querySelector('b').textContent = (e.name && (e.name.ko || L(e.name))) || id; b.querySelector('small').textContent = `${KO_NAT[e.nation] || ''}실 · ${ROOMNO[e.nation] || ''}`;
+  b.onclick = ev => { ev.stopPropagation(); unlockAudio(); simGo(id); }; return b;
+}
+function renderSimPanel() { const box = $('#sp-list'); if (!box) return; box.innerHTML = ''; SIM_IDS.forEach(id => { const b = simItem(id); if (b) box.appendChild(b); }); }
+function simLabel(b, txt) { const sm = b && b.querySelector('small'); if (sm) { const e = exhOf(b.dataset.id); sm.textContent = txt || `${KO_NAT[e.nation] || ''}실 · ${ROOMNO[e.nation] || ''}`; } }
+function simLeave() { clearTimeout(SIM.timer); cancelAnimationFrame(SIM.raf); $$('#sp-list .sp-it').forEach(b => { b.classList.remove('here'); b.style.setProperty('--sp', 0); simLabel(b); }); SIM.here = null; const l = $('#sp-leave'); if (l) l.disabled = true; }
+function simGo(id) {   // "the visitor is now standing near this piece": a short stay bar, then the same flow as the 3D world (vibrate → question)
+  if (!exhOf(id)) return; simLeave(); let b = $(`#sp-list .sp-it[data-id="${id}"]`);
+  if (!b) { b = simItem(id, true); if (!b) return; $('#sp-list').appendChild(b); }
+  b.classList.add('here'); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); SIM.here = id; $('#sp-leave').disabled = false; simLabel(b, '머무는 중…');
+  const t0 = performance.now(), dur = SIM_STAY * 1000;
+  const step = () => { const k = dur ? Math.min(1, (performance.now() - t0) / dur) : 1; b.style.setProperty('--sp', k); if (k < 1) SIM.raf = requestAnimationFrame(step); };
+  step(); SIM.timer = setTimeout(() => { b.style.setProperty('--sp', 0); simLabel(b, '지금 여기 서 있어요'); simFire(id); }, dur);
+}
+function simFire(id) {
+  if (!S.started) startFree({ silent: true }); closeSheets(); hidePush(); setView('agent'); qiMoodPoke(); S.noticeAt = performance.now();
+  qiIntroduce(id); log('presentation: visitor stays near ' + id);
+}
+/* QI's mood at the top of the chat: explaining / talking / thinking / noticing / listening, and when nothing happens: idle → yawn → doze */
+let qiMoodLast = performance.now();
+function qiMoodPoke() { qiMoodLast = performance.now(); }
+(function qiMood() {
+  if (!PRESENT) return; renderSimPanel(); $('#sp-leave').onclick = e => { e.stopPropagation(); simLeave(); };
+  const tav = $('#v-agent .tav'); if (!tav) return;
+  const fx = mk('div', 'qi-fx', '<div class="fx-hold"><img alt=""></div><div class="fx-wave"><i></i><i></i></div><div class="fx-dots"><i></i><i></i><i></i></div><div class="fx-bang">!</div><div class="fx-zz"><i>Z</i><i>z</i><i>z</i></div><div class="fx-yawn">하아암</div>');
+  tav.appendChild(fx); const hold = fx.querySelector('.fx-hold img');
+  ['pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, qiMoodPoke, true));
+  let yawnUntil = 0, nextYawn = 0;
+  const tick = () => {
+    const now = performance.now(); let m = '';
+    if (recOn) m = 'listen'; else if (now - (S.noticeAt || -1e9) < 2400) m = 'notice'; else if ($('#msgs .msg.typing')) m = 'think'; else if (vizLive()) m = 'explain'; else if (S.speaking) m = 'talk';
+    if (m) { qiMoodLast = now; yawnUntil = 0; }
+    else { const idle = now - qiMoodLast; if (idle < 14000) nextYawn = 0;
+      if (idle > 45000) m = 'sleep';
+      else if (now < yawnUntil) m = 'yawn';
+      else if (idle > 14000 && now >= nextYawn) { yawnUntil = now + 2700; nextYawn = now + 16000 + Math.random() * 3000; m = 'yawn'; }
+      else m = 'idle'; }
+    if (m === 'explain' && S.viz && S.viz.id) { const src = iconImg(S.viz.id) || dexImg(S.viz.id) || ''; if (src && hold.getAttribute('src') !== src) hold.src = src; }
+    if (phone.dataset.mood !== m) phone.dataset.mood = m;
+  };
+  tick(); setInterval(tick, 200);
+  tav.title = 'QI'; tav.addEventListener('click', e => { e.stopPropagation(); unlockAudio();
+    if (phone.dataset.mood === 'sleep') { qiMoodPoke(); S.noticeAt = performance.now(); const m = t('wakeUp'); addMsg('qa', m); speak(m); return; }
+    tav.classList.remove('hop'); void tav.offsetWidth; tav.classList.add('hop'); play('soft', .5); setTimeout(() => tav.classList.remove('hop'), 600); });
+})();
 startFree({ silent: true });   // 2026-12-06: QI starts with "안녕하세요, 큐아이예요." the moment the app opens (no Start button needed)
 
 </script>
