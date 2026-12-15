@@ -222,3 +222,7 @@
 #jask .ja-lead svg, #msgs .card-nudge .lead svg { animation:jIcoBuzz .7s ease-in-out 2; transform-origin:50% 50%; }
 @keyframes jIcoBuzz { 0%,100% { rotate:0deg; } 10%,30%,50% { rotate:-16deg; } 20%,40%,60% { rotate:16deg; } 70% { rotate:0deg; } }
 @media (prefers-reduced-motion:reduce) { #phone.jbuzz, #jask .ja-lead svg, #msgs .card-nudge .lead svg, .jw-route, .jw-pulse { animation:none !important; } }
+
+/* 12-15 (user): Dex opened from a chat card gets a '<' back to the chat; the two card buttons stay on one line */
+#phone.jon.dexchat #dex-back { display:inline-flex !important; }
+body.present .acts-dex .b48 { flex:1 1 auto; min-width:0; white-space:nowrap; padding-left:16px; padding-right:16px; }

@@ -414,7 +414,7 @@ askS.onclick = e => {
     if (J.started && left().some(x => x !== id)) { panel.hidden = true; J.page = 'home'; setView('agent'); syncNav(); addMsg('me', t('noN')); addMsg('qa', m); afterNo(id, m); return; }
     speak(m); render(); return;
   }
-  if (a === 'ja-yes') { stopSpeak(); askSheet(id, 'len'); speak(t('lenQ')); return; }
+  if (a === 'ja-yes') { stopSpeak(); askSheet(id, 'len'); return; }   // 12-15 (user): the length title is not read out
   if (a.startsWith('ja-len:')) startStory(id, a.split(':')[1]);
 };
 function langSheet() {
@@ -435,7 +435,7 @@ panel.onclick = e => {
   if (a === 'lang') return langSheet();
   if (a === 'settings') return $('#btn-settings')?.click();
   if (a === 'view') return go('view', v);
-  if (a === 'listen') { J.current = v; askSheet(v, 'len'); return speak(t('lenQ')); }
+  if (a === 'listen') { J.current = v; stopSpeak(); askSheet(v, 'len'); return; }
   if (a === 'swap') { const old = left()[0], other = pool().find(x => !J.route.includes(x)); if (other && old) J.route[J.route.indexOf(old)] = other; J.route = J.seen.concat(byRoom(left())); return render(); }
   if (a === 'short') { const n = capFor(); J.route = J.seen.concat(left().slice(0, n)); J.shortAsked = true; render(); return say(jt('shortDone')(J.route.length - J.seen.length)); }
   if (a === 'keep') { J.shortAsked = true; J.keep = true; return render(); }

@@ -1153,7 +1153,9 @@ function _renderVoiceCheck() {
 }
 function fillVoiceSelect() { /* voices are fixed per nation: nothing to pick */ }
 const sentSplit = txt => (txt.match(/[^.!?。！？]+[.!?。！？]*/g) || [txt]).map(s => s.trim()).filter(Boolean);
-const speechEst = txt => Math.max(1400, txt.length * ({ en: 62, ko: 105, ja: 120, zh: 135 }[S.set.lang] || 90));
+const speechEst = txt => Math.max(1200, txt.length * ({ en: 62, ko: 105, ja: 120, zh: 135 }[S.set.lang] || 90) / (oneVoice() ? VOICE_RATE : 1));
+const VOICE_RATE = 1.2;   // 12-15 (user): presentation page plays QI's voice 1.2x faster (pitch kept)
+const fastAu = au => { if (oneVoice()) { au.defaultPlaybackRate = VOICE_RATE; au.playbackRate = VOICE_RATE; au.preservesPitch = true; } return au; };
 /* On-device English voice: Supertonic 3 (Supertone Inc., BigScience OpenRAIL-M), weights fetched by the browser from Hugging Face and cached.
    Runs in tts-worker.js so the 3D/WebXR frame loop is never blocked. English, Korean and Japanese (one shared voice); any failure falls back to the old path (ElevenLabs → browser voices).
    URL flags: ?tts=off (disable) · ?tts=wasm (skip WebGPU) · ?tts=now (start loading immediately). Notice + license: Settings → voice check, licenses/, THIRD_PARTY_NOTICES.md */
@@ -1174,7 +1176,7 @@ const localNote = () => { const s = { idle: 'queued', loading: 'downloading ' + 
 function localInit() {
   if (LOCAL.st !== 'idle' || LOCAL_FLAG === 'off' || !window.Worker) { if (LOCAL.st === 'idle') { LOCAL.st = 'off'; renderVoiceCheck(); } return; }
   LOCAL.st = 'loading'; const sizes = {}; renderVoiceCheck(); localSay('loading');
-  try { LOCAL.w = new Worker('./tts-worker.js', { type: 'module' }); } catch (e) { LOCAL.st = 'failed'; LOCAL.err = 'no module worker'; renderVoiceCheck(); return; }
+  try { LOCAL.w = new Worker('./tts-worker.js?v=20261215b', { type: 'module' }); } catch (e) { LOCAL.st = 'failed'; LOCAL.err = 'no module worker'; renderVoiceCheck(); return; }
   LOCAL.w.onerror = e => { if (LOCAL.st === 'loading') { LOCAL.st = 'failed'; LOCAL.err = 'worker error'; log('local TTS worker error: ' + (e.message || '')); renderVoiceCheck(); localSay('failed'); } };
   LOCAL.w.onmessage = e => {
     const m = e.data;
@@ -1203,6 +1205,7 @@ function clipHash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { 
 /* speak text; calls onend when done. Falls back to a reading-speed timer when speech is off / unavailable. */
 function speak(text, onend, prof) {
   prof = prof || QIVOICE; if (document.body.classList.contains('present')) prof = QIVOICE;   // presentation page: QI is the one speaking, so always QI's natural voice — the per-kingdom fallback profiles bend the pitch a lot (2026-12-14c)
+  if (LOCAL.pre && LOCAL.pre.text !== text) dropPre();
   const myId = ++sp.id; stopSpeakRaw(); sp.paused = false; S.speaking = true; S.idleTalk = false; phone.dataset.speak = '1'; if (recOn) stopListen();
   let browserOnce = false;
   const finish = () => { if (sp.id !== myId) return; S.speaking = false; phone.dataset.speak = '0'; sp.fbCb = null; sp.audio = null; onend && onend(); if (S.voiceMode) setTimeout(startListen, 320); };
@@ -1234,23 +1237,24 @@ function speak(text, onend, prof) {
     setTimeout(() => { if (sp.id === myId) next(); }, 60);   // small delay after cancel() avoids Chrome dropping the first utterance
   };
   if (HELLO_CLIP.on() && text === HELLO_CLIP.text()) {   // recorded hello: instant, same voice as the rest
-    const au = HELLO_CLIP.el(); sp.audio = au; try { au.currentTime = 0; } catch (e) {}
+    const au = fastAu(HELLO_CLIP.el()); sp.audio = au; try { au.currentTime = 0; } catch (e) {}
     au.onended = finish; au.onerror = () => { if (sp.id === myId) browser(); };
     au.play().then(() => log('hello played (recorded new voice)')).catch(() => { if (sp.id === myId) browser(); }); return;
   }
   if (oneVoice() && S.set.sound && S.set.lang === 'ko' && QI_CLIPS.has(clipHash(text))) {   // pre-recorded line: instant, even before the voice model is ready
-    const au = new Audio('assets/voice/p/' + clipHash(text) + '.m4a?v=' + QI_BUILD); sp.audio = au; let gone = false;
+    const au = fastAu(new Audio('assets/voice/p/' + clipHash(text) + '.m4a?v=' + QI_BUILD)); sp.audio = au; let gone = false;
     const live = () => { if (gone || sp.id !== myId) return; gone = true; QI_CLIPS.delete(clipHash(text)); speak(text, onend, prof); };   // missing file / blocked: say it live instead
     au.onended = finish; au.onerror = live; au.play().catch(live); return;
   }
   // en/ko/ja + on-device voice ready: synthesize sentence by sentence in the worker and play each as it arrives
   if (S.set.sound && LOCAL_LANGS.includes(S.set.lang) && LOCAL.st === 'ready' && LOCAL.w) {
-    const rid = ++LOCAL.rid, q = []; let playing = false, finished = false, played = 0, failed = false, audioSec = 0;
+    const pre = LOCAL.pre && LOCAL.pre.text === text && LOCAL.pre.lang === S.set.lang ? LOCAL.pre : null; LOCAL.pre = null;   // the next narration paragraph may already be synthesized
+    const rid = pre ? pre.rid : ++LOCAL.rid, q = []; let playing = false, finished = false, played = 0, failed = false, audioSec = 0;
     const bail = () => { if (failed) return; failed = true; delete LOCAL.h[rid]; if (sp.id === myId) { if (played) finish(); else browser(); } };
     const pump = () => {
       if (sp.id !== myId || playing || failed) return;
       const url = q.shift(); if (!url) { if (finished) { delete LOCAL.h[rid]; finish(); } return; }
-      playing = true; played++; const au = new Audio(url); sp.audio = au;
+      playing = true; played++; const au = fastAu(new Audio(url)); sp.audio = au;
       const next = () => { URL.revokeObjectURL(url); playing = false; pump(); };
       au.onended = next; au.onerror = next; au.play().catch(() => { URL.revokeObjectURL(url); playing = false; bail(); });
     };
@@ -1260,6 +1264,7 @@ function speak(text, onend, prof) {
       done: () => { finished = true; LOCAL.rtf = audioSec ? (performance.now() - t0) / 1000 / audioSec : 0; pump(); },
       error: m => { log('local TTS error: ' + m.message); bail(); },
     };
+    if (pre) { LOCAL.w.postMessage({ type: 'adopt', id: rid }); log('voice: prefetched paragraph (' + pre.q.length + ' parts ready)'); pre.q.splice(0).forEach(m => LOCAL.h[rid].chunk(m)); if (pre.done) LOCAL.h[rid].done(); return; }
     LOCAL.w.postMessage({ type: 'speak', id: rid, text, voice: LOCAL_VOICE, lang: S.set.lang });   // denoising steps are chosen in the worker (5 on WebGPU, 3 on CPU, lower if it can't keep up)
     return;
   }
@@ -1278,8 +1283,16 @@ function speak(text, onend, prof) {
   }
   browser();
 }
-function stopSpeakRaw() { try { if (LOCAL.w && LOCAL.st === 'ready') { LOCAL.w.postMessage({ type: 'cancel' }); LOCAL.h = {}; } } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} try { if (sp.audio) { sp.audio.pause(); sp.audio = null; } } catch (e) {} sp.fbCb = null; }
-function stopSpeak() { sp.id++; stopSpeakRaw(); S.speaking = false; phone.dataset.speak = '0'; }
+function stopSpeakRaw() { try { if (LOCAL.w && LOCAL.st === 'ready') { LOCAL.w.postMessage({ type: 'cancel' }); const keep = LOCAL.pre && LOCAL.h[LOCAL.pre.rid]; LOCAL.h = {}; if (keep) LOCAL.h[LOCAL.pre.rid] = keep; } } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} try { if (sp.audio) { sp.audio.pause(); sp.audio = null; } } catch (e) {} sp.fbCb = null; }
+/* 12-15: synthesize the next narration paragraph while the current one plays, so there is no silent gap between paragraphs (worker 'pre' track) */
+function prefetchSpeech(text) {
+  if (!text || !(S.set.sound && LOCAL_LANGS.includes(S.set.lang) && LOCAL.st === 'ready' && LOCAL.w)) return; dropPre();
+  const rid = ++LOCAL.rid, pre = LOCAL.pre = { text, lang: S.set.lang, rid, q: [], done: false };
+  LOCAL.h[rid] = { chunk: m => pre.q.push(m), done: () => { pre.done = true; }, error: () => { if (LOCAL.pre === pre) dropPre(); } };
+  LOCAL.w.postMessage({ type: 'speak', pre: true, id: rid, text, voice: LOCAL_VOICE, lang: S.set.lang });
+}
+function dropPre() { const p = LOCAL.pre; if (!p) return; LOCAL.pre = null; delete LOCAL.h[p.rid]; try { LOCAL.w && LOCAL.w.postMessage({ type: 'cancelPre' }); } catch (e) {} }
+function stopSpeak() { sp.id++; dropPre(); stopSpeakRaw(); S.speaking = false; phone.dataset.speak = '0'; }
 function pauseSpeak(p) { sp.paused = p; try { if (sp.audio) { p ? sp.audio.pause() : sp.audio.play(); } else if (window.speechSynthesis) { p ? speechSynthesis.pause() : speechSynthesis.resume(); } } catch (e) {} }
 
 /* ------------------------------------------------------------------ language */
@@ -2079,14 +2092,14 @@ function awardDex(id) {
   p.date = new Date().toLocaleDateString(S.set.lang === 'en' ? 'en-US' : S.set.lang, { month: 'short', day: 'numeric' }); p.pts = pts; if (a) S.done.add(id); save(); if (a) { renderCourse(); renderTime(); } play('ok', 1); haptic([30, 40, 30], .3);
   const msg = pcount(id) >= 3 ? t('pieceDone') : t('dexGot'); addMsg('qa', msg); speak(msg, null, voiceOf(id)); const im = dexImg(id), c = mk('div', 'tcard card-get');
   c.innerHTML = `<em>${esc(t('dexGot'))}</em><div class="art${iconImg(id) ? ' ic' : ''}">${iconImg(id) ? icoTag(id) : im ? `<img src="${im}" alt="">` : ''}</div><div><small>No. ${String(no).padStart(3, '0')} · ${esc(t('nations')[a ? id : e.nation])}</small><h3>${esc(dexName(id))}</h3><p>${esc(a ? t('types')[id] : t('nations')[e.nation])}</p></div>`;
-  const row = mk('div', 'acts'); row.style.width = '100%'; row.appendChild(mkBtn(t('viewDex'), 'primary', () => openDex())); row.appendChild(mkBtn(t('keepTalking'), 'weak', () => { row.remove(); if (a) askChips(id, false); else if (llmOn()) { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); } })); c.appendChild(row); put(c);
+  const row = mk('div', 'acts'); row.style.width = '100%'; row.classList.add('acts-dex'); row.appendChild(mkBtn(t('viewDex'), 'primary', () => openDex(true))); row.appendChild(mkBtn(t('keepTalking'), 'weak', () => { row.remove(); if (a) askChips(id, false); else if (llmOn()) { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); } })); c.appendChild(row); put(c);
   const art = c.querySelector('.art'); if (art) setTimeout(() => sparkle(art, 14), 380);   // the piece pops in with a sparkle (living Dex, 2026-12-14)
 }
 
 function showCollected(id) {
   const a = ART[id], e = EXHMAP[id], no = a ? a.no : dexIds().indexOf(id) + 1, im = dexImg(id), c = mk('div', 'tcard card-get');
   c.innerHTML = `<em>${esc(t('alreadyDex'))}</em><div class="art${iconImg(id) ? ' ic' : ''}">${iconImg(id) ? icoTag(id) : im ? `<img src="${im}" alt="">` : ''}</div><div><small>No. ${String(no).padStart(3, '0')} · ${esc(t('nations')[a ? id : e.nation])}</small><h3>${esc(dexName(id))}</h3><p>${esc(a ? t('types')[id] : t('nations')[e.nation])}</p></div>`;
-  const row = mk('div', 'acts'); row.style.width = '100%'; row.appendChild(mkBtn(t('viewDex'), 'primary', () => openDex())); row.appendChild(mkBtn(t('keepTalking'), 'weak', () => { row.remove(); if (a) askChips(id, false); else if (llmOn()) { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); } })); c.appendChild(row); put(c);
+  const row = mk('div', 'acts'); row.style.width = '100%'; row.classList.add('acts-dex'); row.appendChild(mkBtn(t('viewDex'), 'primary', () => openDex(true))); row.appendChild(mkBtn(t('keepTalking'), 'weak', () => { row.remove(); if (a) askChips(id, false); else if (llmOn()) { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); } })); c.appendChild(row); put(c);
 }
 /* ---- questions ---- */
 function userAsk(text, forced, noEcho, idOverride) {
@@ -2179,7 +2192,7 @@ function drawQuiz() {
   c.innerHTML = `${im ? `<img class="qimg" src="${im}" alt="">` : ''}<div class="qh"><em>${esc(t('qLabel')(z.i + 1))}</em><span>${z.i + 1} / ${n}</span></div><h3>${esc(L(q.q))}</h3><div class="opts"></div><div class="fbk"></div>`;
   const box = c.querySelector('.opts'), cta = mkBtn(t('check'), 'primary block', () => {
     if (z.checked) { z.i++; z.i >= n ? endQuiz() : drawQuiz(); return; } z.checked = true; const ok = z.sel === q.a; if (ok) z.right++;
-    box.querySelectorAll('.opt').forEach((x, j) => { x.classList.remove('sel'); if (j === q.a) x.classList.add('ok'); else if (j === z.sel) x.classList.add('bad'); }); c.querySelector('.fbk').textContent = ok ? t('right') : t('wrong'); play(ok ? 'ok' : 'no', 1); cta.textContent = z.i + 1 >= n ? t('seeResult') : t('next'); }); cta.disabled = true;
+    box.querySelectorAll('.opt').forEach((x, j) => { x.classList.remove('sel'); if (j === q.a) x.classList.add('ok'); else if (j === z.sel) x.classList.add('bad'); }); c.querySelector('.fbk').textContent = ok ? '' : t('wrong');   /* 12-15 (user): the green option already says 'right' */ play(ok ? 'ok' : 'no', 1); cta.textContent = z.i + 1 >= n ? t('seeResult') : t('next'); }); cta.disabled = true;
   (q.o[S.set.lang] || q.o.en).forEach((txt, k) => { const b = mk('button', 'opt'); b.innerHTML = `<i>${'ABCD'[k]}</i><span></span>`; b.querySelector('span').textContent = txt; b.onclick = () => { if (z.checked) return; z.sel = k; box.querySelectorAll('.opt').forEach((x, j) => x.classList.toggle('sel', j === k)); cta.disabled = false; }; box.appendChild(b); });
   c.appendChild(cta); const m = $('#msgs'); requestAnimationFrame(() => { m.scrollTop = m.scrollHeight; });
 }
@@ -2252,7 +2265,7 @@ function askLength(id) {
   [['short', 'lenShort', 'lenShortSub', ICON_BOLT], ['long', 'lenLong', 'lenLongSub', ICON_BOOK]].forEach(([k, a, b, ic]) => {
     const o = mk('button', 'lenopt' + (S.lenPref === k ? ' last' : '')); o.innerHTML = `<i>${ic}</i><span><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span>${ICON_CHEV}`;
     o.onclick = ev => { ev.stopPropagation(); unlockAudio(); c.remove(); stopSpeak(); S.lenPref = k; try { localStorage.setItem('qi_len', k); } catch (x) {} addMsg('me', t(a)); explainFree(id, k); }; box.appendChild(o); });
-  c.appendChild(box); put(c); speak(t('lenQ'), null, voiceOf(id));
+  c.appendChild(box); put(c);   // 12-15 (user): the title is just a label now - QI does not read it out
 }
 async function explainFree(id, mode) {
   mode = mode === 'short' ? 'short' : 'long'; const e = exhOf(id); if (!e) return; S.focus = id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; let lines = null;
@@ -2305,9 +2318,8 @@ function vizCard(id, lines, mode) {
     : `<div class="vscene vs-3d"><img src="${ic}" alt="" draggable="false"></div>`;
   c.innerHTML = `<div class="vstage"><div class="vbars">${lines.map(() => '<i><s></s></i>').join('')}</div><span class="vtag"></span>${kinds.map(scene).join('')}</div>`
     + `<div class="vbody"><div class="vhead"><b>${esc(t('nations')[e.nation] || '')}</b><span class="vnm">${esc(L(e.name))}</span><span class="vlen">${esc(t(mode === 'short' ? 'lenTagS' : 'lenTagL'))}</span></div><p class="vsub"></p>`
-    + `<div class="vfoot"><button type="button" class="vtx">${esc(t('vzText'))}</button><button type="button" class="vre">${esc(t('vzAgain'))}</button></div><p class="vfull"></p></div>`;
+    + `<div class="vfoot"><button type="button" class="vre">${esc(t('vzAgain'))}</button></div><p class="vfull"></p></div>`;
   c.querySelector('.vfull').textContent = lines.join('\n\n');
-  c.querySelector('.vtx').onclick = ev => { ev.stopPropagation(); const o = c.classList.toggle('open'); ev.currentTarget.textContent = t(o ? 'vzTextOff' : 'vzText'); };
   c.querySelector('.vre').onclick = ev => { ev.stopPropagation(); unlockAudio(); replayViz(c); };
   return c;
 }
@@ -2326,7 +2338,7 @@ function narrateViz(id, lines, mode, tok, done, reuse) {   // one subtitle + voi
   const c = reuse || put(vizCard(id, lines, mode)), nm = EXHMAP[id] ? L(EXHMAP[id].name) : ''; let i = 0;
   S.viz = { on: true, id, i: 0, n: lines.length, card: c, sid: -1 };
   const next = () => { if (S.introTok !== tok || !c.isConnected) return vizEnd(c, true); if (i >= lines.length) { vizEnd(c, false); return done && done(); }
-    const txt = lines[i]; vizShow(c, i, txt); i++; S.viz.i = i; speak(i === 1 && nm ? nm + '. ' + txt : txt, () => setTimeout(next, 350), voiceOf(id)); S.viz.sid = sp.id; };
+    const txt = lines[i]; vizShow(c, i, txt); i++; S.viz.i = i; speak(i === 1 && nm ? nm + '. ' + txt : txt, () => setTimeout(next, 120), voiceOf(id)); S.viz.sid = sp.id; prefetchSpeech(lines[i]); };   // 12-15: shorter pause + next paragraph prepared in advance
   next();
 }
 function vizEnd(c, stopped) { if (!c) return; c.classList.add('done'); if (stopped) c.classList.add('paused'); else c.querySelectorAll('.vbars i').forEach(b => { b.className = 'done'; }); if (S.viz && S.viz.card === c) S.viz.on = false; }
@@ -2414,7 +2426,7 @@ const MOTION = { s_boat: 'rock', b_sheep: 'rock', g_shoes: 'hop', s_shoes: 'hop'
 const GOLD = new Set(['g_crown1', 'g_crown2', 'b_crownorn', 'b_cap', 'b_beads', 'b_flower', 's_capcrown', 's_earring', 's_belt', 'silla', 'g_shoes', 's_shoes', 'g_yeonga', 'absent']);
 const motionOf = id => MOTION[id] || 'sway';
 function sparkle(host, n) { for (let k = 0; k < n; k++) { const s = mk('i', 'spk'), a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 70; s.style.cssText = `--x:${44 + Math.random() * 12}%;--y:${38 + Math.random() * 14}%;--tx:${(Math.cos(a) * d).toFixed(0)}px;--ty:${(Math.sin(a) * d).toFixed(0)}px;--dl:${(Math.random() * .18).toFixed(2)}s`; host.appendChild(s); setTimeout(() => s.remove(), 1300); } }
-function openDex() { closeSheets(); hidePush(); setView('dex'); renderDex(); }
+function openDex(fromChat) { closeSheets(); hidePush(); phone.classList.toggle('dexchat', fromChat === true); setView('dex'); renderDex(); }   // fromChat: opened from a chat card → show '<' back to the chat (12-15)
 function renderDex() {
   const ids = dexIds(), got = ids.filter(dexGot).length; $('#dex-count').textContent = t('dexCount')(got, ids.length); $('#dex-bar').style.width = Math.max(2, got / ids.length * 100) + '%';
   const f = $('#dex-filters'); f.innerHTML = ''; FILTERS.forEach(([k]) => { const b = mk('button', 'chipx' + (S.dexFilter === k ? ' on' : '')); b.textContent = k === 'all' ? t('all') : t('nations')[k]; b.onclick = () => { S.dexFilter = k; renderDex(); }; f.appendChild(b); });
@@ -2448,7 +2460,7 @@ function talkAbout(id) {
 
 /* ---- wiring ---- */
 $('#btn-start').onclick = e => { e.stopPropagation(); startFree(); };
-$('#btn-dex').onclick = e => { e.stopPropagation(); openDex(); }; $('#dex-back').onclick = () => { setView('agent'); window.journeyBack?.(); }; $('#det-back').onclick = () => { setView('dex'); renderDex(); };
+$('#btn-dex').onclick = e => { e.stopPropagation(); openDex(); }; $('#dex-back').onclick = () => { phone.classList.remove('dexchat'); setView('agent'); window.journeyBack?.(); }; $('#det-back').onclick = () => { setView('dex'); renderDex(); };
 $('#det-talk').onclick = () => talkAbout(S.detailId); $('#btn-taste').onclick = () => { closeSheets(); showCard(); };
 $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
@@ -2521,6 +2533,7 @@ function qiMoodPoke() { qiMoodLast = performance.now(); }
     tav.classList.remove('hop'); void tav.offsetWidth; tav.classList.add('hop'); play('soft', .5); setTimeout(() => tav.classList.remove('hop'), 600); });
 })();
 /* ---- UX writing pass (2026-12-14h, user: "no AI feel — kind, and asking like a real curator would"). Korean only; the other languages keep their text. ---- */
+function koN(n) { return ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][n] || String(n); }   // Korean native counts ('세 문제')
 Object.assign(T.ko, {
   exploreFree: '편하게 둘러보세요. 마음에 드는 유물 앞에 잠깐 서 계시면 제가 먼저 말씀드릴게요.', ph: '궁금한 걸 물어보세요',
   hiReply: '안녕하세요, 국립중앙박물관 도슨트 큐아이예요. 걷다가 궁금한 유물이 보이면 편하게 물어보세요.',
@@ -2533,11 +2546,11 @@ Object.assign(T.ko, {
   laterOk: '네, 편하게 둘러보시고 궁금한 점이 생기면 언제든지 질문해 주세요.', alreadyDex: '이미 도감에 있는 유물이에요', stopped: '잠시 멈출게요. 궁금한 점이 있으면 편하게 물어보세요.',
   facilityMsg: '화장실이나 식당 위치는 제가 정확히 알지 못해요. 안내 데스크나 층별 안내도에서 확인해 주세요.',
   todayReply: '마음 가는 곳부터 천천히 보세요. 유물 가까이 잠깐 머무르시면 휴대폰이 살짝 떨리고, 제가 먼저 여쭤볼게요.',
-  piecesNote: '듣기·질문·퀴즈·퍼즐 중 세 가지를 하시거나, 퀴즈와 퍼즐을 모두 푸시면 도감에 담겨요.', stSpeaking: '이야기하는 중', gotPiece: n => `조각 하나를 모았어요 · ${n} / 3`, pieceDone: '조각 3개를 다 모으셨어요.', dexGot: '도감에 담겼어요',
-  keepTalking: '이야기 더 나누기', chipAskGo: '더 물어보기', quizLead: '방금 들으신 이야기로 문제를 내 볼게요.', quizGood: (r, n) => `${n}문제 중 ${r}문제 맞히셨어요.`,
+  piecesNote: '듣기·질문·퀴즈·퍼즐 중 세 가지를 하시거나, 퀴즈와 퍼즐을 모두 푸시면 도감에 담겨요.', stSpeaking: '이야기하는 중', gotPiece: n => `조각 하나를 모았어요 · ${n} / 3`, pieceDone: '조각 세 개를 다 모으셨어요.', dexGot: '도감에 담겼어요',
+  keepTalking: '이야기 더 나누기', chipAskGo: '더 물어보기', quizLead: '방금 들으신 이야기로 문제를 내 볼게요.', quizGood: (r, n) => r === n ? `${koN(n)} 문제 중 ${koN(r)} 문제 다 맞히셨어요!` : `${koN(n)} 문제 중 ${koN(r)} 문제 맞히셨어요.`,   /* 12-15 (user): '세 문제 중 세 문제', not '3문제' (read as 삼문제) */
   quizTry: '조금 까다로웠죠. 퍼즐을 맞춰 보시거나, 궁금한 걸 더 물어보셔도 좋아요.', puzzleLead: '이번엔 빠진 조각을 맞춰 보실래요?', puzzleDone: '다 맞추셨어요. 원래 모습 그대로예요.',
   qNear: '지금 보고 계신 유물에 대해 설명해드릴까요?', yesN: '네, 들을래요', noN: '괜찮아요', nearLead: '이 유물 앞에 멈추셨네요',
-  lenQ: '얼마나 들려드릴까요?', lenShort: '짧게, 핵심만', lenShortSub: '20초쯤', lenLongSub: '만든 배경까지, 1분쯤', vzText: '글로 읽기',
+  lenQ: '해설의 길이를 선택해주세요', lenShort: '짧게, 핵심만', lenShortSub: '20초쯤', lenLongSub: '만든 배경까지, 1분쯤', vzText: '글로 읽기',
   pushMsg: n => `‘${n}’도 함께 보시면 좋아요`, pushGo: '보러 갈게요', pushLater: '다음에 볼게요', pushOk: '네, 천천히 둘러보세요.',
   stSleep: '꾸벅꾸벅…', wakeUp: '앗, 잠깐 졸았네요. 궁금한 유물 앞에 서 계시면 바로 말씀드릴게요.' });
 applyI18n();
