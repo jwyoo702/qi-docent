@@ -24,6 +24,14 @@ const D = {
     planned: n => `오늘은 ${kn(n)} 점을 골랐어요. 첫 작품부터 천천히 둘러보세요.`,
     nextMsg: n => `다음 작품, ‘${n}’ 보러 가실래요?`, nextWhy: r => `여정의 다음 작품이에요. ${r}에 있어요.`,
     room: (n, r) => `${n}실 ${r}`,
+    wayT: n => `‘${n}’ 가는 길`, wayNow: r => `지금 계신 곳 · ${r}`, wayDist: (d, m) => `약 ${d}m · 걸어서 ${m}분`, youHere: '현재 위치', entr: '입구', hall: '역사의 길', pre: '선사실',
+    approx: '간단한 지도예요. 실제 진열 위치와 조금 다를 수 있어요.', stepsT: '가는 길', wayBig: '길 안내 크게 보기', arrived: '도착했어요', walkOn: '걸어가 볼게요', jump: '바로 이동하기 (3D 시연용)',
+    arrivedNote: '도착했어요. 작품 앞에 5초 머물면 큐아이가 먼저 말을 걸어요.',
+    nextGo: n => `그럼 여정의 다음 작품, ‘${n}’ 보러 가 볼까요? 지금 계신 곳에서 가는 길을 지도로 알려 드릴게요.`,
+    stHall: '역사의 길에서 선사·고대관 입구로 들어가세요.', stOut: '지금 계신 전시실의 가운데 통로로 나오세요.',
+    stWalk: (deep, r, d) => `${deep ? '안쪽' : '입구 쪽'}으로 ${r}까지 약 ${d}m 걸어가세요.`,
+    stSide: { left: '걸어가는 방향 왼쪽 진열장에 있어요.', right: '걸어가는 방향 오른쪽 진열장에 있어요.', center: '전시실 가운데 진열장에 있어요.' },
+    stSame: (k, d) => `같은 전시실 안, ${{ left: '왼쪽', right: '오른쪽', center: '가운데' }[k]} 진열장이에요. 약 ${d}m 떨어져 있어요.`,
     tips: ['형태와 장식을 먼저 보세요. 가장 먼저 눈에 들어오는 선을 따라가 보면 좋아요.', '이 물건을 가졌던 사람의 지위를 짐작할 단서를 찾아보세요.', '이 물건을 쓰던 사람의 하루를 떠올려 보세요.', '표면을 가까이 보세요. 만드는 과정에서 남은 흔적이 있는지 살펴보세요.'] },
   en: { brand: 'QI', edit: 'Edit', skip: 'Skip', back: 'Back',
     setupT: 'What would you like\nto discover today?', setupS: 'QI plans your visit around what you choose.',
@@ -45,6 +53,14 @@ const D = {
     planned: n => `I've picked ${n} pieces for today. Start with the first one.`,
     nextMsg: n => `Next up: ‘${n}’. Shall we go?`, nextWhy: r => `It's the next stop on your tour, in the ${r}.`,
     room: (n, r) => `${n} Gallery ${r}`,
+    wayT: n => `Getting to ‘${n}’`, wayNow: r => `You are in ${r}`, wayDist: (d, m) => `About ${d} m · ${m} min walk`, youHere: 'You', entr: 'Entrance', hall: 'the main hall', pre: 'Prehistory',
+    approx: 'A simple map — actual case positions may differ slightly.', stepsT: 'Directions', wayBig: 'Open directions', arrived: "I'm here", walkOn: "I'll walk there", jump: 'Jump there (3D demo)',
+    arrivedNote: "You're here. Stay by the piece for 5 seconds and QI will speak up.",
+    nextGo: n => `Then shall we head to the next piece on your tour, ‘${n}’? Here's the way from where you are.`,
+    stHall: 'From the main hall, enter the Prehistory & Ancient History galleries.', stOut: 'Step out to the central aisle of this gallery.',
+    stWalk: (deep, r, d) => `Walk ${deep ? 'further in' : 'back toward the entrance'} to ${r}, about ${d} m.`,
+    stSide: { left: "It's in a case on your left.", right: "It's in a case on your right.", center: "It's in the case in the middle of the room." },
+    stSame: (k, d) => `It's in this gallery, ${{ left: 'on your left', right: 'on your right', center: 'in the middle' }[k]} — about ${d} m away.`,
     tips: ['Look at the shape and decoration first — follow the first line that catches your eye.', 'Look for clues to the status of the person who owned it.', 'Imagine a day in the life of the person who used it.', 'Look closely at the surface for traces of how it was made.'] },
   ja: { brand: 'キューアイ', edit: '変更', skip: 'スキップ', back: '戻る',
     setupT: '今日はどんな物語に\n出会いたいですか？', setupS: '選んだ内容に合わせてキューアイが観覧コースを作ります。',
@@ -66,6 +82,14 @@ const D = {
     planned: n => `今日は${n}点を選びました。最初の作品からゆっくりどうぞ。`,
     nextMsg: n => `次の作品「${n}」を見に行きませんか？`, nextWhy: r => `コースの次の作品です。${r}にあります。`,
     room: (n, r) => `${n}室 ${r}`,
+    wayT: n => `「${n}」への道`, wayNow: r => `現在地 · ${r}`, wayDist: (d, m) => `約${d}m · 徒歩${m}分`, youHere: '現在地', entr: '入口', hall: '歴史の道', pre: '先史室',
+    approx: '簡単な地図です。実際の展示位置と少し違う場合があります。', stepsT: '道順', wayBig: '道案内を開く', arrived: '着きました', walkOn: '歩いて行きます', jump: 'すぐ移動 (3Dデモ)',
+    arrivedNote: '着きました。作品の前に5秒いると、QIから話しかけます。',
+    nextGo: n => `では、コースの次の作品「${n}」を見に行きましょうか？今いる場所からの道を地図でご案内します。`,
+    stHall: '歴史の道から先史・古代館の入口へ入ってください。', stOut: 'いまの展示室の中央通路へ出てください。',
+    stWalk: (deep, r, d) => `${deep ? '奥' : '入口'}の方へ、${r}まで約${d}m歩いてください。`,
+    stSide: { left: '進む方向の左側のケースにあります。', right: '進む方向の右側のケースにあります。', center: '展示室中央のケースにあります。' },
+    stSame: (k, d) => `同じ展示室の${{ left: '左側', right: '右側', center: '中央' }[k]}、約${d}m先です。`,
     tips: ['まず形と装飾を見てください。最初に目に入る線をたどってみましょう。', '持ち主の身分を示す手がかりを探してみましょう。', 'これを使った人の一日を想像してみましょう。', '表面を近くで見て、製作の跡を探してみましょう。'] },
   zh: { brand: 'QI', edit: '修改', skip: '跳过', back: '返回',
     setupT: '今天想听\n什么样的故事？', setupS: 'QI会根据你的选择安排参观路线。',
@@ -87,6 +111,14 @@ const D = {
     planned: n => `今天选了${n}件，从第一件开始慢慢看吧。`,
     nextMsg: n => `去看下一件“${n}”吧？`, nextWhy: r => `这是路线的下一件，在${r}。`,
     room: (n, r) => `${n}展厅 ${r}`,
+    wayT: n => `去“${n}”的路线`, wayNow: r => `当前位置 · ${r}`, wayDist: (d, m) => `约${d}米 · 步行${m}分钟`, youHere: '当前位置', entr: '入口', hall: '历史之路', pre: '史前展厅',
+    approx: '简易地图，实际展柜位置可能略有不同。', stepsT: '路线', wayBig: '查看路线', arrived: '我到了', walkOn: '我走过去', jump: '直接移动（3D演示）',
+    arrivedNote: '到了。在展品前停留5秒，QI会主动和你说话。',
+    nextGo: n => `那我们去看路线上的下一件“${n}”吧？我用地图告诉你从这里怎么走。`,
+    stHall: '从历史之路进入先史·古代馆入口。', stOut: '请先走到本展厅的中央通道。',
+    stWalk: (deep, r, d) => `向${deep ? '里面' : '入口方向'}走到${r}，约${d}米。`,
+    stSide: { left: '在前进方向左侧的展柜里。', right: '在前进方向右侧的展柜里。', center: '在展厅中央的展柜里。' },
+    stSame: (k, d) => `就在本展厅的${{ left: '左侧', right: '右侧', center: '中央' }[k]}，约${d}米。`,
     tips: ['先看形状和装饰，顺着最先吸引你的线条看下去。', '找找能反映主人身份的线索。', '想象一下使用者的一天。', '近看表面，找找制作时留下的痕迹。'] },
 };
 const jt = k => (D[S.set.lang] || D.en)[k] ?? D.ko[k];
@@ -152,8 +184,94 @@ const timeTxt = () => J.minutes ? jt('left')(remain()) : jt('noLimit');
 const topicTxt = () => J.topics.map(i => jt('topics')[i]).join(' · ');
 const B = (act, html, cls = '', extra = '') => `<button type="button" data-act="${act}" class="${cls}" ${extra}>${html}</button>`;
 
+/* ---- way-finding (user 2026-12-15): no dots on the museum floor — a simple map in the app, from where the visitor is.
+   Same layout as the 3D gallery (world.js): one wing, rooms in a row along a central aisle (x = 20 m), entered from the main hall. */
+const POS = { g_crown1: [8.4, -38], g_crown2: [8.4, -44], g_shoes: [8.4, -50], g_tile: [8.4, -56], g_stove: [31.6, -46], g_sanggo: [31.6, -52], g_yeonga: [31.6, -58], g_clay: [31.6, -62], g_tripod: [14.5, -48], g_stele: [24, -57],
+  b_crownorn: [8.4, -77], b_cap: [8.4, -82], b_beads: [8.4, -87], b_flower: [8.4, -92], b_cauldron: [31.6, -80], b_sheep: [31.6, -85], b_ossuary: [15.5, -76], b_chimi: [24, -90],
+  s_earring: [13, -128], s_belt: [13, -135], s_glass: [13, -142], s_capcrown: [27, -118], s_shoes: [27, -125], s_horseman: [27, -132], s_boat: [27, -139], s_toou: [27, -146], s_pottery: [20, -151.5],
+  gogu: [27, -40], baek: [13, -70], absent: [27, -72], gaya: [27, -104], silla: [14, -120] };   // [x, z] in metres (from world.js)
+const RM = [{ no: '101–104', z0: -12, z1: -32 }, { no: '105', key: 'gogu', z0: -32, z1: -64 }, { no: '106', key: 'baek', z0: -64, z1: -96 }, { no: '107', key: 'gaya', z0: -96, z1: -112 }, { no: '108–110', key: 'silla', z0: -112, z1: -152 }];
+const W3 = () => !!(window.WORLD_API && WORLD_API.debug);
+function posOf(id) {
+  try { if (W3()) { const d = WORLD_API.debug(), it = d.ITEMS.find(i => i.id === id); if (it) return [it.x, it.z]; if (d.STN[id]) return [d.STN[id].x, d.STN[id].z]; } } catch (e) {}
+  return POS[id] || null;
+}
+function herePos() {   // 3D: where the visitor really is; presentation: the piece they are standing by (or last met)
+  try { if (W3()) { const P = WORLD_API.debug().P; return [P.x, P.z]; } } catch (e) {}
+  const id = here() || (J.ask && J.ask.id) || J.current || J.seen.at(-1); return (id && POS[id]) || [0, -4];
+}
+const roomAt = z => z > -12 ? null : RM.find(r => z <= r.z0 && z > r.z1) || RM[RM.length - 1];
+const roomName = r => !r ? jt('hall') : r.key ? jt('room')(t('nations')[r.key] || '', r.no) : jt('pre') + ' ' + r.no;
+function wayOf(to) {
+  const a = herePos(), b = posOf(to); if (!b) return null;
+  const same = a[1] <= -12 && roomAt(a[1]) === roomAt(b[1]);   // same room: walk straight over, no detour via the aisle
+  const pts = [a]; if (!same) { if (a[1] > -12) pts.push([a[0], -17], [8, -17]); pts.push([20, Math.min(a[1], -17)], [20, b[1]]); } pts.push(b);
+  const P = pts.filter((p, i) => !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > .3);
+  let d = 0; for (let i = 1; i < P.length; i++) d += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+  const ra = roomAt(a[1]), rb = roomAt(b[1]), deep = b[1] < a[1];
+  let side = b[0] < 17 ? 'left' : b[0] > 23 ? 'right' : 'center'; if (!deep && side !== 'center') side = side === 'left' ? 'right' : 'left';   // left/right as you walk
+  const steps = []; const dm = Math.max(1, Math.round(d));
+  if (!ra) steps.push(jt('stHall'));
+  if (ra && ra === rb) steps.push(jt('stSame')(side, dm));
+  else { if (ra && Math.abs(a[0] - 20) > 3) steps.push(jt('stOut')); steps.push(jt('stWalk')(deep, roomName(rb), dm)); steps.push(jt('stSide')[side]); }
+  return { a, b, P, d: dm, min: Math.max(1, Math.round(d / 50)), from: roomName(ra), rb, steps, near: Math.hypot(a[0] - b[0], a[1] - b[1]) < 4.5 };
+}
+function mapSvg(w, to) {   // the wing seen from above, entrance on the left; walking in = left → right, your left hand = up
+  const X = z => (14 + (-10 - z) / 142 * 292).toFixed(1), Y = x => (34 + (Math.max(7, Math.min(33, x)) - 8) / 24 * 92).toFixed(1);
+  const top = Y(8), bot = Y(32), mid1 = Y(16), mid2 = Y(24);
+  let g = `<rect x="${X(-12)}" y="${top}" width="${(X(-152) - X(-12)).toFixed(1)}" height="${(bot - top).toFixed(1)}" rx="6" fill="#F2F4F6"/>`;
+  RM.forEach(r => { if (w.rb === r) g += `<rect x="${X(r.z0)}" y="${top}" width="${(X(r.z1) - X(r.z0)).toFixed(1)}" height="${(bot - top).toFixed(1)}" fill="#E8F3FF"/>`; });
+  RM.slice(1).forEach(r => { g += `<path d="M${X(r.z0)} ${top}V${mid1}M${X(r.z0)} ${mid2}V${bot}" stroke="#D1D6DB" stroke-width="1.5"/>`; });   // dividers with a doorway in the middle
+  g += `<path d="M${X(-22)} ${top}H${X(-152)}V${bot}H${X(-12)}V${top}" fill="none" stroke="#B0B8C1" stroke-width="1.8" stroke-linejoin="round"/>`;   // walls (gap = entrance from the main hall)
+  g += `<text x="${((+X(-12) + +X(-22)) / 2).toFixed(1)}" y="${(top - 8).toFixed(1)}" class="jw-entr">${esc(jt('entr'))}</text>`;
+  RM.forEach(r => { const cx = ((+X(r.z0) + +X(r.z1)) / 2).toFixed(1), on = w.rb === r; g += `<text x="${cx}" y="${(+top + 15).toFixed(1)}" class="jw-room${on ? ' on' : ''}">${esc(r.no)}</text>`; if (r.key) g += `<text x="${cx}" y="${(+top + 28).toFixed(1)}" class="jw-room sub${on ? ' on' : ''}">${esc(t('nations')[r.key] || '')}</text>`; });
+  const pt = p => p[1] > -12 ? [X(-17), (+top - 14).toFixed(1)] : [X(p[1]), Y(p[0])];
+  const line = w.P.map(pt).map(q => q.join(',')).join(' ');
+  g += `<polyline points="${line}" fill="none" stroke="#3182F6" stroke-opacity=".22" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline class="jw-route" points="${line}" fill="none" stroke="#3182F6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>`;
+  const [bx, by] = pt(w.b), [ax, ay] = pt(w.a);
+  g += `<g transform="translate(${bx} ${by})"><path d="M0 0c-5-6-9-10-9-15a9 9 0 0 1 18 0c0 5-4 9-9 15z" fill="#F04452" stroke="#fff" stroke-width="2"/><circle cx="0" cy="-15" r="3.4" fill="#fff"/></g>`;
+  g += `<circle class="jw-pulse" cx="${ax}" cy="${ay}" r="7" fill="#3182F6" opacity=".35"/><circle cx="${ax}" cy="${ay}" r="6.5" fill="#3182F6" stroke="#fff" stroke-width="2.5"/>`;
+  return `<svg viewBox="0 0 320 150" role="img" aria-label="${esc(jt('wayT')(cleanName(to)))}">${g}</svg>`;
+}
+const legend = to => `<div class="jw-leg"><span><i class="me"></i>${esc(jt('youHere'))}</span><span><i class="pin"></i>${nm(to)}</span></div>`;
+function pageWay() {
+  const to = J.wayTo, w = exhOf(to) && wayOf(to); if (!w) { J.page = 'home'; return pageHome(); }
+  const body = `<h1 class="jh1 jway-t">${esc(jt('wayT')(cleanName(to)))}</h1><p class="jmeta jway-meta">${esc(w.near ? jt('arrivedNote') : jt('wayNow')(w.from) + ' · ' + jt('wayDist')(w.d, w.min))}</p>
+    <div class="jcard jway"><div class="jway-map">${mapSvg(w, to)}</div>${legend(to)}</div>
+    <div class="jcard jsteps"><h3>${esc(jt('stepsT'))}</h3><ol class="jway-steps">${w.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="jway-note">${esc(jt('approx'))}</p></div>
+    <button type="button" class="jcard jway-obj" data-act="view:${to}">${img(thumb(to), 'jth')}<span class="jrow-tx"><small>${esc(roomOf(to))}</small><b>${nm(to)}</b></span><span class="jchev">${IC.chev}</span></button>`;
+  const foot = W3() ? B('wayback', esc(jt('walkOn')), 'jcta') + B('wayjump', esc(jt('jump')), 'jtextbtn') : B('wayhere', esc(jt('arrived')), 'jcta') + B('wayback', esc(jt('walkOn')), 'jtextbtn');
+  return { head: `<header class="jbar">${B('wayback', IC.back, 'jib', `aria-label="${esc(jt('back'))}"`)}<span class="jsp"></span></header>`, body, foot };
+}
+function openWay(to) {
+  if (!exhOf(to)) return; if (!J.started) plan(true);
+  if (J.page !== 'way') J.wayBack = panel.hidden ? 'chat' : J.page;
+  J.wayTo = to; closeSheets(); hidePush(); J.page = 'way'; panel.hidden = false; setView('agent'); render();
+}
+function wayBack() { const b = J.wayBack; J.wayTo = null; if (b === 'chat') { J.page = 'home'; panel.hidden = true; setView('agent'); syncNav(); } else go(b && b !== 'way' ? b : 'home'); }
+setInterval(() => {   // 3D: the blue dot follows the visitor while the map is open
+  if (!W3() || panel.hidden || J.page !== 'way' || !J.wayTo) return; const w = wayOf(J.wayTo); if (!w) return;
+  const m = panel.querySelector('.jway-map'), meta = panel.querySelector('.jway-meta'), st = panel.querySelector('.jway-steps');
+  if (m) m.innerHTML = mapSvg(w, J.wayTo); if (meta) meta.textContent = w.near ? jt('arrivedNote') : jt('wayNow')(w.from) + ' · ' + jt('wayDist')(w.d, w.min);
+  if (st) st.innerHTML = w.steps.map(x => `<li>${esc(x)}</li>`).join('');
+}, 700);
+function wayCard(to) {   // the same map, small, inside the conversation
+  const w = wayOf(to); if (!w) return; const c = mk('div', 'tcard card-way');
+  c.innerHTML = `<div class="cw-hd">${img(thumb(to), 'cw-th')}<span><small>${esc(jt('nextLbl'))} · ${esc(roomOf(to))}</small><b>${nm(to)}</b></span></div><div class="jway-map">${mapSvg(w, to)}</div><p class="cw-dist">${esc(jt('wayDist')(w.d, w.min))}</p>`;
+  const b = mk('button', 'b48 primary cw-btn'); b.textContent = jt('wayBig'); b.onclick = e => { e.stopPropagation(); unlockAudio(); openWay(to); }; c.appendChild(b); put(c);
+}
+/* ---- "No thanks" should not end the visit: QI suggests the next piece and shows the way (user 2026-12-15) ---- */
+function afterNo(id, said) {
+  const nx = J.started ? left().find(x => x !== id) : null; if (!nx) return false;
+  const m2 = jt('nextGo')(cleanName(nx)); addMsg('qa', m2); wayCard(nx); speak(said, () => speak(m2)); return true;
+}
+window.journeyAfterNo = afterNo;
+window.journeyWay = openWay;
+/* ---- the phone gives a small visible buzz when QI speaks up (user 2026-12-15) ---- */
+function buzz() { phone.classList.remove('jbuzz'); void phone.offsetWidth; phone.classList.add('jbuzz'); clearTimeout(buzz.t); buzz.t = setTimeout(() => phone.classList.remove('jbuzz'), 900); }
+
 /* ---- narration lens + viewing tip (used by present.html) ---- */
-window.qiLensFor = id => J.started && exhOf(id) ? `(Visitor's interest: ${LENS[subject(id)]}. ${J.deep ? 'They like depth.' : 'Keep it plain and easy.'}) ` : '';
+window.qiLensFor = id => J.started && exhOf(id) ? `(Visitor's interest: ${LENS[subject(id)]}.) `   /* story length is chosen per piece (user 2026-12-15) */ : '';
 window.journeyTip = id => J.started && exhOf(id) ? jt('tips')[subject(id)] : '';
 
 /* ---- quiet everything that is talking (a new action begins) ---- */
@@ -170,12 +288,10 @@ function pageSetup() {
   const ch = (act, inner, on, cls = '') => B(act, inner, 'jchoice ' + cls, `aria-pressed="${on}"`);
   const topics = jt('topics').map((n, i) => ch('topic:' + i, img(thumb(GROUPS[i][0])) + `<span>${esc(n)}</span>`, J.topics.includes(i), 'jtopic')).join('');
   const times = [30, 60, 90, 0].map(m => ch('time:' + m, esc(m ? jt('min')(m) : jt('open')), J.minutes === m)).join('');
-  const depth = jt('depth').map((n, i) => ch('depth:' + i, esc(n), J.deep === !!i)).join('');
   const langs = ['한국어', 'English', '日本語', '中文'].map((n, i) => ch('setlang:' + LS[i], n, S.set.lang === LS[i])).join('');
   return { head: header('setup'), body: `<h1 class="jh1">${esc(jt('setupT'))}</h1><p class="jlede">${esc(jt('setupS'))}</p>
     <section class="jsec"><h3>${esc(jt('secTopic'))}<small>${esc(jt('secTopicS'))}</small></h3><div class="jgrid">${topics}</div></section>
     <section class="jsec"><h3>${esc(jt('secTime'))}</h3><div class="jseg">${times}</div></section>
-    <section class="jsec"><h3>${esc(jt('secDepth'))}</h3><div class="jseg">${depth}</div></section>
     <section class="jsec"><h3>${esc(jt('secLang'))}</h3><div class="jseg">${langs}</div></section>`,
     foot: B(J.editing ? 'save' : 'plan', esc(jt(J.editing ? 'saveBtn' : 'plan')), 'jcta') };
 }
@@ -234,7 +350,7 @@ function pageRecord() {
   return { head: header('back'), body, foot: B('new', esc(jt('newTour')), left().length ? 'jcta weak' : 'jcta') + (left().length ? B('home', esc(jt('cont')), 'jtextbtn') : '') };
 }
 function render() {
-  const P = { setup: pageSetup, plan: pagePlan, home: pageHome, route: pageRoute, view: pageView, record: pageRecord }[J.page] || pageHome;
+  const P = { setup: pageSetup, plan: pagePlan, home: pageHome, route: pageRoute, view: pageView, record: pageRecord, way: pageWay }[J.page] || pageHome;
   const r = P(), keep = panel.dataset.page === J.page ? panel.querySelector('.jmain')?.scrollTop || 0 : 0;
   panel.dataset.page = J.page; panel.classList.toggle('has-nav', !!r.nav);
   panel.innerHTML = r.head + `<main class="jmain">${r.body}</main>` + (r.foot ? `<footer class="jfoot">${r.foot}</footer>` : '');
@@ -270,17 +386,17 @@ function plan(quiet) {
 
 /* ---- QI notices the visitor staying by a piece: ask → length → story (in the QI tab) ---- */
 function askSheet(id, step) {
-  const inRoute = J.route.includes(id), pref = S.lenPref || (J.deep ? 'long' : 'short');
+  const inRoute = J.route.includes(id), pref = S.lenPref || '';   // last choice is softly highlighted; no default (the preferences no longer ask)
   const obj = `<div class="ja-obj">${img(thumb(id))}<span><small>${esc(roomOf(id))}</small><b>${nm(id)}</b></span><em class="jtag${inRoute ? '' : ' gray'}">${esc(inRoute ? jt('viewStop')(J.route.indexOf(id) + 1) : jt('viewOff'))}</em></div>`;
   if (step === 'ask') askS.innerHTML = `<div class="grab"></div><div class="ja-lead">${ICON_VIB}<span>${esc(t('nearLead'))}</span></div>${obj}<h3>${esc(t('qNear'))}</h3><div class="jrow2">${B('ja-no', esc(t('noN')), 'jbtn weak lg')}${B('ja-yes', esc(t('yesN')), 'jbtn primary lg')}</div>`;
   else askS.innerHTML = `<div class="grab"></div>${obj}<h3>${esc(t('lenQ'))}</h3><div class="ja-lens">${[['short', 'lenShort', 'lenShortSub', ICON_BOLT], ['long', 'lenLong', 'lenLongSub', ICON_BOOK]].map(([k, a, b, ic]) =>
-    B('ja-len:' + k, `<i>${ic}</i><span><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span>${k === pref ? `<em class="jtag">${esc(jt('rec'))}</em>` : ''}${ICON_CHEV}`, 'ja-len' + (k === pref ? ' pref' : ''))).join('')}</div>`;
+    B('ja-len:' + k, `<i>${ic}</i><span><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span>${ICON_CHEV}`, 'ja-len' + (k === pref ? ' pref' : ''))).join('')}</div>`;
   J.ask = { id, step }; openSheet('jask');
 }
 function meet(id) {   // simulator / way-finding: the visitor has stayed by `id` for 5 s
   if (!exhOf(id)) return;
   if (!J.started) { plan(true); }
-  J.current = id;
+  J.current = id; buzz();
   if (panel.hidden && phone.dataset.view === 'agent') { qiIntroduce(id); return; }   // already talking with QI: ask inside the conversation, exactly like QI 1.0
   if (phone.dataset.view !== 'agent') { closeSheets(); setView('agent'); }
   hush(); closeSheets(); if (panel.hidden || !['home', 'route', 'view'].includes(J.page)) go('home'); else render();
@@ -293,7 +409,11 @@ function startStory(id, mode) {
 }
 askS.onclick = e => {
   const b = e.target.closest('[data-act]'); if (!b || !J.ask) return; e.stopPropagation(); unlockAudio(); const id = J.ask.id, a = b.dataset.act;
-  if (a === 'ja-no') { closeSheets(); stopSpeak(); const m = t('laterOk'); speak(m); J.ask = null; render(); return; }
+  if (a === 'ja-no') {
+    closeSheets(); stopSpeak(); const m = t('laterOk'); J.ask = null;
+    if (J.started && left().some(x => x !== id)) { panel.hidden = true; J.page = 'home'; setView('agent'); syncNav(); addMsg('me', t('noN')); addMsg('qa', m); afterNo(id, m); return; }
+    speak(m); render(); return;
+  }
   if (a === 'ja-yes') { stopSpeak(); askSheet(id, 'len'); speak(t('lenQ')); return; }
   if (a.startsWith('ja-len:')) startStory(id, a.split(':')[1]);
 };
@@ -308,7 +428,6 @@ panel.onclick = e => {
   const b = e.target.closest('[data-act]'); if (!b) return; unlockAudio(); const [a, v] = b.dataset.act.split(':'), id = J.current;
   if (a === 'topic') { const i = +v; if (!J.topics.includes(i)) J.topics.push(i); else if (J.topics.length > 1) J.topics = J.topics.filter(x => x !== i); return render(); }
   if (a === 'time') { J.minutes = +v; return render(); }
-  if (a === 'depth') { J.deep = !!+v; return render(); }
   if (a === 'setlang') { setLang(v); return render(); }
   if (a === 'plan' || a === 'quick') return plan(false);
   if (a === 'save') { J.editing = false; const keep = J.seen.slice(); J.seen = keep; const ff = J.ff, st = J.started; build(); J.started = st; J.ff = ff; return go('home'); }
@@ -328,6 +447,9 @@ panel.onclick = e => {
     hush(); panel.hidden = true; setView('agent'); syncNav(); S.focus = id; S.chat = null; exDivider(id);
     if (a === 'quiz') return startQuiz(id); if (a === 'puzzle') return startPuzzle(id); return $('#askin').focus();
   }
+  if (a === 'wayback') return wayBack();
+  if (a === 'wayjump') { const to = J.wayTo; wayBack(); try { WORLD_API.goTo(to); } catch (x) {} return; }
+  if (a === 'wayhere') { const to = J.wayTo; J.wayTo = null; J.page = 'home'; render(); return simGo(to); }   // presentation: arriving = standing by the piece
   if (a === 'back') return go(J.prev === 'route' ? 'route' : 'home');
   if (a === 'home' || a === 'route') return go(a);
 };

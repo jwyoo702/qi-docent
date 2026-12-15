@@ -2239,7 +2239,7 @@ const ICON_VIB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function askCurious(id) {   // the phone vibrates, then the question with yes / no
   haptic([90, 70, 90], .5); play('soft', .9);
   const c = mk('div', 'tcard card-nudge'); c.dataset.ask = id; c.appendChild(mk('div', 'lead vib', ICON_VIB + `<span>${esc(t('nearLead'))}</span>`)); c.appendChild(mk('div', 'ntxt', esc(t('qNear')))); const row = mk('div', 'acts');
-  row.appendChild(mkBtn(t('noN'), 'weak', () => { c.remove(); stopSpeak(); addMsg('me', t('noN')); const m = t('laterOk'); addMsg('qa', m); speak(m, null, voiceOf(id)); }));
+  row.appendChild(mkBtn(t('noN'), 'weak', () => { c.remove(); stopSpeak(); addMsg('me', t('noN')); const m = t('laterOk'); addMsg('qa', m); if (window.journeyAfterNo && journeyAfterNo(id, m)) return; speak(m, null, voiceOf(id)); }));   // 2.0: then the next piece + a map
   row.appendChild(mkBtn(t('yesN'), 'primary', () => { c.remove(); stopSpeak(); addMsg('me', t('yesN')); askLength(id); }));   // yes → first choose how long (2026-12-14)
   c.appendChild(row); put(c); speak(t('qNear'), null, voiceOf(id));
 }
@@ -2397,7 +2397,8 @@ function openPush(from, to) {   // tapping the banner: why they belong together 
   if (!W && PRESENT && ROOMNO[e.nation]) msg += ' ' + t('whereRoom')(t('nations')[e.nation] || '', ROOMNO[e.nation]);
   if (W) msg += ' ' + t('whereTxt')(Object.assign({}, W, { side: t('sides')[W.side] || W.side }), t('nations')[W.key] || '');
   addMsg('qa', msg); speak(msg, null, voiceOf(to));
-  const items = []; if (W && WORLD_API.guideTo) { items.push([t('pushGuide'), () => { WORLD_API.guideTo(to); addMsg('qa', t('guideOn')); speak(t('guideOn')); }]); items.push([t('pushGo'), () => { stopSpeak(); WORLD_API.guideTo(null); WORLD_API.goTo(to); }]); }
+  const items = []; if (window.journeyWay) items.push([t('pushGuide'), () => journeyWay(to)]);   // way-finding = a simple map in the app from where you are, no dots on the floor (user 2026-12-15)
+  if (W && WORLD_API.goTo) items.push([t('pushGo'), () => { stopSpeak(); WORLD_API.guideTo && WORLD_API.guideTo(null); WORLD_API.goTo(to); }]);
   if (!W && PRESENT) items.push([t('pushGo'), () => { stopSpeak(); simGo(to); }]);
   items.push([t('pushLater'), () => { addMsg('qa', t('pushOk')); speak(t('pushOk')); }]); chipRow(items);
 }

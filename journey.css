@@ -193,3 +193,32 @@
 #phone[data-dwell="1"] .jbrand-av, #phone[data-dwell="1"] .tav { animation:jdwell 1.3s ease-out infinite; border-radius:50%; }
 @keyframes jdwell { 0% { box-shadow:0 0 0 0 rgba(49,130,246,.45); } 100% { box-shadow:0 0 0 12px rgba(49,130,246,0); } }
 @media (prefers-reduced-motion:reduce) { .jplan-av, .jplan-strip i, .ja-lead svg, #phone[data-dwell="1"] .jbrand-av, #phone[data-dwell="1"] .tav { animation:none !important; } }
+
+/* ===== 2026-12-15 (user): way-finding map in the app (no dots on the floor), the "No thanks → next piece" map card, the visible buzz ===== */
+.jway-t { margin-bottom:4px; }
+.jway { padding:16px 12px 14px; }
+.jway-map svg { display:block; width:100%; height:auto; overflow:visible; }
+.jw-room { font:600 10px/1 Pretendard, system-ui, sans-serif; fill:#8B95A1; text-anchor:middle; } .jw-room.sub { font-weight:500; } .jw-room.on { fill:#1B64DA; font-weight:700; }
+.jw-entr { font:600 10px/1 Pretendard, system-ui, sans-serif; fill:#6B7684; text-anchor:middle; }
+.jw-route { animation:jwDash 1s linear infinite; } @keyframes jwDash { to { stroke-dashoffset:-12; } }
+.jw-pulse { animation:jwPulse 1.6s ease-out infinite; } @keyframes jwPulse { from { r:7; opacity:.45; } to { r:17; opacity:0; } }
+.jw-leg { display:flex; gap:16px; justify-content:center; margin-top:10px; font-size:12px; line-height:18px; color:var(--body); }
+.jw-leg span { display:flex; align-items:center; gap:6px; min-width:0; } .jw-leg i { width:10px; height:10px; border-radius:50%; flex:none; }
+.jw-leg i.me { background:var(--primary); box-shadow:0 0 0 2px #fff, 0 0 0 3px rgba(49,130,246,.35); } .jw-leg i.pin { background:#F04452; border-radius:50% 50% 50% 0; transform:rotate(-45deg); }
+.jsteps { padding:20px; } .jsteps h3 { margin:0 0 12px; font-size:15px; line-height:22px; font-weight:700; color:var(--ink); }
+.jway-steps { margin:0; padding:0; list-style:none; counter-reset:st; display:flex; flex-direction:column; gap:12px; }
+.jway-steps li { counter-increment:st; position:relative; padding-left:34px; font-size:15px; line-height:23px; color:var(--ink); word-break:keep-all; }
+.jway-steps li::before { content:counter(st); position:absolute; left:0; top:0; width:23px; height:23px; border-radius:50%; background:var(--primary-soft, #E8F3FF); color:var(--primary-strong, #1B64DA); font-size:12px; font-weight:700; display:grid; place-items:center; }
+.jway-note { margin:14px 0 0; font-size:12px; line-height:18px; color:var(--mut); }
+.jway-obj { display:flex; align-items:center; gap:12px; width:100%; padding:14px 16px; text-align:left; }
+.card-way { padding:16px; display:flex; flex-direction:column; gap:10px; }
+.card-way .cw-hd { display:flex; align-items:center; gap:12px; } .card-way .cw-th { width:44px; height:44px; flex:none; padding:3px; box-sizing:border-box; border-radius:12px; background:var(--chip); object-fit:contain; }
+.card-way .cw-hd span { display:flex; flex-direction:column; min-width:0; } .card-way .cw-hd small { font-size:12px; line-height:18px; color:var(--mut); } .card-way .cw-hd b { font-size:16px; line-height:23px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card-way .jway-map { padding:6px 0 0; } .card-way .cw-dist { margin:0; font-size:13px; line-height:19px; color:var(--body); text-align:center; } .card-way .cw-btn { width:100%; flex:none; }
+/* QI speaks up: the phone gives two small buzzes, the vibration icon shivers */
+#phone.jbuzz { animation:jBuzz .7s ease-in-out; }
+@keyframes jBuzz { 0%,100% { translate:0 0; rotate:0deg; } 6% { translate:-3px 0; rotate:-.5deg; } 12% { translate:3px 0; rotate:.5deg; } 18% { translate:-3px 0; rotate:-.4deg; } 24% { translate:2px 0; rotate:.3deg; } 30%,44% { translate:0 0; rotate:0deg; }
+  50% { translate:-3px 0; rotate:-.5deg; } 56% { translate:3px 0; rotate:.5deg; } 62% { translate:-2px 0; rotate:-.3deg; } 68% { translate:2px 0; rotate:.2deg; } 76% { translate:0 0; rotate:0deg; } }
+#jask .ja-lead svg, #msgs .card-nudge .lead svg { animation:jIcoBuzz .7s ease-in-out 2; transform-origin:50% 50%; }
+@keyframes jIcoBuzz { 0%,100% { rotate:0deg; } 10%,30%,50% { rotate:-16deg; } 20%,40%,60% { rotate:16deg; } 70% { rotate:0deg; } }
+@media (prefers-reduced-motion:reduce) { #phone.jbuzz, #jask .ja-lead svg, #msgs .card-nudge .lead svg, .jw-route, .jw-pulse { animation:none !important; } }
