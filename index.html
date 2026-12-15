@@ -2128,7 +2128,7 @@ function factsRaw(id) {
 }
 async function askLLM(text, id, mode) {
   let ep = window.QI_LLM_ENDPOINT; try { ep = ep || localStorage.getItem('qi_llm'); } catch (x) {} if (!ep && LLM.ok) ep = '/api/qi'; if (!ep) return null; id = id || curId(); if (LLM.hid !== id) { LLM.hist = []; LLM.hid = id; } if (LLM.needCode && !getCode()) return 'NEEDCODE';
-  try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-QI-Code': encodeURIComponent(getCode()) }, body: JSON.stringify({ text, lang: S.set.lang, current: id || '', facts: factsFor(id), history: mode ? [] : LLM.hist.slice(-8), mode: mode || '', style: 'curator' }) }); if (r.status === 401) { try { localStorage.removeItem('qi_code'); } catch (x) {} return 'NEEDCODE'; } if (!r.ok) return null; const j = await r.json(); if (j.reply) { if (!mode) LLM.hist.push({ role: 'user', content: text }, { role: 'assistant', content: j.reply }); return j.reply; } } catch (x) {} return null;
+  try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-QI-Code': encodeURIComponent(getCode()) }, body: JSON.stringify({ text, lang: S.set.lang, current: id || '', facts: factsFor(id), history: mode && mode !== 'goon' ? [] : LLM.hist.slice(-8), mode: mode || '', style: 'curator' }) }); if (r.status === 401) { try { localStorage.removeItem('qi_code'); } catch (x) {} return 'NEEDCODE'; } if (!r.ok) return null; const j = await r.json(); if (j.reply) { if ((!mode || mode === 'goon') && !/NO_MORE/.test(j.reply)) LLM.hist.push({ role: 'user', content: text }, { role: 'assistant', content: j.reply }); return j.reply; } } catch (x) {} return null;
 }
 /* ---- docent narration: a proper 40-second explanation of the exhibit's key points (AI), curated text as the fallback ---- */
 const NARR = {};
@@ -2136,6 +2136,7 @@ async function getNarration(id, mode) {   // mode 'short' (about 20 s, the key p
   mode = mode === 'short' ? 'short' : 'long'; const lens = window.qiLensFor ? qiLensFor(id) : ''; const key = id + '|' + S.set.lang + '|' + mode + '|' + lens; if (NARR[key]) return NARR[key];
   const r = await askLLM(lens + (mode === 'short' ? 'Tell me the key point about this object, briefly.' : 'Narrate this object as a museum docent.'), id, mode === 'short' ? 'narrate_short' : 'narrate');
   if (r === 'NEEDCODE') { promptCodeOnce(); return null; } if (!r) return null;
+  if (LLM.hid !== id) { LLM.hist = []; LLM.hid = id; } LLM.hist.push({ role: 'user', content: '(설명 듣기)' }, { role: 'assistant', content: r });   // 12-15: chat answers know what the narration already said, so they don't repeat it
   const sents = sentSplit(r.replace(/\s+/g, ' ').trim()).slice(0, mode === 'short' ? 4 : 10), out = []; for (let i = 0; i < sents.length; i += 2) out.push(sents.slice(i, i + 2).join(' '));
   return out.length ? (NARR[key] = out) : null;
 }
@@ -2150,7 +2151,38 @@ function showCodeCard(after, lead) {   // access-code card: needed for AI answer
   const row = mk('div', 'acts'); row.appendChild(mkBtn(TX[2], 'primary', () => { const v = inp.value.trim(); if (!v) return; try { localStorage.setItem('qi_code', v); } catch (x) {} c.remove(); after && after(); })); c.appendChild(row); inp.onkeydown = e => { if (e.key === 'Enter') row.firstChild.click(); }; put(c);
 }
 function promptCodeOnce() { if (S.codeAsked || !LLM.needCode) return; S.codeAsked = true; showCodeCard(null); }
+/* 12-15 (user: "it keeps ending the same way — make it an active docent that reacts to people"): a short reaction ("응", "오 그러네", "진짜? 신기하다")
+   means "go on": QI tells ONE new point; when there is nothing new (NO_MORE) or the visitor keeps just nodding, QI moves the visit forward (quiz / next piece) */
+const BACKCH = /^(응+|ㅇㅇ+|어+|네+|예|넹|웅|오+|와+|우와|헐|대박|아하*|오호|그렇구나|그렇군요?|그러네요?|그렇네요?|그래요?|진짜요?|정말요?|신기하?(다|네|해|해요|하네요|하다)|재밌(다|네|네요|어요)|좋(다|네|아요)|멋지(다|네요)|ok(ay)?|yes|yeah|yep|wow|cool|nice|really|interesting|uh-?huh|mhm|はい|へえ|なるほど|すごい|嗯|哇|真的|是吗)$/i;
+const isBackch = txt => { const w = txt.trim().toLowerCase().replace(/[~!?.,…ㅋㅎ]+/g, ' ').trim(); return !!w && w.length <= 16 && w.split(/\s+/).every(x => BACKCH.test(x)); };
+const ONWARD = {
+  ko: { quiz: ['이 유물에 대해 확실히 알려진 이야기는 거의 다 들려드렸어요. 들으신 걸로 퀴즈 한번 풀어 보실래요?', '여기까지가 이 유물의 핵심이에요. 기억이 생생할 때 퀴즈로 한번 확인해 볼까요?'],
+    next: [n => `이 유물 이야기는 여기까지예요. 이제 다음 작품, ‘${n}’ 보러 가 볼까요?`, n => `충분히 보셨다면 다음 작품 ‘${n}’로 가 봐요. 가는 길은 제가 알려 드릴게요.`],
+    done: ['이 유물 이야기는 여기까지예요. 궁금한 게 생기면 언제든 물어봐 주세요.'], goNext: '다음 작품 보러 가기',
+    ack: ['네, 천천히 보세요. 퀴즈나 다음 작품은 아래 버튼에서 바로 고르실 수 있어요.', '편하게 보세요. 궁금한 게 생기면 언제든 물어봐 주세요.', '네, 마음껏 보세요. 다음 작품으로 가실 땐 아래 버튼을 눌러 주세요.'] },
+  en: { quiz: ["That's most of what we know for sure about this one. Want to try a quick quiz on it?"], next: [n => `That's the story of this piece. Shall we head to the next one, ‘${n}’?`],
+    done: ["That's the story of this piece. Ask me anything whenever you like."], goNext: 'Go to the next piece', ack: ["Take your time. The quiz and the next piece are right below whenever you're ready.", 'Enjoy it. Ask me anything whenever you like.'] },
+  ja: { quiz: ['この作品について確かなお話はほぼお伝えしました。クイズで確かめてみますか？'], next: [n => `この作品のお話はここまでです。次の「${n}」へ行ってみましょうか？`], done: ['この作品のお話はここまでです。気になることがあればいつでもどうぞ。'], goNext: '次の作品へ', ack: ['ごゆっくりどうぞ。クイズや次の作品は下のボタンからどうぞ。'] },
+  zh: { quiz: ['关于这件文物，确定的内容差不多都讲完了。要不要做个小测验？'], next: [n => `这件文物就讲到这里。去看下一件“${n}”吧？`], done: ['这件文物就讲到这里。有问题随时问我。'], goNext: '去看下一件', ack: ['慢慢看。测验和下一件都在下面的按钮里。'] } };
+function offerOnward(id) {
+  const O = ONWARD[S.set.lang] || ONWARD.en, pick = a => a[Math.floor(Math.random() * a.length)], nx = window.journeyNext ? journeyNext(id) : null, quiz = !pcs(id).quiz;
+  const msg = quiz ? pick(O.quiz) : nx ? pick(O.next)(L(exhOf(nx).name)) : pick(O.done); S.bc = { id, n: 0 }; S.bcs = S.bcs || {}; S.bcs[id] = { off: true };
+  addMsg('qa', msg); speak(msg);
+  const items = []; if (quiz) items.push([t('chipQuizGo'), () => startQuiz(id)]); if (nx) items.push([O.goNext, () => window.journeyNextCard?.(id)]); if (!quiz && !pcs(id).puz) items.push([t('chipPuzzleGo'), () => startPuzzle(id)]);
+  if (items.length) { chipRow(items); S.bc.offer = items[0][1]; }
+}
 async function llmAnswer(text, id) {
+  if (document.body.classList.contains('present') && id && isDexId(id) && isBackch(text)) {
+    if (S.bc && S.bc.id === id && S.bc.offer && /^(응+|ㅇㅇ|네+|예|넹|웅|좋아요?|그래요?|ok(ay)?|yes|yeah|sure|はい|好的?|嗯)$/i.test(text.trim().replace(/[~!?.ㅋㅎ\s]+$/g, ''))) {   // "yes" to QI's own suggestion → do it
+      const go = S.bc.offer; S.bc = { id, n: 0 }; document.querySelectorAll('#msgs .chips').forEach(r => r.remove()); return go(); }
+    S.bc = S.bc && S.bc.id === id ? S.bc : { id, n: 0 }; S.bc.n++; S.bcs = S.bcs || {}; const B = S.bcs[id] = S.bcs[id] || { off: false };
+    if (B.off) { const O = ONWARD[S.set.lang] || ONWARD.en, m = O.ack[Math.floor(Math.random() * O.ack.length)]; addMsg('qa', m); speak(m); return; }   // already suggested what's next: just a short, warm answer (the dock has the buttons)
+    if (S.bc.n >= 2) return offerOnward(id);
+    const tp = addMsg('qa typing', '···'); stopSpeak(); const g = await askLLM(text, id, 'goon'); tp.remove();
+    if (!g || g === 'NEEDCODE' || /NO_MORE/.test(g)) return offerOnward(id);
+    addMsg('qa', g); speak(g); return;
+  }
+  S.bc = null; if (S.bcs && S.bcs[id]) S.bcs[id].off = false;   // a real question opens the conversation up again
   const typing = addMsg('qa typing', '···'); stopSpeak(); const r = await askLLM(text, id); typing.remove();
   if (r === 'NEEDCODE') return showCodeCard(() => llmAnswer(text, id));
   if (!r) { if (id && ART[id]) return userAsk(text, undefined, true, id); return qiReply(t('fallbackMsg')); }

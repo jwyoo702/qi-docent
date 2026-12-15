@@ -242,3 +242,13 @@ body.present .acts-dex .b48 { flex:1 1 auto; min-width:0; white-space:nowrap; pa
 .card-next .cn-then i { font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; }
 .card-next .cn-th { width:22px; height:22px; border-radius:50%; object-fit:contain; background:#fff; flex:none; }
 .card-next .cn-acts { display:flex; gap:8px; } .card-next .cn-acts .b48 { flex:1 1 auto; min-width:0; white-space:nowrap; }
+
+/* 12-15 (user): quick-action dock above the chat input — quiz / puzzle / next stop stay one tap away however long the chat gets */
+#qdock { flex:none; display:flex; gap:8px; overflow-x:auto; padding:6px var(--m) 2px; scrollbar-width:none; }
+#qdock::-webkit-scrollbar { display:none; } #qdock[hidden] { display:none; }
+#qdock .dk { flex:none; display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px 0 11px; border:0; border-radius:18px; background:#fff; color:var(--ink); font:inherit; font-size:14px; line-height:20px; font-weight:600; box-shadow:0 1px 2px rgba(25,31,40,.06), 0 4px 12px rgba(25,31,40,.06); cursor:pointer; white-space:nowrap; }
+#qdock .dk svg { width:18px; height:18px; color:var(--primary); flex:none; }
+#qdock .dk-next { flex:0 1 auto; min-width:120px; padding-left:4px; background:var(--primary-soft); color:var(--primary-strong); box-shadow:none; }   /* shrinks with '…' so the row fits the phone */
+#qdock .dk-next span { overflow:hidden; text-overflow:ellipsis; }
+#qdock .dk-th { width:28px; height:28px; border-radius:50%; background:#fff; object-fit:contain; flex:none; }
+#qdock .dk:active { transform:scale(.97); }

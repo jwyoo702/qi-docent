@@ -28,6 +28,7 @@ const D = {
     approx: '간단한 지도예요. 실제 진열 위치와 조금 다를 수 있어요.', stepsT: '가는 길', wayBig: '길 안내 크게 보기', arrived: '도착했어요', walkOn: '걸어가 볼게요', jump: '바로 이동하기 (3D 시연용)',
     arrivedNote: '도착했어요. 작품 앞에 5초 머물면 큐아이가 먼저 말을 걸어요.',
     cnT: '다음 여정', cnOf: (k, n) => `${n}점 중 ${k}번째`, cnThen: '그다음', cnGo: '길 안내 받기',
+    dkQuiz: '퀴즈', dkPuz: '퍼즐', dkNext: n => `다음 · ${n}`,
     nextGo: n => `그럼 여정의 다음 작품, ‘${n}’ 보러 가 볼까요? 지금 계신 곳에서 가는 길을 지도로 알려 드릴게요.`,
     stHall: '역사의 길에서 선사·고대관 입구로 들어가세요.', stOut: '지금 계신 전시실의 가운데 통로로 나오세요.',
     stWalk: (deep, r, d) => `${deep ? '안쪽' : '입구 쪽'}으로 ${r}까지 약 ${d}m 걸어가세요.`,
@@ -58,6 +59,7 @@ const D = {
     approx: 'A simple map — actual case positions may differ slightly.', stepsT: 'Directions', wayBig: 'Open directions', arrived: "I'm here", walkOn: "I'll walk there", jump: 'Jump there (3D demo)',
     arrivedNote: "You're here. Stay by the piece for 5 seconds and QI will speak up.",
     cnT: 'Next on your tour', cnOf: (k, n) => `Stop ${k} of ${n}`, cnThen: 'After that', cnGo: 'Show me the way',
+    dkQuiz: 'Quiz', dkPuz: 'Puzzle', dkNext: n => `Next: ${n}`,
     nextGo: n => `Then shall we head to the next piece on your tour, ‘${n}’? Here's the way from where you are.`,
     stHall: 'From the main hall, enter the Prehistory & Ancient History galleries.', stOut: 'Step out to the central aisle of this gallery.',
     stWalk: (deep, r, d) => `Walk ${deep ? 'further in' : 'back toward the entrance'} to ${r}, about ${d} m.`,
@@ -88,6 +90,7 @@ const D = {
     approx: '簡単な地図です。実際の展示位置と少し違う場合があります。', stepsT: '道順', wayBig: '道案内を開く', arrived: '着きました', walkOn: '歩いて行きます', jump: 'すぐ移動 (3Dデモ)',
     arrivedNote: '着きました。作品の前に5秒いると、QIから話しかけます。',
     cnT: '次のコース', cnOf: (k, n) => `${n}点中${k}番目`, cnThen: 'その次', cnGo: '道案内',
+    dkQuiz: 'クイズ', dkPuz: 'パズル', dkNext: n => `次・${n}`,
     nextGo: n => `では、コースの次の作品「${n}」を見に行きましょうか？今いる場所からの道を地図でご案内します。`,
     stHall: '歴史の道から先史・古代館の入口へ入ってください。', stOut: 'いまの展示室の中央通路へ出てください。',
     stWalk: (deep, r, d) => `${deep ? '奥' : '入口'}の方へ、${r}まで約${d}m歩いてください。`,
@@ -118,6 +121,7 @@ const D = {
     approx: '简易地图，实际展柜位置可能略有不同。', stepsT: '路线', wayBig: '查看路线', arrived: '我到了', walkOn: '我走过去', jump: '直接移动（3D演示）',
     arrivedNote: '到了。在展品前停留5秒，QI会主动和你说话。',
     cnT: '下一站', cnOf: (k, n) => `共${n}件 · 第${k}件`, cnThen: '再之后', cnGo: '带我去',
+    dkQuiz: '答题', dkPuz: '拼图', dkNext: n => `下一站·${n}`,
     nextGo: n => `那我们去看路线上的下一件“${n}”吧？我用地图告诉你从这里怎么走。`,
     stHall: '从历史之路进入先史·古代馆入口。', stOut: '请先走到本展厅的中央通道。',
     stWalk: (deep, r, d) => `向${deep ? '里面' : '入口方向'}走到${r}，约${d}米。`,
@@ -284,6 +288,32 @@ function nextCard(from) {
   c.appendChild(row); put(c); return true;
 }
 window.journeyNextCard = nextCard;
+/* ---- quick-action dock above the chat input: quiz / puzzle for the piece in front of you + the next tour stop, always one tap away
+   (user 2026-12-15: "as the chat grows I have to scroll back up to find the next stop, quiz and puzzle") ---- */
+const DOCK = mk('div'); DOCK.id = 'qdock'; DOCK.hidden = true; $('#askform').before(DOCK);
+const DKI = { quiz: svg('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/>', 2), puz: svg('<path d="M10 4h4v2.5a1.5 1.5 0 0 0 3 0V4h3v6h-2.5a1.5 1.5 0 0 0 0 3H20v7h-6v-2.5a1.5 1.5 0 0 0-3 0V20H4v-7h2.5a1.5 1.5 0 0 0 0-3H4V4z"/>', 1.8) };
+function dockItems() {
+  if (!J.started || !panel.hidden || phone.dataset.view !== 'agent' || $('#onb.on')) return [];
+  const id = typeof curId === 'function' ? curId() : null, out = [];
+  const busy = (S.quiz && !S.quiz.done && S.quiz.card && S.quiz.card.isConnected) || (S.puz && !S.puz.over && S.puz.card && S.puz.card.isConnected);   // a quiz/puzzle is on screen right now
+  const wait = k => DOCK.wait && DOCK.wait.k === k + id && Date.now() - DOCK.wait.t < 20000;   // tapped, the quiz is still being written
+  if (id && exhOf(id) && isDexId(id) && !busy) { if (!pcs(id).quiz && !wait('quiz')) out.push(['quiz', id]); if (!pcs(id).puz && !wait('puz')) out.push(['puz', id]); }
+  const nx = left().find(x => x !== id); if (nx) out.push(['next', nx, id]);
+  return out;
+}
+function drawDock() {
+  const items = dockItems(), key = JSON.stringify(items) + S.set.lang; if (key === DOCK.dataset.k) return; DOCK.dataset.k = key; DOCK.hidden = !items.length; phone.classList.toggle('dock-on', !!items.length);
+  DOCK.innerHTML = items.map(([k, x]) => k === 'next' ? `<button type="button" class="dk dk-next" data-dk="next">${img(thumb(x), 'dk-th')}<span>${esc(jt('dkNext')(cleanName(x)))}</span></button>`
+    : `<button type="button" class="dk" data-dk="${k}">${DKI[k]}<span>${esc(jt(k === 'quiz' ? 'dkQuiz' : 'dkPuz'))}</span></button>`).join('');
+}
+DOCK.addEventListener('click', e => {
+  const b = e.target.closest('[data-dk]'); if (!b) return; e.stopPropagation(); unlockAudio(); const it = dockItems().find(([k]) => k === b.dataset.dk); if (!it) return;
+  document.querySelectorAll('#msgs .chips').forEach(r => r.remove());   // the same choices sitting further up are now stale
+  if (it[0] !== 'next') DOCK.wait = { k: it[0] + it[1], t: Date.now() };
+  if (it[0] === 'quiz') startQuiz(it[1]); else if (it[0] === 'puz') startPuzzle(it[1]); else nextCard(it[2]);
+  DOCK.dataset.k = ''; drawDock(); const m = $('#msgs'); requestAnimationFrame(() => { m.scrollTop = m.scrollHeight; });
+});
+setInterval(drawDock, 400);
 window.journeyAfterNo = afterNo;
 window.journeyWay = openWay;
 /* ---- the phone gives a small visible buzz when QI speaks up (user 2026-12-15) ---- */

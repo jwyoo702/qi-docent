@@ -120,6 +120,12 @@ Exactly 3 short sentences, spoken to one person:
 Never invent dates, measurements, inscriptions, find-spots or visual details. No lists, no markdown, no emoji, no greeting, no closing question, and do not mention any other object."""
 
 
+GOON = """
+GO-ON MODE: the visitor only reacted ("응", "오 그러네", "진짜?", "wow"). That means "go on".
+Reply in at most 2 short sentences: a brief, natural reaction to what they said (vary it; do not start with "네, 맞아요"), then ONE new point from the FACTS that has NOT been said anywhere in the conversation so far (check the history, including the narration). Do not point at visible details again and do not end with a question.
+If every point in the FACTS has already been said, reply with exactly NO_MORE and nothing else."""
+
+
 QUIZ = """
 QUIZ MODE: make a multiple-choice quiz about the CURRENT OBJECT for a visitor who has just heard a docent talk about it. Ignore the sentence limits above.
 Write exactly 3 questions of medium-to-hard difficulty. Test understanding, not trivia: material or technique, where or when it was found or used, its purpose or meaning, a distinguishing feature, or what it shows about the kingdom. Do NOT ask which kingdom made it or what the object is called.
@@ -134,7 +140,9 @@ STYLE - gallery talk (sent only by the presentation page, present.html). You are
 - Be warm but plain. Do not praise the question ("좋은 질문이에요", "Great question"), no "물론이죠", no filler openers, no exclamation marks, no closing summary sentence.
 - Never use these empty words: 독특한, 매력적인, 다양한, 아름다운, 훌륭한, 중요한 작품, 예술성, 엿볼 수 있, ~라고 할 수 있어요, 흥미롭게도, 함께 알아볼까요, 디자인. Say what is actually there instead.
 - Prefer concrete things the visitor can see right now (a pattern, a surface, a shape, where to look) and guide their eyes ("가까이 보시면 ...") - only for details supported by the FACTS.
-- In a chat answer you may sometimes (not every time) end with one short question that sends the visitor's eyes to ONE specific visible detail, the way a curator would. Never ask for opinions or feelings ("어떻게 생각하세요?", "마음에 드세요?") and never ask "더 궁금한 점이 있나요?". Never end narration with a question.
+- In a chat answer, react to what the visitor just said first, the way a person would. If they only react or agree ("오 그러네", "응", "진짜?", "wow", "ok"), that means "go on": answer with a short, varied reaction (not always "네, 맞아요") and then tell them ONE new thing they have not heard yet in this conversation - who made it or used it, how it was used, a surprising fact, a comparison with everyday life. Move the story forward; never repeat a fact or a detail already said earlier in the conversation (including the narration). Never start two replies the same way (not "네, 맞아요" again and again).
+- When the FACTS hold nothing new any more, do not fill the gap with general talk ("상상력과 기술을 반영해요", "많은 연구가 이루어지고 있어요", "당시 사람들의 삶을 보여줘요") and never make up customs, uses or stories (such as "귀한 선물로 주고받았다") that the FACTS do not state. Say plainly and warmly that this is about what is known for sure, and offer the quiz on this object ("이 유물에 대해 확실히 알려진 건 여기까지예요. 들으신 걸로 퀴즈 한번 풀어 보실래요?").
+- Vary how replies end. Most replies end on a statement. Ending with a question that points at a visible detail ("가까이 보시면 ... 보이시죠?") is allowed at most once per conversation; never ask for opinions or feelings, never "더 궁금한 점이 있나요?". Never end narration with a question.
 - Style example only (do not reuse its content): instead of "이 유물은 당시의 독특한 문화를 엿볼 수 있는 중요한 작품이에요." say "가까이 보시면 표면에 가는 선이 겹겹이 있어요. 하나하나 손으로 새긴 거예요." (this is the tone to aim for)
 """
 
@@ -147,13 +155,17 @@ def build_messages(body):
     facts = str(body.get('facts', ''))[:5000]
     cur = str(body.get('current', ''))[:80]
     style = ((CURATOR_QUIZ if body.get('mode') == 'quiz' else CURATOR) if body.get('style') == 'curator' else '')   # presentation page only; the 3D page sends no style
-    sys_msg = SYSTEM + {'narrate': NARRATE, 'narrate_short': NARRATE_SHORT, 'quiz': QUIZ}.get(body.get('mode'), '') + f"\n\nLANGUAGE: {lang}\nCURRENT OBJECT ID (what the visitor is looking at): {cur or 'none yet'}\n\nFACTS:\n{facts or '(no object selected)'}" + (('\n\n' + style.strip()) if style else '')   # style last so the model weighs it most
+    sys_msg = SYSTEM + {'narrate': NARRATE, 'narrate_short': NARRATE_SHORT, 'quiz': QUIZ, 'goon': GOON}.get(body.get('mode'), '') + f"\n\nLANGUAGE: {lang}\nCURRENT OBJECT ID (what the visitor is looking at): {cur or 'none yet'}\n\nFACTS:\n{facts or '(no object selected)'}" + (('\n\n' + style.strip()) if style else '')   # style last so the model weighs it most
     msgs = [{'role': 'system', 'content': sys_msg}]
     for h in (body.get('history') or [])[-8:]:
         if h.get('role') in ('user', 'assistant') and isinstance(h.get('content'), str):
             msgs.append({'role': h['role'], 'content': h['content'][:600]})
     if style and body.get('mode') != 'quiz' and body.get('lang', 'en') == 'ko':
-        msgs.append({'role': 'system', 'content': 'Reminder for this reply: 해요체 only (no ~합니다/~입니다/~보여줍니다). Use 이건, not 이거는. None of: 독특한, 중요한, 다양한, 아름다운, 디자인, 엿볼 수 있, 볼 수 있어요. Name one concrete visible detail from the FACTS instead.'})
+        msgs.append({'role': 'system', 'content': 'Reminder for this reply: 해요체 only (no ~합니다/~입니다/~보여줍니다). Use 이건, not 이거는. None of: 독특한, 중요한, 다양한, 아름다운, 디자인, 엿볼 수 있, 볼 수 있어요, 반영해요, 많은 연구, 상상력. Do not invent customs or stories. Say something new that was not said before in this conversation.'})
+    if style and body.get('mode') not in ('quiz', 'narrate', 'narrate_short'):   # chat: break the "가까이 보시면 ... 보이시죠?" habit (user 2026-12-15)
+        said = [h.get('content', '') for h in (body.get('history') or [])[-8:] if h.get('role') == 'assistant' and isinstance(h.get('content'), str)]
+        if any(('가까이 보시면' in x) or ('보이시죠' in x) or ('보이세요' in x) or x.rstrip().endswith('?') for x in said):
+            msgs.append({'role': 'system', 'content': 'Earlier replies already pointed at visible details or ended with a question. This reply: do NOT use "가까이 보시면", "보이시죠", "보이세요", "look closely", and do NOT end with a question. End on a new fact.'})
     msgs.append({'role': 'user', 'content': str(body.get('text', ''))[:600]})
     return msgs
 
@@ -164,7 +176,7 @@ def chat_payload(msgs, mode=''):
     if MODEL.startswith(('gpt-5', 'o1', 'o3', 'o4')):
         p = {'model': MODEL, 'messages': msgs, 'max_completion_tokens': 3000 if long else 1500}   # 추론 모델은 temperature 를 못 바꾸고, 생각하는 데도 토큰이 든다
     else:
-        p = {'model': MODEL, 'messages': msgs, 'temperature': 0.7 if mode == 'quiz' else 0.4 if mode in ('narrate', 'narrate_short') else 0.5, 'max_tokens': 900 if long else 320}
+        p = {'model': MODEL, 'messages': msgs, 'temperature': 0.7 if mode == 'quiz' else 0.4 if mode in ('narrate', 'narrate_short') else 0.6, 'max_tokens': 900 if long else 320}
     if mode == 'quiz':
         p['response_format'] = {'type': 'json_object'}
     return p
