@@ -632,7 +632,7 @@ body.present #onb.on { display:flex; }
 .oa2-pool { position:absolute; left:50%; top:206px; width:240px; height:64px; margin-left:-120px; border-radius:50%; background:radial-gradient(closest-side, rgba(49,130,246,.30) 0%, rgba(49,130,246,.12) 55%, rgba(49,130,246,0) 100%); }
 .ob-pg.cur .oa2-pool { animation:oa2Pool 3.2s ease-in-out infinite; }
 @keyframes oa2Pool { 0%,100% { transform:scale(.92); opacity:.75; } 50% { transform:scale(1.05); opacity:1; } }
-.oa2-ex { left:50%; top:28px; width:96px; height:216px; margin-left:-62px; object-fit:contain; }   /* 12-15d (user): 금동 미륵보살 반가사유상 (83호), cut out from 유물 정리/사유의방 */
+.oa2-ex { left:50%; top:8px; width:108px; height:240px; margin-left:-68px; object-fit:contain; }   /* 12-15d (user): 금동 미륵보살 반가사유상 (83호), cut out from 유물 정리/사유의방 */
 .oa2-qi { right:14px; top:22px; width:96px; height:96px; }
 .oa2-qi .qiav { display:block; width:100%; height:100%; filter:drop-shadow(0 10px 16px rgba(25,31,40,.14)); }
 .oa2-qi i { position:absolute; right:8px; top:6px; width:26px; height:26px; border-radius:50%; background:var(--primary); border:3px solid #fff; box-sizing:border-box; display:grid; place-items:center; color:#fff; font:800 14px/1 system-ui, sans-serif; font-style:normal; box-shadow:0 4px 10px rgba(49,130,246,.35); }
@@ -642,6 +642,9 @@ body.present #onb.on { display:flex; }
 .oa3-c { position:absolute; left:50%; top:50%; width:118px; height:150px; margin:-75px 0 0 -59px; border-radius:22px; background:#fff; box-shadow:0 12px 30px rgba(25,31,40,.12); display:grid; place-items:center; transform:translateX(var(--x)) rotate(var(--r)); }
 .oa3-c img { width:84%; height:70%; object-fit:contain; }
 .oa3-c.mid { z-index:2; width:132px; height:168px; margin:-90px 0 0 -66px; background:linear-gradient(180deg,#F2F8FF 0%,#fff 100%); }
+/* 12-15 (user): cards melted into the white page → grey tiles, the newest one soft blue with a blue edge; the check mark is gone */
+.oa3-c { background:#F2F4F6; box-shadow:0 10px 24px rgba(25,31,40,.10); }
+.oa3-c.mid { background:#E8F3FF; box-shadow:inset 0 0 0 2px #90C2FF, 0 14px 30px rgba(49,130,246,.18); }
 .oa3-ok { position:absolute; z-index:3; left:50%; top:50%; margin:52px 0 0 34px; width:46px; height:46px; border-radius:50%; background:var(--primary); box-shadow:0 8px 18px rgba(49,130,246,.35); display:grid; place-items:center; }
 .oa3-ok svg { width:24px; height:24px; }
 .oa-sp { position:absolute; width:16px; height:16px; } .oa-sp svg { width:100%; height:100%; display:block; }
@@ -1196,7 +1199,7 @@ try { if (HELLO_CLIP.on()) HELLO_CLIP.el(); } catch (e) {}
    on-device voice (Supertonic 3 · F1, like the hello) → assets/voice/p/<hash of the exact text>.m4a. Change a line's wording and its
    hash no longer matches: it is then simply synthesized live (record again with the scratch e2e/mkclips.mjs). */
 const oneVoice = () => document.body.classList.contains('present');   // checked when speaking: the class is set later in the page
-const QI_CLIPS = new Set(["72abc1b8", "0445b3e2", "f8d531e7", "630620f5", "bf3da59a", "4c733392", "094b921f", "59cbf39f", "67c46983", "13fd08cb", "ae5bde8b", "a1593343", "db78ebc7", "86b34017", "c60feade", "ee576648", "912264e6", "76236880", "8703acf8", "b540ecca", "c1e72c16", "9179fa90", "e3c7ead8", "96b9063a", "e8a61cb7", "4e329fc7", "5df8cbc1", "ae2c1809", "04f9ad9d", "b260fa4d"]);
+const QI_CLIPS = new Set(["5127739f", "0445b3e2", "a678d2d7", "630620f5", "bf3da59a", "4c733392", "094b921f", "59cbf39f", "67c46983", "13fd08cb", "ae5bde8b", "a1593343", "db78ebc7", "86b34017", "c60feade", "ee576648", "912264e6", "76236880", "8703acf8", "b540ecca", "c1e72c16", "9179fa90", "e3c7ead8", "96b9063a", "e8a61cb7", "4e329fc7", "5df8cbc1", "ae2c1809", "04f9ad9d", "b260fa4d"]);
 function clipHash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 /* speak text; calls onend when done. Falls back to a reading-speed timer when speech is off / unavailable. */
 function speak(text, onend, prof) {
@@ -2527,13 +2530,13 @@ Object.assign(T.ko, {
   quietOnMsg: '네, 부르실 때까지 조용히 있을게요.', quietOffMsg: '네, 유물 앞에 머무르시면 다시 말씀드릴게요.', micDenied: '마이크 사용이 막혀 있어요. 브라우저 설정에서 마이크를 허용해 주세요.',
   right: '맞아요.', wrong: '아쉽지만 아니에요.', added: '도감에 담았어요', puzzleHelp: '빠진 조각을 고른 다음, 들어갈 자리를 눌러 주세요.', notFound: '아직 못 만났어요',
   chipMore: '더 듣고 싶어요', chipMade: '누가, 왜 만들었어요?', chipEasy: '쉽게 풀어 주세요', chipToday: '오늘 뭐부터 볼까요?',
-  laterOk: '네, 편하게 보세요. 궁금한 게 생기면 불러 주세요.', alreadyDex: '이미 도감에 있는 유물이에요', stopped: '잠시 멈출게요. 궁금한 점이 있으면 편하게 물어보세요.',
+  laterOk: '네, 편하게 둘러보시고 궁금한 점이 생기면 언제든지 질문해 주세요.', alreadyDex: '이미 도감에 있는 유물이에요', stopped: '잠시 멈출게요. 궁금한 점이 있으면 편하게 물어보세요.',
   facilityMsg: '화장실이나 식당 위치는 제가 정확히 알지 못해요. 안내 데스크나 층별 안내도에서 확인해 주세요.',
   todayReply: '마음 가는 곳부터 천천히 보세요. 유물 가까이 잠깐 머무르시면 휴대폰이 살짝 떨리고, 제가 먼저 여쭤볼게요.',
   piecesNote: '듣기·질문·퀴즈·퍼즐 중 세 가지를 하시거나, 퀴즈와 퍼즐을 모두 푸시면 도감에 담겨요.', stSpeaking: '이야기하는 중', gotPiece: n => `조각 하나를 모았어요 · ${n} / 3`, pieceDone: '조각 3개를 다 모으셨어요.', dexGot: '도감에 담겼어요',
   keepTalking: '이야기 더 나누기', chipAskGo: '더 물어보기', quizLead: '방금 들으신 이야기로 문제를 내 볼게요.', quizGood: (r, n) => `${n}문제 중 ${r}문제 맞히셨어요.`,
   quizTry: '조금 까다로웠죠. 퍼즐을 맞춰 보시거나, 궁금한 걸 더 물어보셔도 좋아요.', puzzleLead: '이번엔 빠진 조각을 맞춰 보실래요?', puzzleDone: '다 맞추셨어요. 원래 모습 그대로예요.',
-  qNear: '지금 보고 계신 유물, 이야기 들려드릴까요?', yesN: '네, 들을래요', noN: '괜찮아요', nearLead: '이 유물 앞에 멈추셨네요',
+  qNear: '지금 보고 계신 유물에 대해 설명해드릴까요?', yesN: '네, 들을래요', noN: '괜찮아요', nearLead: '이 유물 앞에 멈추셨네요',
   lenQ: '얼마나 들려드릴까요?', lenShort: '짧게, 핵심만', lenShortSub: '20초쯤', lenLongSub: '만든 배경까지, 1분쯤', vzText: '글로 읽기',
   pushMsg: n => `‘${n}’도 함께 보시면 좋아요`, pushGo: '보러 갈게요', pushLater: '다음에 볼게요', pushOk: '네, 천천히 둘러보세요.',
   stSleep: '꾸벅꾸벅…', wakeUp: '앗, 잠깐 졸았네요. 궁금한 유물 앞에 서 계시면 바로 말씀드릴게요.' });
@@ -2567,7 +2570,7 @@ function onbArt(k) {
   if (k === 0) return `<div class="oa1"><div class="oa1-glow"></div>${ico('s_capcrown', 'd2', 'left:14px;top:30px;width:74px;height:74px;rotate:-10deg')}${ico('s_glass', 'd3', 'right:20px;top:18px;width:62px;height:62px;rotate:12deg')}${ico('g_shoes', 'd3', 'left:6px;bottom:42px;width:82px;height:60px;rotate:8deg')}${ico('b_sheep', 'd2', 'right:8px;bottom:36px;width:76px;height:76px;rotate:-6deg')}<div class="oa1-qi qiav ob-fl">${QI_SVG}</div></div>`;
   if (k === 1) return `<div class="oa2"><div class="oa2-pool"></div><img class="ob-fl ob-ico oa2-ex" src="assets/onb/pensive.webp" alt="" draggable="false"><span class="ob-fl oa2-qi d2"><span class="qiav">${QI_SVG}</span><i>!</i></span>${sp('#FFC84A', 'left:34px;top:74px')}${sp('#8FC1FF', 'left:58px;top:44px;width:11px;height:11px')}</div>`;
   const card = (id, cls, x, r) => `<div class="oa3-c ${cls}" style="--x:${x}px;--r:${r}deg"><img src="assets/icons/${id}.webp" alt=""></div>`;
-  return `<div class="oa3">${card('g_shoes', '', -92, -10)}${card('s_glass', '', 92, 10)}${card('s_horseman', 'mid', 0, 0)}<span class="oa3-ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${sp('#FFC84A', 'left:30px;top:30px')}${sp('#8FC1FF', 'right:26px;top:44px;width:12px;height:12px')}${sp('#FF9DBB', 'right:44px;bottom:40px;width:12px;height:12px')}</div>`;
+  return `<div class="oa3">${card('g_shoes', '', -92, -10)}${card('s_glass', '', 92, 10)}${card('s_horseman', 'mid', 0, 0)}${sp('#FFC84A', 'left:30px;top:30px')}${sp('#8FC1FF', 'right:26px;top:44px;width:12px;height:12px')}${sp('#FF9DBB', 'right:44px;bottom:40px;width:12px;height:12px')}</div>`;
 }
 function onbBuild() {
   const box = $('#onb'), key = S.set.lang; if (ONB.built === key) return; ONB.built = key; const ob = t('ob'); ONB.n = ob.length;
