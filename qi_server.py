@@ -226,7 +226,21 @@ class H(SimpleHTTPRequestHandler):
         p = self.path.split('?', 1)[0]
         if any(seg.startswith('.') for seg in p.split('/') if seg) or p.endswith(('.py', '.yaml', '.yml', '.example')):
             return self._json(404, {'error': 'not found'})                 # .env, .git, 서버 코드는 절대 내려주지 않음
+        self._route()
         return super().do_GET()
+
+    def do_HEAD(self):
+        self._route()
+        return super().do_HEAD()
+
+    # 주소 나누기 (2026-12-15 사용자 결정): 기본 주소(/)는 QI 2.0 발표용 화면(present.html),
+    # 3D 전시실은 /3d.html (또는 /3d, 예전 /index.html 도 그대로 3D). 파일 이름은 바꾸지 않는다.
+    ROUTES = {'/': '/present.html', '/3d': '/index.html', '/3d/': '/index.html', '/3d.html': '/index.html'}
+
+    def _route(self):
+        p, q = (self.path.split('?', 1) + [''])[:2]
+        if p in self.ROUTES:
+            self.path = self.ROUTES[p] + ('?' + q if q else '')
 
     def _read_body(self):
         """요청 본문을 항상 끝까지 읽는다 (Content-Length 또는 chunked). 너무 크면 None."""
