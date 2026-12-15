@@ -2092,14 +2092,14 @@ function awardDex(id) {
   p.date = new Date().toLocaleDateString(S.set.lang === 'en' ? 'en-US' : S.set.lang, { month: 'short', day: 'numeric' }); p.pts = pts; if (a) S.done.add(id); save(); if (a) { renderCourse(); renderTime(); } play('ok', 1); haptic([30, 40, 30], .3);
   const msg = pcount(id) >= 3 ? t('pieceDone') : t('dexGot'); addMsg('qa', msg); speak(msg, null, voiceOf(id)); const im = dexImg(id), c = mk('div', 'tcard card-get');
   c.innerHTML = `<em>${esc(t('dexGot'))}</em><div class="art${iconImg(id) ? ' ic' : ''}">${iconImg(id) ? icoTag(id) : im ? `<img src="${im}" alt="">` : ''}</div><div><small>No. ${String(no).padStart(3, '0')} · ${esc(t('nations')[a ? id : e.nation])}</small><h3>${esc(dexName(id))}</h3><p>${esc(a ? t('types')[id] : t('nations')[e.nation])}</p></div>`;
-  const row = mk('div', 'acts'); row.style.width = '100%'; row.classList.add('acts-dex'); row.appendChild(mkBtn(t('viewDex'), 'primary', () => openDex(true))); row.appendChild(mkBtn(t('keepTalking'), 'weak', () => { row.remove(); if (a) askChips(id, false); else if (llmOn()) { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); } })); c.appendChild(row); put(c);
+  const row = mk('div', 'acts'); row.style.width = '100%'; row.classList.add('acts-dex'); row.appendChild(mkBtn(t('viewDex'), 'primary', () => openDex(true))); row.appendChild(mkBtn(t('keepTalking'), 'weak', () => { row.remove(); if (a) askChips(id, false); else if (llmOn()) { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); } })); c.appendChild(row); put(c); setTimeout(() => window.journeyNextCard?.(id), 700);   // QI 2.0: what to see next, right below (12-15)
   const art = c.querySelector('.art'); if (art) setTimeout(() => sparkle(art, 14), 380);   // the piece pops in with a sparkle (living Dex, 2026-12-14)
 }
 
 function showCollected(id) {
   const a = ART[id], e = EXHMAP[id], no = a ? a.no : dexIds().indexOf(id) + 1, im = dexImg(id), c = mk('div', 'tcard card-get');
   c.innerHTML = `<em>${esc(t('alreadyDex'))}</em><div class="art${iconImg(id) ? ' ic' : ''}">${iconImg(id) ? icoTag(id) : im ? `<img src="${im}" alt="">` : ''}</div><div><small>No. ${String(no).padStart(3, '0')} · ${esc(t('nations')[a ? id : e.nation])}</small><h3>${esc(dexName(id))}</h3><p>${esc(a ? t('types')[id] : t('nations')[e.nation])}</p></div>`;
-  const row = mk('div', 'acts'); row.style.width = '100%'; row.classList.add('acts-dex'); row.appendChild(mkBtn(t('viewDex'), 'primary', () => openDex(true))); row.appendChild(mkBtn(t('keepTalking'), 'weak', () => { row.remove(); if (a) askChips(id, false); else if (llmOn()) { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); } })); c.appendChild(row); put(c);
+  const row = mk('div', 'acts'); row.style.width = '100%'; row.classList.add('acts-dex'); row.appendChild(mkBtn(t('viewDex'), 'primary', () => openDex(true))); row.appendChild(mkBtn(t('keepTalking'), 'weak', () => { row.remove(); if (a) askChips(id, false); else if (llmOn()) { addMsg('me', t('chipMore')); llmAnswer(t('chipMore'), id); } })); c.appendChild(row); put(c); setTimeout(() => window.journeyNextCard?.(id), 500);
 }
 /* ---- questions ---- */
 function userAsk(text, forced, noEcho, idOverride) {

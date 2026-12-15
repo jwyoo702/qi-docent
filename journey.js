@@ -27,6 +27,7 @@ const D = {
     wayT: n => `‘${n}’ 가는 길`, wayNow: r => `지금 계신 곳 · ${r}`, wayDist: (d, m) => `약 ${d}m · 걸어서 ${m}분`, youHere: '현재 위치', entr: '입구', hall: '역사의 길', pre: '선사실',
     approx: '간단한 지도예요. 실제 진열 위치와 조금 다를 수 있어요.', stepsT: '가는 길', wayBig: '길 안내 크게 보기', arrived: '도착했어요', walkOn: '걸어가 볼게요', jump: '바로 이동하기 (3D 시연용)',
     arrivedNote: '도착했어요. 작품 앞에 5초 머물면 큐아이가 먼저 말을 걸어요.',
+    cnT: '다음 여정', cnOf: (k, n) => `${n}점 중 ${k}번째`, cnThen: '그다음', cnGo: '길 안내 받기',
     nextGo: n => `그럼 여정의 다음 작품, ‘${n}’ 보러 가 볼까요? 지금 계신 곳에서 가는 길을 지도로 알려 드릴게요.`,
     stHall: '역사의 길에서 선사·고대관 입구로 들어가세요.', stOut: '지금 계신 전시실의 가운데 통로로 나오세요.',
     stWalk: (deep, r, d) => `${deep ? '안쪽' : '입구 쪽'}으로 ${r}까지 약 ${d}m 걸어가세요.`,
@@ -56,6 +57,7 @@ const D = {
     wayT: n => `Getting to ‘${n}’`, wayNow: r => `You are in ${r}`, wayDist: (d, m) => `About ${d} m · ${m} min walk`, youHere: 'You', entr: 'Entrance', hall: 'the main hall', pre: 'Prehistory',
     approx: 'A simple map — actual case positions may differ slightly.', stepsT: 'Directions', wayBig: 'Open directions', arrived: "I'm here", walkOn: "I'll walk there", jump: 'Jump there (3D demo)',
     arrivedNote: "You're here. Stay by the piece for 5 seconds and QI will speak up.",
+    cnT: 'Next on your tour', cnOf: (k, n) => `Stop ${k} of ${n}`, cnThen: 'After that', cnGo: 'Show me the way',
     nextGo: n => `Then shall we head to the next piece on your tour, ‘${n}’? Here's the way from where you are.`,
     stHall: 'From the main hall, enter the Prehistory & Ancient History galleries.', stOut: 'Step out to the central aisle of this gallery.',
     stWalk: (deep, r, d) => `Walk ${deep ? 'further in' : 'back toward the entrance'} to ${r}, about ${d} m.`,
@@ -85,6 +87,7 @@ const D = {
     wayT: n => `「${n}」への道`, wayNow: r => `現在地 · ${r}`, wayDist: (d, m) => `約${d}m · 徒歩${m}分`, youHere: '現在地', entr: '入口', hall: '歴史の道', pre: '先史室',
     approx: '簡単な地図です。実際の展示位置と少し違う場合があります。', stepsT: '道順', wayBig: '道案内を開く', arrived: '着きました', walkOn: '歩いて行きます', jump: 'すぐ移動 (3Dデモ)',
     arrivedNote: '着きました。作品の前に5秒いると、QIから話しかけます。',
+    cnT: '次のコース', cnOf: (k, n) => `${n}点中${k}番目`, cnThen: 'その次', cnGo: '道案内',
     nextGo: n => `では、コースの次の作品「${n}」を見に行きましょうか？今いる場所からの道を地図でご案内します。`,
     stHall: '歴史の道から先史・古代館の入口へ入ってください。', stOut: 'いまの展示室の中央通路へ出てください。',
     stWalk: (deep, r, d) => `${deep ? '奥' : '入口'}の方へ、${r}まで約${d}m歩いてください。`,
@@ -114,6 +117,7 @@ const D = {
     wayT: n => `去“${n}”的路线`, wayNow: r => `当前位置 · ${r}`, wayDist: (d, m) => `约${d}米 · 步行${m}分钟`, youHere: '当前位置', entr: '入口', hall: '历史之路', pre: '史前展厅',
     approx: '简易地图，实际展柜位置可能略有不同。', stepsT: '路线', wayBig: '查看路线', arrived: '我到了', walkOn: '我走过去', jump: '直接移动（3D演示）',
     arrivedNote: '到了。在展品前停留5秒，QI会主动和你说话。',
+    cnT: '下一站', cnOf: (k, n) => `共${n}件 · 第${k}件`, cnThen: '再之后', cnGo: '带我去',
     nextGo: n => `那我们去看路线上的下一件“${n}”吧？我用地图告诉你从这里怎么走。`,
     stHall: '从历史之路进入先史·古代馆入口。', stOut: '请先走到本展厅的中央通道。',
     stWalk: (deep, r, d) => `向${deep ? '里面' : '入口方向'}走到${r}，约${d}米。`,
@@ -265,6 +269,21 @@ function afterNo(id, said) {
   const nx = J.started ? left().find(x => x !== id) : null; if (!nx) return false;
   const m2 = jt('nextGo')(cleanName(nx)); addMsg('qa', m2); wayCard(nx); speak(said, () => speak(m2)); return true;
 }
+/* ---- after a piece is done (Dex card), the chat shows the next tour stop at a glance (user 2026-12-15) ---- */
+function nextCard(from) {
+  if (!J.started) return false; const rest = left().filter(x => x !== from), nx = rest[0]; if (!nx) return false;
+  document.querySelectorAll('#msgs .card-next').forEach(x => x.remove());   // only the latest one stays: it is a signpost, not history
+  const w = wayOf(nx), k = J.route.indexOf(nx) + 1, then = rest.slice(1, 3), c = mk('div', 'tcard card-next'); c.dataset.next = nx;
+  c.innerHTML = `<div class="cn-top"><em class="jtag">${esc(jt('cnT'))}</em><small>${esc(jt('cnOf')(k, J.route.length))}</small></div>`
+    + `<div class="cn-main"><span class="cn-im jframe">${pic(photo(nx))}</span><span class="cn-bd"><small>${esc(roomOf(nx))}</small><b>${nm(nx)}</b>${w ? `<span class="cn-dist">${esc(w.near ? jt('arrived') : jt('wayDist')(w.d, w.min))}</span>` : ''}</span></div>`
+    + (then.length ? `<div class="cn-then"><small>${esc(jt('cnThen'))}</small>${then.map(x => `<span>${img(thumb(x), 'cn-th')}<i>${nm(x)}</i></span>`).join('')}</div>` : '');
+  const row = mk('div', 'cn-acts'), btn = (label, cls, fn) => { const b = mk('button', 'b48 ' + cls); b.textContent = label; b.onclick = e => { e.stopPropagation(); unlockAudio(); fn(); }; row.appendChild(b); };
+  btn(jt('cnGo'), 'primary', () => openWay(nx));
+  if (W3()) btn(jt('jump'), 'weak', () => { try { WORLD_API.goTo(nx); } catch (x) {} });
+  else btn(jt('arrived'), 'weak', () => simGo(nx));   // presentation: arriving = standing by the piece
+  c.appendChild(row); put(c); return true;
+}
+window.journeyNextCard = nextCard;
 window.journeyAfterNo = afterNo;
 window.journeyWay = openWay;
 /* ---- the phone gives a small visible buzz when QI speaks up (user 2026-12-15) ---- */

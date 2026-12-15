@@ -226,3 +226,19 @@
 /* 12-15 (user): Dex opened from a chat card gets a '<' back to the chat; the two card buttons stay on one line */
 #phone.jon.dexchat #dex-back { display:inline-flex !important; }
 body.present .acts-dex .b48 { flex:1 1 auto; min-width:0; white-space:nowrap; padding-left:16px; padding-right:16px; }
+
+/* 12-15 (user): next tour stop at a glance, in the chat after the Dex card */
+.card-next { padding:16px; display:flex; flex-direction:column; gap:14px; }
+.card-next .cn-top { display:flex; align-items:center; justify-content:space-between; gap:8px; } .card-next .cn-top small { font-size:12.5px; line-height:18px; color:var(--mut); }
+.card-next .cn-main { display:flex; align-items:center; gap:14px; }
+.card-next .cn-im { width:76px; height:76px; flex:none; border-radius:16px; }
+.card-next .cn-bd { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.card-next .cn-bd small { font-size:12.5px; line-height:18px; color:var(--mut); }
+.card-next .cn-bd b { font-size:17px; line-height:25px; font-weight:700; color:var(--ink); letter-spacing:-.2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.card-next .cn-dist { font-size:13px; line-height:19px; font-weight:600; color:var(--primary); }
+.card-next .cn-then { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-top:12px; border-top:1px solid #F2F4F6; }
+.card-next .cn-then small { font-size:12.5px; color:var(--mut); margin-right:2px; }
+.card-next .cn-then span { display:inline-flex; align-items:center; gap:6px; max-width:100%; height:30px; padding:0 10px 0 4px; border-radius:999px; background:var(--chip); font-size:13px; color:var(--body); }
+.card-next .cn-then i { font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; }
+.card-next .cn-th { width:22px; height:22px; border-radius:50%; object-fit:contain; background:#fff; flex:none; }
+.card-next .cn-acts { display:flex; gap:8px; } .card-next .cn-acts .b48 { flex:1 1 auto; min-width:0; white-space:nowrap; }
