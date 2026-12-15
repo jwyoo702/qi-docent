@@ -1,0 +1,195 @@
+/* QI 2.0 — journey screens. Toss design system (design/TOSS DESIGN.md): blue #3182F6, greys, 24 px margins, CTA 56/16, cards 20.
+   Rule: overview screens (home, tour, record) = grey background with white cards; single-task screens (setup, piece) = white. */
+#journey { position:absolute; inset:0; z-index:28; display:flex; flex-direction:column; padding:54px 0 34px; background:var(--bg); color:var(--ink); font-family:var(--font); letter-spacing:-.3px; }
+#journey[hidden] { display:none; }
+#phone:not([data-view="agent"]) #journey { display:none; }
+#journey[data-page="setup"], #journey[data-page="plan"], #journey[data-page="view"] { background:#fff; }
+#journey.has-nav { padding-bottom:86px; }
+#journey button { font-family:inherit; letter-spacing:inherit; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+#journey button:active, #jnav button:active, #jask button:active, #jlang button:active { transform:scale(.98); }
+#journey img { display:block; }
+#journey .qiav, #jask .qiav { display:block; }
+#journey .qiav svg, #jask .qiav svg { width:100%; height:100%; display:block; }
+
+/* top bar */
+.jbar { flex:none; height:56px; display:flex; align-items:center; gap:4px; padding:0 12px 0 20px; }
+.jbar .jsp { flex:1; }
+.jbrand-av { width:32px; height:32px; border-radius:50%; }
+.jbrand { margin-left:6px; font-size:18px; line-height:26px; font-weight:700; }
+.jib { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:none; color:var(--ink); padding:0; }
+.jib svg { width:24px; height:24px; }
+.jbar .jib:first-child { margin-left:-8px; }
+.jtxt { height:40px; padding:0 8px; background:none; font-size:15px; line-height:22px; font-weight:600; color:var(--mut); }
+
+/* body + footer */
+.jmain { flex:1; min-height:0; overflow-y:auto; padding:8px var(--m) 24px; scrollbar-width:none; word-break:keep-all; overflow-wrap:anywhere; }
+.jmain::-webkit-scrollbar { display:none; }
+.jfoot { flex:none; display:flex; flex-direction:column; padding:12px var(--m) 8px; background:inherit; }
+.jcta { width:100%; height:56px; border-radius:16px; background:var(--primary); color:#fff; font-size:17px; line-height:24px; font-weight:600; }
+.jcta.weak { background:var(--primary-soft); color:var(--primary-strong); }
+.jtextbtn { width:100%; height:44px; margin-top:4px; background:none; font-size:15px; line-height:22px; font-weight:600; color:var(--mut); }
+.jh1 { margin:4px 0 8px; font-size:26px; line-height:36px; font-weight:700; letter-spacing:-.6px; color:var(--ink); white-space:pre-line; }
+.jlede { margin:0 0 28px; font-size:16px; line-height:24px; color:var(--body); }
+.jmeta { margin:0; font-size:15px; line-height:22px; color:var(--mut); }
+.jhead { margin:4px 0 20px; } .jhead .jh1 { margin-bottom:4px; }
+.jlink { display:inline-flex; align-items:center; gap:2px; height:28px; padding:0; background:none; font-size:14px; line-height:20px; font-weight:500; color:var(--mut); }
+.jlink svg { width:16px; height:16px; }
+.jlink.sm { margin-left:8px; color:var(--primary-strong); font-weight:600; vertical-align:baseline; height:auto; }
+
+/* tags + buttons */
+.jtag { display:inline-flex; align-items:center; gap:3px; height:22px; padding:0 8px; border-radius:6px; background:var(--primary-soft); color:var(--primary-strong); font-size:12px; line-height:18px; font-weight:600; font-style:normal; white-space:nowrap; flex:none; }
+.jtag.here { background:var(--primary); color:#fff; }
+.jtag.done { background:var(--chip); color:var(--body); } .jtag.done svg { width:12px; height:12px; }
+.jtag.gray { background:var(--chip); color:var(--mut); }
+.jloc { display:inline-flex; align-items:center; gap:4px; font-size:13px; line-height:19px; color:var(--mut); }
+.jloc svg { width:16px; height:16px; flex:none; }
+.jbtn { height:44px; padding:0 16px; border-radius:12px; font-size:15px; line-height:22px; font-weight:600; background:var(--chip); color:var(--body); }
+.jbtn.soft { background:var(--primary-soft); color:var(--primary-strong); }
+.jbtn.primary { background:var(--primary); color:#fff; }
+.jbtn.full { width:100%; }
+.jbtn.sm { height:36px; padding:0 14px; border-radius:10px; font-size:14px; flex:none; }
+.jbtn.lg { flex:1; height:56px; border-radius:16px; font-size:17px; }
+.jrow2 { display:flex; gap:8px; } .jrow2 .jbtn { flex:1; }
+
+/* setup */
+.jsec { margin-bottom:28px; }
+.jsec h3 { margin:0 0 12px; font-size:15px; line-height:22px; font-weight:600; color:var(--ink); }
+.jsec h3 small { margin-left:6px; font-size:13px; font-weight:400; color:var(--mut); }
+.jgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.jseg { display:flex; gap:8px; }
+.jchoice { flex:1; min-width:0; height:48px; padding:0 4px; border-radius:14px; background:var(--chip); color:var(--body); font-size:15px; line-height:22px; font-weight:600; transition:background .15s, box-shadow .15s, color .15s; }
+.jchoice[aria-pressed="true"] { background:var(--primary-soft); color:var(--primary-strong); box-shadow:inset 0 0 0 1.5px var(--primary); }
+.jtopic { height:124px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+.jtopic img { width:60px; height:60px; object-fit:contain; }
+
+/* planning */
+.jplan { display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:96px; }
+.jplan-av { width:112px; height:112px; animation:jbob 1.6s ease-in-out infinite; }
+.jplan h2 { margin:24px 0 4px; font-size:22px; line-height:32px; font-weight:700; letter-spacing:-.4px; }
+.jplan p { margin:0; font-size:15px; line-height:22px; color:var(--mut); }
+.jplan-strip { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:28px 0 12px; max-width:330px; }
+.jplan-strip i { width:44px; height:44px; padding:5px; box-sizing:border-box; border-radius:12px; background:var(--chip); animation:jpop .4s cubic-bezier(.3,1.4,.5,1) both; animation-delay:calc(var(--i) * 110ms); }
+.jplan-strip img { width:100%; height:100%; object-fit:contain; }
+.jplan small { font-size:14px; line-height:20px; color:var(--mut); }
+@keyframes jbob { 50% { transform:translateY(-6px); } }
+@keyframes jpop { from { opacity:0; transform:scale(.6); } }
+
+/* cards */
+.jcard { display:block; width:100%; box-sizing:border-box; margin:0 0 12px; padding:20px; border-radius:20px; background:#fff; text-align:left; color:inherit; }
+.jhere { display:flex; align-items:center; gap:12px; padding:16px 16px 16px 20px; box-shadow:inset 0 0 0 1.5px var(--primary-mid); }
+.jhere-av { width:40px; height:40px; flex:none; }
+.jhere-tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.jhere-tx b { font-size:15px; line-height:22px; font-weight:600; }
+.jhere-tx small { font-size:13px; line-height:19px; color:var(--mut); }
+.jnext { padding:0; overflow:hidden; }
+.jnext-im { display:block; height:208px; }
+/* photo frame: blurred fill + whole photo (home card, artwork page) */
+.jframe { position:relative; overflow:hidden; background:#E5E8EB; isolation:isolate; }
+.jframe .jpic-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(24px) saturate(1.15); transform:scale(1.3); opacity:.85; z-index:-1; }
+.jframe .jpic { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 6px 18px rgba(0,0,0,.18)); }
+.jnext-bd { display:block; padding:16px 20px 0; }
+.jnext-top { display:flex; align-items:center; justify-content:space-between; }
+.jnext-top small { font-size:13px; line-height:19px; color:var(--mut); font-weight:500; }
+.jnext-bd b { display:block; margin:8px 0 4px; font-size:22px; line-height:30px; font-weight:700; letter-spacing:-.4px; color:var(--ink); }
+.jnext-hint { display:flex; align-items:center; gap:8px; margin:16px 20px 0; padding:14px 0 18px; border-top:1px solid var(--line); font-size:13px; line-height:19px; color:var(--body); }
+.jnext-hint svg { width:20px; height:20px; flex:none; color:var(--primary); }
+.jalldone { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+.jalldone b { font-size:17px; line-height:24px; }
+.jprog-hd { display:flex; align-items:center; justify-content:space-between; }
+.jprog-hd b { font-size:17px; line-height:24px; font-weight:700; }
+.jprog-hd b span { margin-left:4px; color:var(--primary); }
+.jstrip { display:flex; gap:8px; margin-top:16px; overflow-x:auto; scrollbar-width:none; padding:4px 4px 2px; margin-left:-4px; }
+.jstrip button { position:relative; flex:none; width:48px; height:48px; padding:6px; border-radius:14px; background:var(--chip); }
+.jstrip button img { width:100%; height:100%; object-fit:contain; }
+.jstrip button.done { background:var(--primary-soft); }
+.jstrip button.next { box-shadow:inset 0 0 0 2px var(--primary); background:#fff; }
+.jstrip button i { position:absolute; right:-4px; top:-4px; width:18px; height:18px; border-radius:50%; background:var(--primary); color:#fff; display:grid; place-items:center; box-shadow:0 0 0 2px #fff; }
+.jstrip button i svg { width:11px; height:11px; }
+.jbar-p { height:6px; margin-top:14px; border-radius:3px; background:var(--line); overflow:hidden; }
+.jbar-p i { display:block; height:100%; border-radius:3px; background:var(--primary); transition:width .4s; }
+.jsug-hd { display:flex; align-items:center; gap:8px; }
+.jsug-av { width:28px; height:28px; flex:none; }
+.jsug-hd b { font-size:15px; line-height:22px; font-weight:700; }
+.jsug p { margin:10px 0 16px; font-size:15px; line-height:24px; color:var(--body); }
+.jpair { display:flex; align-items:center; gap:8px; margin-top:14px; }
+.jpair img { width:44px; height:44px; padding:5px; box-sizing:border-box; border-radius:12px; background:var(--chip); object-fit:contain; }
+.jpair-ar { display:grid; color:var(--hint); } .jpair-ar svg { width:18px; height:18px; }
+
+/* tour list as a timeline */
+.jlist { padding:4px 20px; }
+.jrow { position:relative; display:flex; align-items:center; gap:12px; width:100%; padding:12px 0; background:none; text-align:left; color:var(--ink); }
+.jrow:not(:last-child)::after { content:""; position:absolute; left:11px; top:calc(50% + 16px); height:calc(100% - 32px); width:2px; border-radius:1px; background:var(--line); }
+.jrow.is-done:not(:last-child)::after { background:var(--primary-mid); }
+.jn { width:24px; height:24px; flex:none; border-radius:50%; display:grid; place-items:center; background:var(--chip); color:var(--mut); font-size:12px; line-height:1; font-weight:700; font-style:normal; }
+.jn.next { background:var(--primary); color:#fff; }
+.jn.done { background:var(--primary-soft); color:var(--primary); } .jn.done svg { width:13px; height:13px; }
+.jth { width:48px; height:48px; flex:none; padding:4px; box-sizing:border-box; border-radius:12px; background:var(--chip); object-fit:contain; }
+.jrow-tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.jrow-tx small { font-size:13px; line-height:19px; color:var(--mut); }
+.jrow-tx b { font-size:16px; line-height:24px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.jrow.is-done .jrow-tx b { color:var(--body); font-weight:500; }
+.jchev { display:grid; color:var(--hint); } .jchev svg { width:18px; height:18px; }
+
+/* one piece */
+.jphoto { height:260px; border-radius:20px; }
+.jtags { display:flex; align-items:center; gap:8px; margin:20px 0 6px; }
+.jtitle { margin:0 0 20px; }
+.jtip { display:flex; gap:12px; margin-bottom:12px; padding:16px; border-radius:16px; background:var(--primary-soft); }
+.jtip-av { width:32px; height:32px; flex:none; }
+.jtip > span:last-child { flex:1; min-width:0; }
+.jtip b { display:block; font-size:14px; line-height:20px; font-weight:700; color:var(--primary-strong); }
+.jtip p { margin:2px 0 0; font-size:15px; line-height:24px; color:var(--ink); }
+.jtip.cmp { background:var(--chip); flex-direction:column; gap:10px; }
+.jtip.cmp .jpair { margin:0; } .jtip.cmp .jpair img { background:#fff; }
+.jtip.cmp b { color:var(--ink); }
+.jlabel { margin:24px 0; }
+.jlabel h3 { margin:0 0 8px; font-size:14px; line-height:20px; font-weight:600; color:var(--mut); }
+.jlabel p { margin:0; font-size:16px; line-height:26px; color:var(--body); }
+.jacts { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.jact { height:76px; border-radius:16px; background:var(--chip); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-size:13px; line-height:19px; font-weight:600; color:var(--body); }
+.jact svg { width:24px; height:24px; color:var(--ink); }
+
+/* record */
+.jstats { display:flex; padding:20px 8px; margin-top:20px; }
+.jstats span { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.jstats span + span { border-left:1px solid var(--line); }
+.jstats small { font-size:13px; line-height:19px; color:var(--mut); }
+.jstats b { font-size:20px; line-height:28px; font-weight:700; }
+.jempty { margin:40px 0; text-align:center; font-size:15px; color:var(--mut); }
+
+/* bottom tabs */
+#jnav { display:none; position:absolute; left:0; right:0; bottom:0; z-index:30; height:86px; box-sizing:border-box; padding:0 8px 34px; background:#fff; border-top:1px solid var(--line); border-radius:0 0 46px 46px; }
+#phone.jnav-on #jnav { display:flex; }
+#jnav button { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; background:none; border:0; padding:0; color:var(--hint); font-family:var(--font); font-size:11px; line-height:16px; font-weight:500; cursor:pointer; }
+#jnav button svg { width:24px; height:24px; }
+#jnav button.on { color:var(--ink); font-weight:700; }
+#phone.jnav-on[data-view="agent"] #v-agent, #phone.jnav-on[data-view="dex"] #v-dex { padding-bottom:86px; }
+#phone.jon #btn-dex, #phone.jon #dex-back { display:none !important; }
+
+/* QI noticed you: the question sheet, then the length choice */
+#jask h3 { margin:16px 0 20px; font-size:20px; line-height:30px; font-weight:700; letter-spacing:-.4px; color:var(--ink); word-break:keep-all; }
+.ja-lead { display:flex; align-items:center; gap:6px; margin-top:8px; font-size:14px; line-height:20px; font-weight:600; color:var(--primary-strong); }
+.ja-lead svg { width:20px; height:20px; animation:jbuzz .9s ease-in-out 2; }
+.ja-obj { display:flex; align-items:center; gap:12px; margin-top:14px; padding:12px; border-radius:16px; background:var(--chip); }
+.ja-obj img { width:48px; height:48px; flex:none; padding:4px; box-sizing:border-box; border-radius:12px; background:#fff; object-fit:contain; }
+.ja-obj span { flex:1; min-width:0; display:flex; flex-direction:column; }
+.ja-obj small { font-size:13px; line-height:19px; color:var(--mut); }
+.ja-obj b { font-size:16px; line-height:24px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#jask .jbtn, .ja-len, .jlang-row { font-family:var(--font); border:0; cursor:pointer; }
+.ja-lens { display:flex; flex-direction:column; gap:8px; }
+.ja-len { display:flex; align-items:center; gap:12px; width:100%; padding:16px; border-radius:16px; background:var(--chip); text-align:left; color:var(--ink); }
+.ja-len.pref { background:var(--primary-soft); }
+.ja-len > i { width:40px; height:40px; flex:none; display:grid; place-items:center; border-radius:12px; background:#fff; }
+.ja-len > i svg { width:22px; height:22px; }
+.ja-len > span { flex:1; min-width:0; display:flex; flex-direction:column; }
+.ja-len b { font-size:16px; line-height:24px; font-weight:600; }
+.ja-len small { font-size:13px; line-height:19px; color:var(--mut); }
+.ja-len > svg { width:18px; height:18px; flex:none; color:var(--hint); }
+.jlang-row { display:flex; align-items:center; justify-content:space-between; width:100%; height:56px; padding:0; background:none; font-size:16px; line-height:24px; font-weight:500; color:var(--ink); }
+.jlang-row.on { color:var(--primary-strong); font-weight:600; } .jlang-row svg { width:20px; height:20px; color:var(--primary); }
+@keyframes jbuzz { 0%,100% { transform:none; } 20%,60% { transform:rotate(-12deg); } 40%,80% { transform:rotate(12deg); } }
+
+/* while the visitor stays by a piece: a quiet signal on QI (no words — the "signal" step of the level-4 plan) */
+#phone[data-dwell="1"] .jbrand-av, #phone[data-dwell="1"] .tav { animation:jdwell 1.3s ease-out infinite; border-radius:50%; }
+@keyframes jdwell { 0% { box-shadow:0 0 0 0 rgba(49,130,246,.45); } 100% { box-shadow:0 0 0 12px rgba(49,130,246,0); } }
+@media (prefers-reduced-motion:reduce) { .jplan-av, .jplan-strip i, .ja-lead svg, #phone[data-dwell="1"] .jbrand-av, #phone[data-dwell="1"] .tav { animation:none !important; } }

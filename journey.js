@@ -1,0 +1,355 @@
+// QI 2.0 — personalised visit (presentation page). Rule-based planning; nothing leaves the page except the narration lens sent with an AI request.
+// Flow: preferences → plan → home / tour / piece → (stay 5 s by a piece) → QI notices and asks → length → story in the QI tab → recorded → next stop.
+(() => {
+'use strict';
+const LS = ['ko', 'en', 'ja', 'zh'];
+const D = {
+  ko: { brand: '큐아이', edit: '취향 바꾸기', skip: '건너뛰기', back: '뒤로',
+    setupT: '오늘은 어떤 이야기를\n만나고 싶으세요?', setupS: '고르신 내용에 맞춰 큐아이가 관람 여정을 짜 드려요.',
+    secTopic: '관심 주제', secTopicS: '여러 개 고를 수 있어요', topics: ['예술과 미학', '왕과 권력', '일상생활', '제작 기술'],
+    secTime: '관람 시간', min: m => `${m}분`, open: '자유', secDepth: '해설 길이', depth: ['쉽고 짧게', '깊이 있게'], secLang: '언어',
+    plan: '나만의 여정 만들기', saveBtn: '이대로 저장', planning: '여정을 준비하고 있어요', planSub: n => `${n}점을 전시실 순서대로 골랐어요`,
+    tabs: ['홈', '여정', '큐아이', '도감'],
+    homeT: '오늘의 여정', left: m => `${m}분 남음`, noLimit: '시간 제한 없음', nextLbl: '다음 작품', hint: '작품 앞에 5초 머물면 큐아이가 먼저 말을 걸어요',
+    hereT: n => `지금 ‘${n}’ 앞에 계세요`, hereS: '이야기를 들려드릴까요?', listen: '이야기 듣기',
+    progT: '감상한 작품', all: '전체 보기', sugT: '큐아이의 제안', swap: '다른 작품 추천', allDone: '여정의 작품을 모두 감상했어요',
+    shortQ: m => `남은 시간이 ${m}분이에요. 핵심 작품만 볼까요?`, shortBtn: '핵심만 보기', keep: '그대로 볼게요', shortDone: n => `남은 시간에 맞춰 ${kn(n)} 점으로 줄였어요.`,
+    sugFirst: '고르신 주제에 맞춰 작품을 골랐어요. 첫 작품부터 천천히 보세요.', sugPairT: '이어서 보면 좋은 작품',
+    routeT: '여정', endTour: '여정 마치기', hereTag: '지금 여기', doneTag: '감상 완료', nextTag: '다음',
+    viewHere: '지금 보고 계신 유물', viewStop: i => `여정 ${i}번째 작품`, viewOff: '여정 밖 작품',
+    tipT: '이렇게 감상해 보세요', cmpT: '앞서 본 작품과 이어서', labelT: '전시 설명',
+    quiz: '퀴즈', puzzle: '퍼즐', ask: '질문하기', markDone: '감상 완료로 표시', add: '여정에 추가하기',
+    recT: '오늘의 관람 기록', statSeen: '감상한 작품', statTime: '관람 시간', statDex: '도감에 모은 유물', unitPc: n => `${n}점`, unitMin: n => `${n}분`,
+    recEmpty: '아직 감상한 작품이 없어요.', newTour: '새 여정 시작', cont: '여정 이어서 보기', rec: '추천', langT: '언어',
+    planned: n => `오늘은 ${kn(n)} 점을 골랐어요. 첫 작품부터 천천히 둘러보세요.`,
+    nextMsg: n => `다음 작품, ‘${n}’ 보러 가실래요?`, nextWhy: r => `여정의 다음 작품이에요. ${r}에 있어요.`,
+    room: (n, r) => `${n}실 ${r}`,
+    tips: ['형태와 장식을 먼저 보세요. 가장 먼저 눈에 들어오는 선을 따라가 보면 좋아요.', '이 물건을 가졌던 사람의 지위를 짐작할 단서를 찾아보세요.', '이 물건을 쓰던 사람의 하루를 떠올려 보세요.', '표면을 가까이 보세요. 만드는 과정에서 남은 흔적이 있는지 살펴보세요.'] },
+  en: { brand: 'QI', edit: 'Edit', skip: 'Skip', back: 'Back',
+    setupT: 'What would you like\nto discover today?', setupS: 'QI plans your visit around what you choose.',
+    secTopic: 'Interests', secTopicS: 'Choose one or more', topics: ['Art & beauty', 'Royal power', 'Daily life', 'Craft'],
+    secTime: 'Visit length', min: m => `${m} min`, open: 'Open', secDepth: 'Story length', depth: ['Short & easy', 'In depth'], secLang: 'Language',
+    plan: 'Plan my visit', saveBtn: 'Save', planning: 'Preparing your visit', planSub: n => `${n} pieces, in gallery order`,
+    tabs: ['Home', 'Tour', 'QI', 'Dex'],
+    homeT: "Today's tour", left: m => `${m} min left`, noLimit: 'No time limit', nextLbl: 'Up next', hint: 'Stay 5 seconds by a piece and QI speaks up first',
+    hereT: n => `You're at ‘${n}’`, hereS: 'Shall I tell you about it?', listen: 'Hear the story',
+    progT: 'Pieces explored', all: 'See all', sugT: 'QI suggests', swap: 'Suggest another', allDone: "You've seen every piece on your tour",
+    shortQ: m => `${m} minutes left. Focus on the highlights?`, shortBtn: 'Highlights only', keep: 'Keep my tour', shortDone: n => `Shortened to ${n} pieces for the time left.`,
+    sugFirst: 'Chosen for your interests. Start with the first piece.', sugPairT: 'Goes well together',
+    routeT: 'Tour', endTour: 'End tour', hereTag: 'You are here', doneTag: 'Explored', nextTag: 'Next',
+    viewHere: "In front of you now", viewStop: i => `Stop ${i} of your tour`, viewOff: 'Not on your tour',
+    tipT: 'How to look at it', cmpT: 'Connects with a piece you saw', labelT: 'Museum label',
+    quiz: 'Quiz', puzzle: 'Puzzle', ask: 'Ask', markDone: 'Mark as explored', add: 'Add to my tour',
+    recT: "Today's visit", statSeen: 'Explored', statTime: 'Time', statDex: 'In your Dex', unitPc: n => `${n}`, unitMin: n => `${n} min`,
+    recEmpty: "You haven't explored a piece yet.", newTour: 'Start a new tour', cont: 'Continue the tour', rec: 'For you', langT: 'Language',
+    planned: n => `I've picked ${n} pieces for today. Start with the first one.`,
+    nextMsg: n => `Next up: ‘${n}’. Shall we go?`, nextWhy: r => `It's the next stop on your tour, in the ${r}.`,
+    room: (n, r) => `${n} Gallery ${r}`,
+    tips: ['Look at the shape and decoration first — follow the first line that catches your eye.', 'Look for clues to the status of the person who owned it.', 'Imagine a day in the life of the person who used it.', 'Look closely at the surface for traces of how it was made.'] },
+  ja: { brand: 'キューアイ', edit: '変更', skip: 'スキップ', back: '戻る',
+    setupT: '今日はどんな物語に\n出会いたいですか？', setupS: '選んだ内容に合わせてキューアイが観覧コースを作ります。',
+    secTopic: '興味のあるテーマ', secTopicS: '複数選べます', topics: ['美術と美', '王と権力', '暮らし', '製作技術'],
+    secTime: '観覧時間', min: m => `${m}分`, open: '自由', secDepth: '解説の長さ', depth: ['短くやさしく', '詳しく'], secLang: '言語',
+    plan: 'コースを作る', saveBtn: '保存', planning: 'コースを準備しています', planSub: n => `展示室の順に${n}点を選びました`,
+    tabs: ['ホーム', 'コース', 'キューアイ', '図鑑'],
+    homeT: '今日のコース', left: m => `残り${m}分`, noLimit: '時間制限なし', nextLbl: '次の作品', hint: '作品の前に5秒とどまると、キューアイから声をかけます',
+    hereT: n => `いま「${n}」の前にいます`, hereS: 'お話ししましょうか？', listen: '解説を聞く',
+    progT: '鑑賞した作品', all: 'すべて見る', sugT: 'キューアイのおすすめ', swap: '別の作品', allDone: 'コースの作品をすべて鑑賞しました',
+    shortQ: m => `残り${m}分です。見どころだけにしますか？`, shortBtn: '見どころだけ', keep: 'このまま', shortDone: n => `残り時間に合わせて${n}点にしました。`,
+    sugFirst: 'テーマに合わせて選びました。最初の作品からどうぞ。', sugPairT: '続けて見たい作品',
+    routeT: 'コース', endTour: 'コースを終える', hereTag: 'いまここ', doneTag: '鑑賞済み', nextTag: '次',
+    viewHere: 'いま見ている作品', viewStop: i => `コースの${i}番目`, viewOff: 'コース外の作品',
+    tipT: 'こんなふうに見てみましょう', cmpT: '前に見た作品とつながり', labelT: '展示解説',
+    quiz: 'クイズ', puzzle: 'パズル', ask: '質問する', markDone: '鑑賞済みにする', add: 'コースに追加',
+    recT: '今日の観覧記録', statSeen: '鑑賞した作品', statTime: '観覧時間', statDex: '図鑑に集めた作品', unitPc: n => `${n}点`, unitMin: n => `${n}分`,
+    recEmpty: 'まだ鑑賞した作品はありません。', newTour: '新しいコース', cont: 'コースを続ける', rec: 'おすすめ', langT: '言語',
+    planned: n => `今日は${n}点を選びました。最初の作品からゆっくりどうぞ。`,
+    nextMsg: n => `次の作品「${n}」を見に行きませんか？`, nextWhy: r => `コースの次の作品です。${r}にあります。`,
+    room: (n, r) => `${n}室 ${r}`,
+    tips: ['まず形と装飾を見てください。最初に目に入る線をたどってみましょう。', '持ち主の身分を示す手がかりを探してみましょう。', 'これを使った人の一日を想像してみましょう。', '表面を近くで見て、製作の跡を探してみましょう。'] },
+  zh: { brand: 'QI', edit: '修改', skip: '跳过', back: '返回',
+    setupT: '今天想听\n什么样的故事？', setupS: 'QI会根据你的选择安排参观路线。',
+    secTopic: '兴趣主题', secTopicS: '可多选', topics: ['艺术之美', '王权', '日常生活', '制作工艺'],
+    secTime: '参观时间', min: m => `${m}分钟`, open: '自由', secDepth: '讲解长度', depth: ['简短易懂', '深入'], secLang: '语言',
+    plan: '生成我的路线', saveBtn: '保存', planning: '正在准备路线', planSub: n => `按展厅顺序选了${n}件`,
+    tabs: ['主页', '路线', 'QI', '图鉴'],
+    homeT: '今日路线', left: m => `剩余${m}分钟`, noLimit: '不限时间', nextLbl: '下一件', hint: '在展品前停留5秒，QI会先跟你打招呼',
+    hereT: n => `你正在“${n}”前`, hereS: '要听听它的故事吗？', listen: '听故事',
+    progT: '已欣赏', all: '查看全部', sugT: 'QI的建议', swap: '换一件', allDone: '路线上的展品都看完了',
+    shortQ: m => `还剩${m}分钟，只看重点展品吧？`, shortBtn: '只看重点', keep: '保持原路线', shortDone: n => `已按剩余时间缩短为${n}件。`,
+    sugFirst: '按你的兴趣选好了，从第一件开始慢慢看吧。', sugPairT: '适合接着看',
+    routeT: '路线', endTour: '结束路线', hereTag: '当前位置', doneTag: '已欣赏', nextTag: '下一件',
+    viewHere: '你眼前的展品', viewStop: i => `路线第${i}件`, viewOff: '路线外的展品',
+    tipT: '这样欣赏', cmpT: '与看过的展品相连', labelT: '展品说明',
+    quiz: '测验', puzzle: '拼图', ask: '提问', markDone: '标为已欣赏', add: '加入路线',
+    recT: '今日参观记录', statSeen: '已欣赏', statTime: '参观时间', statDex: '收入图鉴', unitPc: n => `${n}件`, unitMin: n => `${n}分钟`,
+    recEmpty: '还没有欣赏过展品。', newTour: '新路线', cont: '继续路线', rec: '推荐', langT: '语言',
+    planned: n => `今天选了${n}件，从第一件开始慢慢看吧。`,
+    nextMsg: n => `去看下一件“${n}”吧？`, nextWhy: r => `这是路线的下一件，在${r}。`,
+    room: (n, r) => `${n}展厅 ${r}`,
+    tips: ['先看形状和装饰，顺着最先吸引你的线条看下去。', '找找能反映主人身份的线索。', '想象一下使用者的一天。', '近看表面，找找制作时留下的痕迹。'] },
+};
+const jt = k => (D[S.set.lang] || D.en)[k] ?? D.ko[k];
+// spoken Korean counts read as words ("여섯 점"), not digits — the voice model can read "6점" as "육 점" (user 2026-12-15)
+function kn(n) { return ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯', '열여섯', '열일곱', '열여덟', '열아홉', '스무'][n] || String(n); }
+// QI's own announcements. The presentation page's speak() now handles the voice itself: pre-recorded lines in QI's voice,
+// otherwise it waits for QI's voice and never switches to the browser's robot voice (2026-12-15)
+function say(m) { speak(m); }
+const LENS = ['form, ornament and visual beauty', 'power, rank and who owned it', 'daily life and how people used it', 'materials and how it was made'];
+const GROUPS = [
+  'b_flower b_sheep s_glass s_earring g_yeonga b_chimi s_toou baek g_clay',
+  'g_crown1 b_crownorn s_belt g_stele s_capcrown b_beads g_shoes s_shoes gogu',
+  's_horseman g_stove s_boat b_cauldron g_tripod s_pottery g_sanggo s_toou b_sheep',
+  'gogu b_cap g_tile s_earring b_chimi g_crown2 b_beads s_glass b_ossuary'].map(x => x.split(' ').filter(id => exhOf(id)));
+const ORDER = ['gogu', 'baek', 'gaya', 'silla'];
+
+/* ---- icons (one stroke style everywhere) ---- */
+const svg = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  home: svg('<path d="M3.5 10.5 12 3.8l8.5 6.7V20a.8.8 0 0 1-.8.8H15v-6h-6v6H4.3a.8.8 0 0 1-.8-.8z"/>', 1.9),
+  route: svg('<path d="M12 21.2s-7-6-7-11.7a7 7 0 0 1 14 0c0 5.7-7 11.7-7 11.7z"/><circle cx="12" cy="9.5" r="2.6"/>', 1.9),   // map pin (user 2026-12-15)
+  qi: svg('<path d="M20.5 11.2c0 4.3-3.8 7.6-8.5 7.6-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6c-1.4-1.4-2.2-3.2-2.2-5.2 0-4.3 3.8-7.7 8.5-7.7s8.5 3.4 8.5 7.7z"/><path d="M8.5 11.3h.01M12 11.3h.01M15.5 11.3h.01" stroke-width="2.6"/>', 1.9),
+  dex: svg('<path d="M12 6.2C10 4.8 7.4 4.2 3.5 4.6v14.2c3.9-.4 6.5.2 8.5 1.6 2-1.4 4.6-2 8.5-1.6V4.6c-3.9-.4-6.5.2-8.5 1.6zM12 6.2v14.2"/>', 1.9),
+  globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5S9.7 5.9 12 3.5z"/>', 1.8),
+  back: svg('<path d="M15 5l-7 7 7 7"/>'), chev: svg('<path d="m9.5 6 6 6-6 6"/>'), check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6),
+  pin: svg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>', 1.8),
+  quiz: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/>', 1.9),
+  puzzle: svg('<path d="M9 4.5h3.2a1.8 1.8 0 1 1 3.6 0H19v3.8a1.8 1.8 0 1 1 0 3.6V15.5h-3.4a1.8 1.8 0 1 0-3.6 0H9v-3.6a1.8 1.8 0 1 1 0-3.6z" transform="translate(-2.5 2)"/>', 1.8),
+  ask: svg('<path d="M20 11c0 3.9-3.6 7-8 7-.9 0-1.8-.1-2.6-.4L5 19.5l1-3.4C4.8 14.8 4 13 4 11c0-3.9 3.6-7 8-7s8 3.1 8 7z"/>', 1.9),
+  arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 2),
+};
+
+/* ---- state ---- */
+const J = { topics: [0], minutes: 60, deep: false, route: [], seen: [], started: 0, ff: 0, page: 'setup', current: '', editing: false, shortAsked: false, ask: null };
+const panel = document.createElement('section'); panel.id = 'journey'; panel.hidden = true;
+const nav = document.createElement('nav'); nav.id = 'jnav';
+const askS = document.createElement('div'); askS.className = 'sheet'; askS.id = 'jask';
+const langS = document.createElement('div'); langS.className = 'sheet'; langS.id = 'jlang';
+phone.append(panel, nav, askS, langS);
+
+const cleanName = id => L(exhOf(id).name).replace(/\s*[（(][^()（）]*[)）]\s*$/, '');
+const nm = id => esc(cleanName(id));
+const natOf = id => exhOf(id).nation;
+const natName = id => esc(t('nations')[natOf(id)] || '');
+const roomOf = id => { const n = natOf(id); return ROOMNO[n] ? jt('room')(t('nations')[n] || '', ROOMNO[n]) : (t('nations')[n] || ''); };
+const thumb = id => iconImg(id) || dexImg(id) || '';
+const photo = id => (EXHMAP[id] ? EXH_IMG(id) : dexImg(id)) || thumb(id);
+const img = (src, cls = '') => src ? `<img class="${cls}" src="${src}" alt="" draggable="false">` : `<span class="${cls}"></span>`;
+// museum photos come in every shape and backdrop: fill the frame with a soft blurred copy, the whole photo sharp on top (user 2026-12-15: size didn't fit)
+const pic = src => src ? img(src, 'jpic-bg') + img(src, 'jpic') : '';
+const av = (cls = '') => `<span class="qiav ${cls}">${QI_SVG}</span>`;
+const used = () => Math.floor((Date.now() - J.started) / 60000) + J.ff;
+const remain = () => Math.max(0, J.minutes - used());
+const left = () => J.route.filter(x => !J.seen.includes(x));
+const subject = id => J.topics.find(i => GROUPS[i].includes(id)) ?? J.topics[0];
+const roomRank = id => { const k = ORDER.indexOf(natOf(id)); return k < 0 ? 9 : k; };
+const byRoom = ids => ids.map((id, i) => [id, i]).sort((a, b) => roomRank(a[0]) - roomRank(b[0]) || a[1] - b[1]).map(x => x[0]);
+const pool = () => { const out = []; for (let j = 0; j < 9; j++) J.topics.forEach(i => { const id = GROUPS[i][j]; if (id && !out.includes(id)) out.push(id); }); GROUPS.flat().forEach(id => { if (!out.includes(id)) out.push(id); }); return out; };
+const capFor = () => J.minutes ? Math.max(1, Math.floor(remain() / 8)) : Infinity;   // about 8 minutes a piece
+const needShort = () => !!(J.minutes && J.started && !J.keep && left().length > capFor());
+const here = () => (typeof SIM !== 'undefined' && SIM.here) || null;
+const timeTxt = () => J.minutes ? jt('left')(remain()) : jt('noLimit');
+const topicTxt = () => J.topics.map(i => jt('topics')[i]).join(' · ');
+const B = (act, html, cls = '', extra = '') => `<button type="button" data-act="${act}" class="${cls}" ${extra}>${html}</button>`;
+
+/* ---- narration lens + viewing tip (used by present.html) ---- */
+window.qiLensFor = id => J.started && exhOf(id) ? `(Visitor's interest: ${LENS[subject(id)]}. ${J.deep ? 'They like depth.' : 'Keep it plain and easy.'}) ` : '';
+window.journeyTip = id => J.started && exhOf(id) ? jt('tips')[subject(id)] : '';
+
+/* ---- quiet everything that is talking (a new action begins) ---- */
+function hush() { S.introTok = (S.introTok || 0) + 1; S.intro = false; S.greetPending = null; vizHalt(); stopSpeak(); hidePush(); }
+
+/* ---- pages ---- */
+function header(kind) {
+  if (kind === 'brand') return `<header class="jbar">${av('jbrand-av')}<b class="jbrand">${esc(jt('brand'))}</b><span class="jsp"></span>${B('lang', IC.globe, 'jib', `aria-label="${esc(jt('langT'))}"`)}${B('settings', $('#btn-settings')?.innerHTML || '', 'jib', 'aria-label="settings"')}</header>`;
+  if (kind === 'back') return `<header class="jbar">${B('back', IC.back, 'jib', `aria-label="${esc(jt('back'))}"`)}<span class="jsp"></span></header>`;
+  if (kind === 'setup') return `<header class="jbar">${J.editing ? B('home', IC.back, 'jib', `aria-label="${esc(jt('back'))}"`) : ''}<span class="jsp"></span>${J.editing ? '' : B('quick', esc(jt('skip')), 'jtxt')}</header>`;
+  return '<header class="jbar"></header>';
+}
+function pageSetup() {
+  const ch = (act, inner, on, cls = '') => B(act, inner, 'jchoice ' + cls, `aria-pressed="${on}"`);
+  const topics = jt('topics').map((n, i) => ch('topic:' + i, img(thumb(GROUPS[i][0])) + `<span>${esc(n)}</span>`, J.topics.includes(i), 'jtopic')).join('');
+  const times = [30, 60, 90, 0].map(m => ch('time:' + m, esc(m ? jt('min')(m) : jt('open')), J.minutes === m)).join('');
+  const depth = jt('depth').map((n, i) => ch('depth:' + i, esc(n), J.deep === !!i)).join('');
+  const langs = ['한국어', 'English', '日本語', '中文'].map((n, i) => ch('setlang:' + LS[i], n, S.set.lang === LS[i])).join('');
+  return { head: header('setup'), body: `<h1 class="jh1">${esc(jt('setupT'))}</h1><p class="jlede">${esc(jt('setupS'))}</p>
+    <section class="jsec"><h3>${esc(jt('secTopic'))}<small>${esc(jt('secTopicS'))}</small></h3><div class="jgrid">${topics}</div></section>
+    <section class="jsec"><h3>${esc(jt('secTime'))}</h3><div class="jseg">${times}</div></section>
+    <section class="jsec"><h3>${esc(jt('secDepth'))}</h3><div class="jseg">${depth}</div></section>
+    <section class="jsec"><h3>${esc(jt('secLang'))}</h3><div class="jseg">${langs}</div></section>`,
+    foot: B(J.editing ? 'save' : 'plan', esc(jt(J.editing ? 'saveBtn' : 'plan')), 'jcta') };
+}
+function pagePlan() {
+  return { head: header(''), body: `<div class="jplan">${av('jplan-av')}<h2>${esc(jt('planning'))}</h2><p>${esc(topicTxt())}</p><div class="jplan-strip">${J.route.map((id, i) => `<i style="--i:${i}">${img(thumb(id))}</i>`).join('')}</div><small>${esc(jt('planSub')(J.route.length))}</small></div>` };
+}
+function stopRow(id, i) {   // one step of the tour, as a timeline node
+  const done = J.seen.includes(id), next = !done && left()[0] === id, at = here() === id;
+  const node = done ? `<i class="jn done">${IC.check}</i>` : `<i class="jn${next ? ' next' : ''}">${i + 1}</i>`;
+  const tag = at ? `<em class="jtag here">${esc(jt('hereTag'))}</em>` : next ? `<em class="jtag">${esc(jt('nextTag'))}</em>` : '';
+  return B('view:' + id, `${node}${img(thumb(id), 'jth')}<span class="jrow-tx"><small>${esc(roomOf(id))}</small><b>${nm(id)}</b></span>${tag}<span class="jchev">${IC.chev}</span>`, 'jrow' + (done ? ' is-done' : '') + (next ? ' is-next' : ''));
+}
+function sugCard(up) {
+  if (needShort()) return `<div class="jcard jsug warn"><div class="jsug-hd">${av('jsug-av')}<b>${esc(jt('sugT'))}</b></div><p>${esc(jt('shortQ')(remain()))}</p><div class="jrow2">${B('keep', esc(jt('keep')), 'jbtn weak')}${B('short', esc(jt('shortBtn')), 'jbtn soft')}</div></div>`;
+  const last = J.seen.at(-1), why = last && up ? relWhy(last, up) : null;
+  const body = why ? `<div class="jpair">${img(thumb(last))}<span class="jpair-ar">${IC.arrow}</span>${img(thumb(up))}</div><p>${esc(L(why))}</p>`
+    : `<p>${esc(J.seen.length || !up ? jt('tips')[subject(up || J.route[0])] : jt('sugFirst'))}</p>`;
+  return `<div class="jcard jsug"><div class="jsug-hd">${av('jsug-av')}<b>${esc(why ? jt('sugPairT') : jt('sugT'))}</b></div>${body}${up ? B('swap', esc(jt('swap')), 'jbtn soft full') : ''}</div>`;
+}
+function pageHome() {
+  const up = left()[0], h = here(), total = J.route.length;
+  let body = `<div class="jhead"><h1 class="jh1">${esc(jt('homeT'))}</h1><p class="jmeta">${esc(topicTxt())} · <span class="jtime">${esc(timeTxt())}</span>${B('edit', esc(jt('edit')), 'jlink sm')}</p></div>`;
+  if (needShort()) body += sugCard(up);   // running out of time: QI's re-plan comes first
+  if (h && !J.seen.includes(h)) body += `<div class="jcard jhere">${av('jhere-av')}<span class="jhere-tx"><b>${esc(jt('hereT')(cleanName(h)))}</b><small>${esc(jt('hereS'))}</small></span>${B('listen:' + h, esc(jt('listen')), 'jbtn primary sm')}</div>`;
+  if (up) body += `<button type="button" class="jcard jnext" data-act="view:${up}"><span class="jnext-im jframe">${pic(photo(up))}</span><span class="jnext-bd"><span class="jnext-top"><em class="jtag">${esc(jt('nextLbl'))}</em><small>${J.route.indexOf(up) + 1} / ${total}</small></span><b>${nm(up)}</b><span class="jloc">${IC.pin}${esc(roomOf(up))}</span></span><span class="jnext-hint">${ICON_VIB}${esc(jt('hint'))}</span></button>`;
+  else body += `<div class="jcard jalldone">${av('jsug-av')}<b>${esc(jt('allDone'))}</b>${B('record', esc(jt('recT')), 'jbtn soft full')}</div>`;
+  body += `<div class="jcard jprog"><div class="jprog-hd"><b>${esc(jt('progT'))} <span>${J.seen.length} / ${total}</span></b>${B('route', esc(jt('all')) + IC.chev, 'jlink')}</div><div class="jstrip">${J.route.map(id => `<button type="button" data-act="view:${id}" class="${J.seen.includes(id) ? 'done' : id === up ? 'next' : ''}">${img(thumb(id))}${J.seen.includes(id) ? `<i>${IC.check}</i>` : ''}</button>`).join('')}</div></div>`;
+  if (!needShort()) body += sugCard(up);
+  return { head: header('brand'), body, nav: true };
+}
+function pageRoute() {
+  const total = J.route.length, pct = total ? Math.round(J.seen.length / total * 100) : 0;
+  const body = `<div class="jhead"><h1 class="jh1">${esc(jt('routeT'))}</h1><p class="jmeta">${esc(topicTxt())} · <span class="jtime">${esc(timeTxt())}</span></p></div>
+    <div class="jcard jprog"><div class="jprog-hd"><b>${esc(jt('progT'))} <span>${J.seen.length} / ${total}</span></b></div><div class="jbar-p"><i style="width:${pct}%"></i></div></div>
+    <div class="jcard jlist">${J.route.map(stopRow).join('')}</div>${B('record', esc(jt('endTour')), 'jtextbtn')}`;
+  return { head: header('brand'), body, nav: true };
+}
+function pageView() {
+  const id = J.current, obj = exhOf(id); if (!obj) { J.page = 'home'; return pageHome(); }
+  const inRoute = J.route.includes(id), done = J.seen.includes(id), at = here() === id;
+  const st = at ? `<em class="jtag here">${esc(jt('viewHere'))}</em>` : done ? `<em class="jtag done">${IC.check}${esc(jt('doneTag'))}</em>` : inRoute ? `<em class="jtag">${esc(jt('viewStop')(J.route.indexOf(id) + 1))}</em>` : `<em class="jtag gray">${esc(jt('viewOff'))}</em>`;
+  const last = J.seen.filter(x => x !== id).at(-1), why = last ? relWhy(last, id) : null;
+  let body = `<div class="jphoto jframe">${pic(photo(id))}</div><div class="jtags">${st}<span class="jloc">${IC.pin}${esc(roomOf(id))}</span></div><h1 class="jh1 jtitle">${nm(id)}</h1>
+    <div class="jtip">${av('jtip-av')}<span><b>${esc(jt('tipT'))}</b><p>${esc(jt('tips')[subject(id)])}</p></span></div>`;
+  if (why) body += `<div class="jtip cmp"><span class="jpair">${img(thumb(last))}<span class="jpair-ar">${IC.arrow}</span>${img(thumb(id))}</span><span><b>${esc(jt('cmpT'))}</b><p>${esc(L(why))}</p></span></div>`;
+  body += `<section class="jlabel"><h3>${esc(jt('labelT'))}</h3><p>${esc(L(obj.note))}</p></section>
+    <div class="jacts">${B('quiz', IC.quiz + esc(jt('quiz')), 'jact')}${B('puzzle', IC.puzzle + esc(jt('puzzle')), 'jact')}${B('ask', IC.ask + esc(jt('ask')), 'jact')}</div>`;
+  const sub = !inRoute ? B('add', esc(jt('add')), 'jtextbtn') : !done ? B('done', esc(jt('markDone')), 'jtextbtn') : '';
+  return { head: header('back'), body, foot: B('listen:' + id, esc(jt('listen')), 'jcta') + sub };
+}
+function pageRecord() {
+  const dex = J.seen.filter(x => dexGot(x)).length, mins = Math.max(1, used());
+  const body = `<h1 class="jh1">${esc(jt('recT'))}</h1><p class="jmeta">${esc(topicTxt())}</p>
+    <div class="jcard jstats"><span><small>${esc(jt('statSeen'))}</small><b>${esc(jt('unitPc')(J.seen.length))}</b></span><span><small>${esc(jt('statTime'))}</small><b>${esc(jt('unitMin')(mins))}</b></span><span><small>${esc(jt('statDex'))}</small><b>${esc(jt('unitPc')(dex))}</b></span></div>
+    ${J.seen.length ? `<div class="jcard jlist">${J.seen.map((id, i) => stopRow(id, i)).join('')}</div>` : `<p class="jempty">${esc(jt('recEmpty'))}</p>`}`;
+  return { head: header('back'), body, foot: B('new', esc(jt('newTour')), left().length ? 'jcta weak' : 'jcta') + (left().length ? B('home', esc(jt('cont')), 'jtextbtn') : '') };
+}
+function render() {
+  const P = { setup: pageSetup, plan: pagePlan, home: pageHome, route: pageRoute, view: pageView, record: pageRecord }[J.page] || pageHome;
+  const r = P(), keep = panel.dataset.page === J.page ? panel.querySelector('.jmain')?.scrollTop || 0 : 0;
+  panel.dataset.page = J.page; panel.classList.toggle('has-nav', !!r.nav);
+  panel.innerHTML = r.head + `<main class="jmain">${r.body}</main>` + (r.foot ? `<footer class="jfoot">${r.foot}</footer>` : '');
+  panel.querySelector('.jmain').scrollTop = keep; syncNav();
+}
+function go(page, id) { if (id) J.current = id; if ((page === 'view' || page === 'record') && J.page !== page && J.page !== 'view' && J.page !== 'record') J.prev = J.page; J.page = page; panel.hidden = false; setView('agent'); render(); }
+function openTab(tab) {
+  if (tab === 'home' || tab === 'route') return go(tab);
+  if (tab === 'qi') { panel.hidden = true; setView('agent'); syncNav(); return; }
+  if (tab === 'dex') { panel.hidden = true; openDex(); syncNav(); }
+}
+
+/* ---- bottom tabs: visible on the journey home/tour, the QI chat and the Dex once a tour exists ---- */
+function syncNav() {
+  const v = phone.dataset.view, onPanel = !panel.hidden;
+  const tab = v === 'dex' ? 'dex' : v === 'agent' ? (onPanel ? (J.page === 'route' ? 'route' : J.page === 'home' ? 'home' : '') : 'qi') : '';
+  const show = !!J.started && !$('#onb.on') && (onPanel ? panel.classList.contains('has-nav') : (v === 'agent' || v === 'dex'));
+  phone.classList.toggle('jon', !!J.started); phone.classList.toggle('jnav-on', show);
+  nav.innerHTML = ['home', 'route', 'qi', 'dex'].map((k, i) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${IC[k]}<span>${esc(jt('tabs')[i])}</span></button>`).join('');
+}
+new MutationObserver(syncNav).observe(phone, { attributes: true, attributeFilter: ['data-view'] });
+nav.onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; unlockAudio(); closeSheets(); openTab(b.dataset.tab); };
+
+/* ---- planning ---- */
+function build() {
+  const picks = pool().filter(x => !J.seen.includes(x)).slice(0, J.minutes ? J.minutes / 10 : 7);
+  J.route = J.seen.concat(byRoom(picks)); J.started = Date.now(); J.ff = 0; J.shortAsked = false; J.keep = false;
+}
+function plan(quiet) {
+  build(); if (quiet) return go('home');
+  go('plan'); setTimeout(() => { if (J.page !== 'plan') return; go('home'); say(jt('planned')(J.route.length)); }, 1500);
+}
+
+/* ---- QI notices the visitor staying by a piece: ask → length → story (in the QI tab) ---- */
+function askSheet(id, step) {
+  const inRoute = J.route.includes(id), pref = S.lenPref || (J.deep ? 'long' : 'short');
+  const obj = `<div class="ja-obj">${img(thumb(id))}<span><small>${esc(roomOf(id))}</small><b>${nm(id)}</b></span><em class="jtag${inRoute ? '' : ' gray'}">${esc(inRoute ? jt('viewStop')(J.route.indexOf(id) + 1) : jt('viewOff'))}</em></div>`;
+  if (step === 'ask') askS.innerHTML = `<div class="grab"></div><div class="ja-lead">${ICON_VIB}<span>${esc(t('nearLead'))}</span></div>${obj}<h3>${esc(t('qNear'))}</h3><div class="jrow2">${B('ja-no', esc(t('noN')), 'jbtn weak lg')}${B('ja-yes', esc(t('yesN')), 'jbtn primary lg')}</div>`;
+  else askS.innerHTML = `<div class="grab"></div>${obj}<h3>${esc(t('lenQ'))}</h3><div class="ja-lens">${[['short', 'lenShort', 'lenShortSub', ICON_BOLT], ['long', 'lenLong', 'lenLongSub', ICON_BOOK]].map(([k, a, b, ic]) =>
+    B('ja-len:' + k, `<i>${ic}</i><span><b>${esc(t(a))}</b><small>${esc(t(b))}</small></span>${k === pref ? `<em class="jtag">${esc(jt('rec'))}</em>` : ''}${ICON_CHEV}`, 'ja-len' + (k === pref ? ' pref' : ''))).join('')}</div>`;
+  J.ask = { id, step }; openSheet('jask');
+}
+function meet(id) {   // simulator / way-finding: the visitor has stayed by `id` for 5 s
+  if (!exhOf(id)) return;
+  if (!J.started) { plan(true); }
+  J.current = id;
+  if (panel.hidden && phone.dataset.view === 'agent') { qiIntroduce(id); return; }   // already talking with QI: ask inside the conversation, exactly like QI 1.0
+  if (phone.dataset.view !== 'agent') { closeSheets(); setView('agent'); }
+  hush(); closeSheets(); if (panel.hidden || !['home', 'route', 'view'].includes(J.page)) go('home'); else render();
+  haptic([90, 70, 90], .5); play('soft', .9); qiMoodPoke?.(); askSheet(id, 'ask'); speak(t('qNear'));
+}
+function startStory(id, mode) {
+  closeSheets(); hush(); S.lenPref = mode; try { localStorage.setItem('qi_len', mode); } catch (x) {}
+  if (!J.route.includes(id)) J.route.splice(J.seen.length, 0, id);
+  J.current = id; panel.hidden = true; setView('agent'); syncNav(); S.focus = id; S.chat = null; exDivider(id); addMsg('me', t(mode === 'short' ? 'lenShort' : 'lenLong')); explainFree(id, mode);
+}
+askS.onclick = e => {
+  const b = e.target.closest('[data-act]'); if (!b || !J.ask) return; e.stopPropagation(); unlockAudio(); const id = J.ask.id, a = b.dataset.act;
+  if (a === 'ja-no') { closeSheets(); stopSpeak(); const m = t('laterOk'); speak(m); J.ask = null; render(); return; }
+  if (a === 'ja-yes') { stopSpeak(); askSheet(id, 'len'); speak(t('lenQ')); return; }
+  if (a.startsWith('ja-len:')) startStory(id, a.split(':')[1]);
+};
+function langSheet() {
+  langS.innerHTML = `<div class="grab"></div><h3>${esc(jt('langT'))}</h3>${['한국어', 'English', '日本語', '中文'].map((n, i) => B('lang:' + LS[i], `<span>${n}</span>${S.set.lang === LS[i] ? IC.check : ''}`, 'jlang-row' + (S.set.lang === LS[i] ? ' on' : ''))).join('')}`;
+  openSheet('jlang');
+}
+langS.onclick = e => { const b = e.target.closest('[data-act]'); if (!b) return; e.stopPropagation(); setLang(b.dataset.act.split(':')[1]); closeSheets(); render(); };
+
+/* ---- taps on the journey screens ---- */
+panel.onclick = e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; unlockAudio(); const [a, v] = b.dataset.act.split(':'), id = J.current;
+  if (a === 'topic') { const i = +v; if (!J.topics.includes(i)) J.topics.push(i); else if (J.topics.length > 1) J.topics = J.topics.filter(x => x !== i); return render(); }
+  if (a === 'time') { J.minutes = +v; return render(); }
+  if (a === 'depth') { J.deep = !!+v; return render(); }
+  if (a === 'setlang') { setLang(v); return render(); }
+  if (a === 'plan' || a === 'quick') return plan(false);
+  if (a === 'save') { J.editing = false; const keep = J.seen.slice(); J.seen = keep; const ff = J.ff, st = J.started; build(); J.started = st; J.ff = ff; return go('home'); }
+  if (a === 'edit') { J.editing = true; return go('setup'); }
+  if (a === 'lang') return langSheet();
+  if (a === 'settings') return $('#btn-settings')?.click();
+  if (a === 'view') return go('view', v);
+  if (a === 'listen') { J.current = v; askSheet(v, 'len'); return speak(t('lenQ')); }
+  if (a === 'swap') { const old = left()[0], other = pool().find(x => !J.route.includes(x)); if (other && old) J.route[J.route.indexOf(old)] = other; J.route = J.seen.concat(byRoom(left())); return render(); }
+  if (a === 'short') { const n = capFor(); J.route = J.seen.concat(left().slice(0, n)); J.shortAsked = true; render(); return say(jt('shortDone')(J.route.length - J.seen.length)); }
+  if (a === 'keep') { J.shortAsked = true; J.keep = true; return render(); }
+  if (a === 'add') { J.route.splice(J.seen.length, 0, id); return render(); }
+  if (a === 'done') { if (!J.seen.includes(id)) J.seen.push(id); return go('home'); }
+  if (a === 'record') return go('record');
+  if (a === 'new') { J.seen = []; J.route = []; J.started = 0; J.editing = false; return go('setup'); }
+  if (a === 'quiz' || a === 'puzzle' || a === 'ask') {
+    hush(); panel.hidden = true; setView('agent'); syncNav(); S.focus = id; S.chat = null; exDivider(id);
+    if (a === 'quiz') return startQuiz(id); if (a === 'puzzle') return startPuzzle(id); return $('#askin').focus();
+  }
+  if (a === 'back') return go(J.prev === 'route' ? 'route' : 'home');
+  if (a === 'home' || a === 'route') return go(a);
+};
+
+/* ---- hooks from present.html ---- */
+window.journeyStart = () => { if (J.started) return go(J.page === 'setup' || J.page === 'plan' ? 'home' : J.page); J.page = 'setup'; panel.hidden = false; setView('agent'); render(); };
+window.journeyMeet = meet;
+window.journeyBack = () => { if (!panel.hidden) render(); };
+window.journeyRefresh = () => { if (!panel.hidden) render(); };
+window.journeyDwell = () => {};
+window.journeyHeard = id => { if (!J.started) return; if (!J.seen.includes(id)) J.seen.push(id); if (!J.route.includes(id)) J.route.splice(J.seen.length - 1, 0, id); };
+window.journeyNext = id => J.started ? left().find(x => x !== id) || null : null;
+window.journeyPushMsg = (from, to) => J.started && J.route.includes(to) && !J.seen.includes(to) ? jt('nextMsg')(cleanName(to)) : '';
+window.journeyWhy = (from, to) => J.started && J.route.includes(to) ? jt('nextWhy')(roomOf(to)) : '';
+window.journeyFF = mins => {   // presentation: let time pass, to show QI re-planning before the visitor runs out of time
+  if (!J.started) return; J.ff += mins; if (!J.minutes) J.minutes = 60;
+  if (needShort() && !J.shortAsked) {
+    J.shortAsked = true; haptic([60, 60, 60], .3); play('soft', .8); const m = jt('shortQ')(remain());
+    if (!panel.hidden) { go(J.page === 'view' || J.page === 'record' ? J.page : 'home'); say(m); }
+    else if (phone.dataset.view === 'agent') { addMsg('qa', m); say(m); chipRow([[jt('shortBtn'), () => { const n = capFor(); J.route = J.seen.concat(left().slice(0, n)); const r = jt('shortDone')(J.route.length - J.seen.length); addMsg('qa', r); say(r); }], [jt('keep'), () => { J.keep = true; }]]); }
+  } else if (!panel.hidden) render();
+};
+if (!$('#onb.on')) window.journeyStart();   // ?onb=0: no onboarding, start with the preferences
+setInterval(() => { if (!panel.hidden && J.started) panel.querySelectorAll('.jtime').forEach(n => { n.textContent = timeTxt(); }); }, 15000);
+})();

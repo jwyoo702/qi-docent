@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en" translate="no">
 <head>
-<script>if (location.protocol === 'file:') location.replace('https://qi-docent.onrender.com/present.html' + location.search);   /* double-clicked file: on-device voice and AI answers need the server */</script>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -549,6 +548,7 @@ body.present #btn-stop { width:36px; height:36px; padding:0; margin:0; border-ra
 body.present #btn-stop span { display:none; } body.present #btn-stop i { width:12px; height:12px; border-radius:3px; }
 body.present #phone[data-speak="1"][data-started="1"] #btn-mic { display:none; } body.present #sendbtn.show ~ #btn-stop { display:none !important; }
 body.present #msgs { padding-top:146px; }
+body.present #msgs > :first-child { margin-top:0; }   /* QI 2.0 (user 2026-12-15): the conversation starts at the top, like other chat apps */
 .qi-fx { display:none; } body.present .qi-fx { display:block; position:absolute; inset:0; pointer-events:none; }
 .qi-fx > * { position:absolute; opacity:0; transition:opacity .25s; }
 .fx-hold { left:-44px; top:14px; width:42px; height:42px; padding:4px; box-sizing:border-box; border-radius:12px; background:#fff; box-shadow:0 4px 12px rgba(25,31,40,.16); } .fx-hold img { width:100%; height:100%; object-fit:contain; display:block; }
@@ -631,7 +631,7 @@ body.present #onb.on { display:flex; }
 .oa2-pool { position:absolute; left:50%; top:206px; width:240px; height:64px; margin-left:-120px; border-radius:50%; background:radial-gradient(closest-side, rgba(49,130,246,.30) 0%, rgba(49,130,246,.12) 55%, rgba(49,130,246,0) 100%); }
 .ob-pg.cur .oa2-pool { animation:oa2Pool 3.2s ease-in-out infinite; }
 @keyframes oa2Pool { 0%,100% { transform:scale(.92); opacity:.75; } 50% { transform:scale(1.05); opacity:1; } }
-.oa2-ex { left:50%; top:62px; width:176px; height:176px; margin-left:-98px; }
+.oa2-ex { left:50%; top:28px; width:96px; height:216px; margin-left:-62px; object-fit:contain; }   /* 12-15d (user): 금동 미륵보살 반가사유상 (83호), cut out from 유물 정리/사유의방 */
 .oa2-qi { right:14px; top:22px; width:96px; height:96px; }
 .oa2-qi .qiav { display:block; width:100%; height:100%; filter:drop-shadow(0 10px 16px rgba(25,31,40,.14)); }
 .oa2-qi i { position:absolute; right:8px; top:6px; width:26px; height:26px; border-radius:50%; background:var(--primary); border:3px solid #fff; box-sizing:border-box; display:grid; place-items:center; color:#fff; font:800 14px/1 system-ui, sans-serif; font-style:normal; box-shadow:0 4px 10px rgba(49,130,246,.35); }
@@ -652,6 +652,7 @@ body.present #onb.on { display:flex; }
 .sp-onb { flex:none; align-self:center; padding:2px 4px; background:none; font-size:13px; line-height:19px; font-weight:500; color:var(--mut); text-decoration:underline; text-underline-offset:3px; }
 @media (prefers-reduced-motion:reduce) { #onb *, #onb *::after { animation-duration:.01s !important; animation-iteration-count:1 !important; } #onb .ob-fl { translate:none !important; } }
 </style>
+<link rel="stylesheet" href="journey.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -676,7 +677,7 @@ body.present #onb.on { display:flex; }
   <div id="worldmsg"></div>
   <div id="ctrlhint"></div>
 </div>
-<aside id="simpanel" aria-label="전시실 시뮬레이터"><div class="sp-hd"><em>발표용 · 전시실 시뮬레이터</em><b>관람객은 지금 어디에 있나요?</b><p>유물을 누르면 관람객이 그 앞에 서 있는 상황이 돼요. 잠시 뒤 휴대폰이 떨리고 큐아이가 먼저 말을 걸어요.</p></div><div class="sp-list" id="sp-list"></div><div class="sp-voice" id="sp-voice"></div><button type="button" class="sp-onb" id="sp-onb">온보딩 다시 보기</button><button type="button" class="sp-leave" id="sp-leave" disabled>유물 앞에서 벗어나기</button></aside>
+<aside id="simpanel" aria-label="전시실 시뮬레이터"><div class="sp-hd"><em>발표용 · 전시실 시뮬레이터</em><b>관람객은 지금 어디에 있나요?</b><p>유물을 누르면 관람객이 그 앞에 머무는 상황이 돼요. 5초가 지나면 휴대폰이 떨리고 큐아이가 먼저 말을 걸어요.</p></div><div class="sp-list" id="sp-list"></div><div class="sp-voice" id="sp-voice"></div><button type="button" class="sp-leave" id="sp-ff">관람 시간 10분 지나가게 하기</button><button type="button" class="sp-onb" id="sp-onb">온보딩 다시 보기</button><button type="button" class="sp-leave" id="sp-leave" disabled>유물 앞에서 벗어나기</button></aside>
 <div id="box">
 <div id="phone" data-view="splash" data-sub="ask" data-state="idle" data-watch="0" data-hold="0" data-quiet="0" data-cam="0" data-simbar="0">
   <div id="sbar"><span>9:41</span><svg width="68" height="12" viewBox="0 0 68 12"><g fill="#191F28"><rect y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="8" rx="1"/><rect x="15" y="0.5" width="3" height="10.5" rx="1"/></g><g fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round"><path d="M23 4.4a8.6 8.6 0 0 1 12.2 0"/><path d="M25.8 7.3a4.7 4.7 0 0 1 6.6 0"/></g><circle cx="29.1" cy="9.6" r="1.3" fill="#191F28"/><rect x="42.5" y="0.5" width="22" height="11" rx="3.4" fill="none" stroke="#191F28" stroke-opacity=".4"/><rect x="44" y="2" width="19" height="8" rx="2.2" fill="#191F28"/><path d="M66 4v4" stroke="#191F28" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></svg></div>
@@ -1045,10 +1046,7 @@ function load() {
   try { const p = JSON.parse(localStorage.getItem('qa_prog') || 'null'); if (p) S.prog = p; } catch (e) {}
   for (const id of Object.keys(S.prog || {})) { const q = S.prog[id]; if (q && q.date && q.seen) { const pc = q.pieces || {}, n = ['listen', 'ask', 'quiz', 'puz'].filter(k => pc[k]).length; if (!(n >= 3 || (pc.quiz && pc.puz))) { delete q.date; delete q.pts; } } }   // old builds collected an exhibit just by looking at it
   const q = new URLSearchParams(location.search).get('lang'); if (q && LANGS.includes(q)) S.set.lang = q;
-  else if (!localStorage.getItem('qa_set')) { // first launch: English, unless the device itself is set to Japanese/Chinese
-    const nl = (navigator.languages && navigator.languages[0] || navigator.language || 'en').toLowerCase();
-    S.set.lang = nl.startsWith('ja') ? 'ja' : nl.startsWith('zh') ? 'zh' : 'en';
-  }
+  else S.set.lang = 'ko';   // QI 2.0 (user 2026-12-15): always opens in Korean; ?lang=en|ja|zh or the language picker changes it
 }
 function save() { try { localStorage.setItem('qa_stats', JSON.stringify(S.stats)); localStorage.setItem('qa_set', JSON.stringify(S.set)); localStorage.setItem('qa_prog', JSON.stringify(S.prog)); } catch (e) {} }
 function log(msg) { const el = $('#log'), d = document.createElement('div'), n = new Date(); d.textContent = `${String(n.getMinutes()).padStart(2, '0')}:${String(n.getSeconds()).padStart(2, '0')}  ${msg}`; el.prepend(d); while (el.children.length > 40) el.lastChild.remove(); }
@@ -1192,6 +1190,12 @@ const HELLO_CLIP = { langs: ['ko', 'en', 'ja'], els: {},
   text() { return T[S.set.lang].hello + ' ' + T[S.set.lang].exploreFree; },
   el() { const l = S.set.lang; if (!this.els[l]) { const a = new Audio('assets/voice/hello-' + (l === 'ko' ? 'ko-p' : l) + '.m4a?v=' + QI_BUILD); /* ko: re-recorded for the presentation wording (2026-12-14h) */ a.preload = 'auto'; this.els[l] = a; } return this.els[l]; } };
 try { if (HELLO_CLIP.on()) HELLO_CLIP.el(); } catch (e) {}
+/* QI 2.0 · one voice (user 2026-12-15: "채팅 목소리가 전체 목소리가 되게"): QI's fixed Korean lines are pre-recorded in the same
+   on-device voice (Supertonic 3 · F1, like the hello) → assets/voice/p/<hash of the exact text>.m4a. Change a line's wording and its
+   hash no longer matches: it is then simply synthesized live (record again with the scratch e2e/mkclips.mjs). */
+const oneVoice = () => document.body.classList.contains('present');   // checked when speaking: the class is set later in the page
+const QI_CLIPS = new Set(["72abc1b8", "0445b3e2", "f8d531e7", "630620f5", "bf3da59a", "4c733392", "094b921f", "59cbf39f", "67c46983", "13fd08cb", "ae5bde8b", "a1593343", "db78ebc7", "86b34017", "c60feade", "ee576648", "912264e6", "76236880", "8703acf8", "b540ecca", "c1e72c16", "9179fa90", "e3c7ead8", "96b9063a", "e8a61cb7", "4e329fc7", "5df8cbc1", "ae2c1809", "04f9ad9d", "b260fa4d"]);
+function clipHash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 /* speak text; calls onend when done. Falls back to a reading-speed timer when speech is off / unavailable. */
 function speak(text, onend, prof) {
   prof = prof || QIVOICE; if (document.body.classList.contains('present')) prof = QIVOICE;   // presentation page: QI is the one speaking, so always QI's natural voice — the per-kingdom fallback profiles bend the pitch a lot (2026-12-14c)
@@ -1200,6 +1204,16 @@ function speak(text, onend, prof) {
   const finish = () => { if (sp.id !== myId) return; S.speaking = false; phone.dataset.speak = '0'; sp.fbCb = null; sp.audio = null; onend && onend(); if (S.voiceMode) setTimeout(startListen, 320); };
   const browser = () => {
     if (browserOnce) return; browserOnce = true;   // audio error + play() rejection can both land here: speak only once
+    // presentation page: never switch to the browser's robot voice for en/ko/ja — wait for QI's own voice while it downloads
+    // (re-entering speak once it is ready), otherwise stay silent on a reading-speed timer; the words are on screen anyway
+    if (oneVoice() && S.set.sound && LOCAL_LANGS.includes(S.set.lang)) {
+      const t0 = Date.now(), waitable = () => LOCAL.st === 'loading' || LOCAL.st === 'idle';
+      if (waitable()) {
+        const tick = () => { if (sp.id !== myId) return; if (LOCAL.st === 'ready') return speak(text, onend, prof); if (waitable() && Date.now() - t0 < 20000) return setTimeout(tick, 250); sp.fbRemain = speechEst(text); sp.fbCb = finish; };
+        log('waiting for QI voice (' + LOCAL.st + ')'); return tick();
+      }
+      log('QI voice ' + LOCAL.st + ': silent (no robot voice on the presentation page)'); sp.fbRemain = speechEst(text); sp.fbCb = finish; return;
+    }
     const canSpeak = S.set.sound && window.speechSynthesis;
     const v = canSpeak ? bestVoice(S.set.lang, prof.gender, prof.pick, prof.id) : null;
     if (!canSpeak) { sp.fbRemain = speechEst(text); sp.fbCb = finish; return; }   // sound off / no speech engine: reading-speed timer only
@@ -1219,6 +1233,11 @@ function speak(text, onend, prof) {
     const au = HELLO_CLIP.el(); sp.audio = au; try { au.currentTime = 0; } catch (e) {}
     au.onended = finish; au.onerror = () => { if (sp.id === myId) browser(); };
     au.play().then(() => log('hello played (recorded new voice)')).catch(() => { if (sp.id === myId) browser(); }); return;
+  }
+  if (oneVoice() && S.set.sound && S.set.lang === 'ko' && QI_CLIPS.has(clipHash(text))) {   // pre-recorded line: instant, even before the voice model is ready
+    const au = new Audio('assets/voice/p/' + clipHash(text) + '.m4a?v=' + QI_BUILD); sp.audio = au; let gone = false;
+    const live = () => { if (gone || sp.id !== myId) return; gone = true; QI_CLIPS.delete(clipHash(text)); speak(text, onend, prof); };   // missing file / blocked: say it live instead
+    au.onended = finish; au.onerror = live; au.play().catch(live); return;
   }
   // en/ko/ja + on-device voice ready: synthesize sentence by sentence in the worker and play each as it arrives
   if (S.set.sound && LOCAL_LANGS.includes(S.set.lang) && LOCAL.st === 'ready' && LOCAL.w) {
@@ -1978,7 +1997,7 @@ function startFree(opt) {   // opt.silent: called on page open — browsers bloc
 // The very first tap/click/key on the page (the moment the browser allows sound): QI says the hello it already showed —
 // unless the visitor has already moved on to an exhibit.
 (function greetOnFirstTouch() {
-  const go = () => { if (document.querySelector('#onb.on')) return;   /* onboarding is open: QI says hello when it closes (qiGreetNow) */ ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, go, true));
+  const go = () => { if (document.querySelector('#onb.on') || document.querySelector('#journey:not([hidden])')) return;   /* onboarding is open: QI says hello when it closes (qiGreetNow) */ ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, go, true));
     const g = S.greetPending; S.greetPending = null; if (!g) return; unlockAudio(); play('greet'); haptic([30], .2);
     // wait for the new on-device voice (it needs a few seconds to load even when it is already saved on the device) — 2026-12-06: the hello was said in the old voice
     const t0 = performance.now(), sayIt = () => { if (S.speaking || $('#msgs .tcard, #msgs .msg.me')) return; /* the visitor already moved on to an exhibit or asked something */
@@ -2095,8 +2114,8 @@ async function askLLM(text, id, mode) {
 /* ---- docent narration: a proper 40-second explanation of the exhibit's key points (AI), curated text as the fallback ---- */
 const NARR = {};
 async function getNarration(id, mode) {   // mode 'short' (about 20 s, the key point) or 'long' (about 1 minute) — the visitor chooses (2026-12-14)
-  mode = mode === 'short' ? 'short' : 'long'; const key = id + '|' + S.set.lang + '|' + mode; if (NARR[key]) return NARR[key];
-  const r = await askLLM(mode === 'short' ? 'Tell me the key point about this object, briefly.' : 'Narrate this object as a museum docent.', id, mode === 'short' ? 'narrate_short' : 'narrate');
+  mode = mode === 'short' ? 'short' : 'long'; const lens = window.qiLensFor ? qiLensFor(id) : ''; const key = id + '|' + S.set.lang + '|' + mode + '|' + lens; if (NARR[key]) return NARR[key];
+  const r = await askLLM(lens + (mode === 'short' ? 'Tell me the key point about this object, briefly.' : 'Narrate this object as a museum docent.'), id, mode === 'short' ? 'narrate_short' : 'narrate');
   if (r === 'NEEDCODE') { promptCodeOnce(); return null; } if (!r) return null;
   const sents = sentSplit(r.replace(/\s+/g, ' ').trim()).slice(0, mode === 'short' ? 4 : 10), out = []; for (let i = 0; i < sents.length; i += 2) out.push(sents.slice(i, i + 2).join(' '));
   return out.length ? (NARR[key] = out) : null;
@@ -2234,8 +2253,11 @@ function askLength(id) {
 async function explainFree(id, mode) {
   mode = mode === 'short' ? 'short' : 'long'; const e = exhOf(id); if (!e) return; S.focus = id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; let lines = null;
   if (llmOn()) { const ty = addMsg('qa typing', '···'); lines = await getNarration(id, mode); ty.remove(); if (S.introTok !== tok) return; }
-  if (!lines || !lines.length) lines = fallbackLines(id, mode);
-  narrateViz(id, lines, mode, tok, () => { if (S.introTok === tok) S.intro = false; addPiece(id, 'listen');
+  if (!lines || !lines.length) {
+    lines = fallbackLines(id, mode);
+    const tip = window.journeyTip ? journeyTip(id) : ''; if (tip) lines = [tip, ...lines];   // QI 2.0: the visitor's own viewing point first
+  }
+  narrateViz(id, lines, mode, tok, () => { if (S.introTok === tok) S.intro = false; addPiece(id, 'listen'); window.journeyHeard?.(id);
     setTimeout(() => { offerNext(id, 'listen'); setTimeout(() => { if (S.introTok === tok) pushRelated(id); }, 2600); }, 500); });
 }
 function fallbackLines(id, mode) { const a = ART[id], e = exhOf(id); if (mode === 'long' && a) return (a.story[S.set.lang] || a.story.en).slice(); return [L(e.note)]; }
@@ -2353,10 +2375,12 @@ function pickRelated(id) { S.pushed = S.pushed || new Set(); const c = (REL[id] 
 let pushT = 0;
 function pushRelated(id) {
   if ($('#msgs .card-nudge[data-ask], #msgs .card-len') || vizLive()) return;   // QI is already asking or explaining something new
+  const nx = window.journeyNext ? journeyNext(id) : null; if (nx) { S.pushed = S.pushed || new Set(); showPush(id, nx); return; }   // QI 2.0: the next piece on the visitor's tour
   const to = pickRelated(id); if (!to) return; S.pushed.add(to); showPush(id, to);
 }
 function showPush(from, to) {
-  const P = $('#qpush'), e = exhOf(to); if (!P || !e) return; P.querySelector('.qp-now').textContent = t('pushNow'); P.querySelector('.qp-msg').textContent = t('pushMsg')(L(e.name).replace(/\s*[（(][^()（）]*[)）]\s*$/, ''));   // 2026-12-14f: no "(held elsewhere)" in the banner P.querySelector('.qp-why').textContent = L(relWhy(from, to));
+  const P = $('#qpush'), e = exhOf(to); if (!P || !e) return; P.querySelector('.qp-now').textContent = t('pushNow'); P.querySelector('.qp-msg').textContent = (window.journeyPushMsg && journeyPushMsg(from, to)) || t('pushMsg')(L(e.name).replace(/\s*[（(][^()（）]*[)）]\s*$/, ''));   // 2026-12-14f: no "(held elsewhere)" in the banner
+  P.querySelector('.qp-why').textContent = (relWhy(from, to) ? L(relWhy(from, to)) : '') || (window.journeyWhy ? journeyWhy(from, to) : '');   // 2026-12-15: this line used to sit inside the comment above and never showed
   const th = P.querySelector('.qp-th'), ic = iconImg(to) || dexImg(to); if (ic) { th.src = ic; th.style.display = ''; } else th.style.display = 'none';
   P._from = from; P._to = to; P.classList.add('on'); haptic([30], .2); play('soft', .7); clearTimeout(pushT); pushT = setTimeout(hidePush, 9000); log('push: ' + from + ' → ' + to);
 }
@@ -2364,7 +2388,7 @@ function hidePush() { clearTimeout(pushT); const P = $('#qpush'); if (P) P.class
 function exDivider(id) { const e = exhOf(id), ic = iconImg(id); addMsg('chdiv', `${ic ? `<img class="icon" src="${ic}" alt="">` : '<span class="ph32"></span>'}<div><b>${esc(L(e.name))}</b><span>${esc(t('nations')[e.nation] || '')}</span></div>`, false); }
 function openPush(from, to) {   // tapping the banner: why they belong together + where it is + way-finding dots
   const e = exhOf(to); if (!e) return; closeSheets(); setView('agent'); vizHalt(); stopSpeak(); exDivider(to);
-  const W = window.WORLD_API && WORLD_API.where ? WORLD_API.where(to) : null; let msg = L(relWhy(from, to)) || '';
+  const W = window.WORLD_API && WORLD_API.where ? WORLD_API.where(to) : null; let msg = (relWhy(from, to) ? L(relWhy(from, to)) : '') || (window.journeyWhy ? journeyWhy(from, to) : '');
   if (!W && PRESENT && ROOMNO[e.nation]) msg += ' ' + t('whereRoom')(t('nations')[e.nation] || '', ROOMNO[e.nation]);
   if (W) msg += ' ' + t('whereTxt')(Object.assign({}, W, { side: t('sides')[W.side] || W.side }), t('nations')[W.key] || '');
   addMsg('qa', msg); speak(msg, null, voiceOf(to));
@@ -2419,7 +2443,7 @@ function talkAbout(id) {
 
 /* ---- wiring ---- */
 $('#btn-start').onclick = e => { e.stopPropagation(); startFree(); };
-$('#btn-dex').onclick = e => { e.stopPropagation(); openDex(); }; $('#dex-back').onclick = () => setView('agent'); $('#det-back').onclick = () => { setView('dex'); renderDex(); };
+$('#btn-dex').onclick = e => { e.stopPropagation(); openDex(); }; $('#dex-back').onclick = () => { setView('agent'); window.journeyBack?.(); }; $('#det-back').onclick = () => { setView('dex'); renderDex(); };
 $('#det-talk').onclick = () => talkAbout(S.detailId); $('#btn-taste').onclick = () => { closeSheets(); showCard(); };
 $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
@@ -2431,7 +2455,7 @@ Object.assign(T.ja, { stYawn: 'ふあぁ〜', stSleep: 'うとうと…', wakeUp
 Object.assign(T.zh, { stYawn: '哈欠~', stSleep: '打瞌睡中…', wakeUp: '哎呀，我打了个盹！到感兴趣的展品前站一站吧。', whereRoom: (nat, room) => `在${nat}展厅（${room}）。` });
 const ROOMNO = { gogu: '105', baek: '106', gaya: '107', silla: '108–110' };
 const SIM_IDS = ['g_stele', 'g_shoes', 'gogu', 'b_sheep', 'baek', 'gaya', 's_horseman', 's_shoes', 'silla'];
-const SIM_STAY = Math.max(0, Math.min(10, +(new URLSearchParams(location.search).get('stay') || 2)));   // seconds the visitor "stays" before QI notices (real app: 5 s; shortened for the stage, ?stay=5 to match)
+const SIM_STAY = Math.max(0, Math.min(10, +(new URLSearchParams(location.search).get('stay') || 5)));   // seconds the visitor "stays" before QI notices — 5 s like the real app (QI 2.0, user 2026-12-15); ?stay=2 for a faster stage
 const SIM = { here: null, timer: 0, raf: 0 };
 const KO_NAT = { gogu: '고구려', baek: '백제', gaya: '가야', silla: '신라' };
 function simItem(id, rec) {
@@ -2442,27 +2466,28 @@ function simItem(id, rec) {
 }
 function renderSimPanel() { const box = $('#sp-list'); if (!box) return; box.innerHTML = ''; SIM_IDS.forEach(id => { const b = simItem(id); if (b) box.appendChild(b); }); }
 function simLabel(b, txt) { const sm = b && b.querySelector('small'); if (sm) { const e = exhOf(b.dataset.id); sm.textContent = txt || `${KO_NAT[e.nation] || ''}실 · ${ROOMNO[e.nation] || ''}`; } }
-function simLeave() { clearTimeout(SIM.timer); cancelAnimationFrame(SIM.raf); $$('#sp-list .sp-it').forEach(b => { b.classList.remove('here'); b.style.setProperty('--sp', 0); simLabel(b); }); SIM.here = null; const l = $('#sp-leave'); if (l) l.disabled = true; }
+function simLeave() { phone.dataset.dwell = '0'; clearTimeout(SIM.timer); cancelAnimationFrame(SIM.raf); $$('#sp-list .sp-it').forEach(b => { b.classList.remove('here'); b.style.setProperty('--sp', 0); simLabel(b); }); SIM.here = null; const l = $('#sp-leave'); if (l) l.disabled = true; }
 function simGo(id) {   // "the visitor is now standing near this piece": a short stay bar, then the same flow as the 3D world (vibrate → question)
   if (!exhOf(id)) return; if ($('#onb.on')) onbClose(); simLeave(); let b = $(`#sp-list .sp-it[data-id="${id}"]`);
   if (!b) { b = simItem(id, true); if (!b) return; $('#sp-list').appendChild(b); }
-  b.classList.add('here'); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); SIM.here = id; $('#sp-leave').disabled = false; simLabel(b, '머무는 중…');
+  b.classList.add('here'); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); SIM.here = id; phone.dataset.dwell = '1'; window.journeyDwell?.(id); $('#sp-leave').disabled = false; simLabel(b, '머무는 중…');
   const t0 = performance.now(), dur = SIM_STAY * 1000;
   const step = () => { const k = dur ? Math.min(1, (performance.now() - t0) / dur) : 1; b.style.setProperty('--sp', k); if (k < 1) SIM.raf = requestAnimationFrame(step); };
   step(); SIM.timer = setTimeout(() => { b.style.setProperty('--sp', 0); simLabel(b, '지금 여기 서 있어요'); simFire(id); }, dur);
 }
 function simFire(id) {
+  phone.dataset.dwell = '0';
   if (!S.started) startFree({ silent: true }); closeSheets(); hidePush(); setView('agent'); qiMoodPoke(); S.noticeAt = performance.now();
-  qiIntroduce(id); log('presentation: visitor stays near ' + id);
+  if (window.journeyMeet) window.journeyMeet(id); else qiIntroduce(id); log('presentation: visitor stays near ' + id);
 }
 /* QI's mood at the top of the chat: explaining / talking / thinking / noticing / listening, and when nothing happens: idle → yawn → doze */
 let qiMoodLast = performance.now();
 function qiMoodPoke() { qiMoodLast = performance.now(); }
 (function qiMood() {
   if (!PRESENT) return; { const f = $('#askform .field'), st = $('#btn-stop'); if (f && st) { f.appendChild(st); st.setAttribute('aria-label', t('stopTalk')); st.title = t('stopTalk'); } }   // stop button replaces the mic while QI speaks
-  renderSimPanel(); $('#sp-onb').onclick = e => { e.stopPropagation(); unlockAudio(); onbOpen(); }; $('#sp-leave').onclick = e => { e.stopPropagation(); simLeave(); };
+  renderSimPanel(); $('#sp-onb').onclick = e => { e.stopPropagation(); unlockAudio(); onbOpen(); }; $('#sp-leave').onclick = e => { e.stopPropagation(); simLeave(); window.journeyRefresh?.(); }; { const ff = $('#sp-ff'); if (ff) ff.onclick = e => { e.stopPropagation(); unlockAudio(); window.journeyFF?.(10); }; }
   const sv = $('#sp-voice'), voiceLine = () => { const st = LOCAL_LANGS.includes(S.set.lang) ? LOCAL.st : 'off';   // tells the presenters whether QI's real voice is ready yet
-    const [cls, txt] = st === 'ready' ? ['ok', '큐아이 목소리 준비 완료'] : st === 'loading' || st === 'idle' ? ['wait', `큐아이 목소리 준비 중 ${Math.round((LOCAL.prog || 0) * 100)}% · 준비 전에는 기본 목소리로 말해요`] : ['', '기본 목소리로 말해요 (이 환경에서는 새 목소리를 쓸 수 없어요)'];
+    const [cls, txt] = st === 'ready' ? ['ok', '큐아이 목소리 준비 완료'] : st === 'loading' || st === 'idle' ? ['wait', `큐아이 목소리 준비 중 ${Math.round((LOCAL.prog || 0) * 100)}% · 짧은 안내만 먼저 들려요`] : ['', S.set.lang === 'zh' ? '중국어는 기본 목소리로 말해요' : '큐아이 목소리를 쓸 수 없는 환경이에요 (글자로만 안내) · QI-compare로 열어 주세요'];
     sv.className = 'sp-voice ' + cls; sv.innerHTML = '<i></i><span></span>'; sv.querySelector('span').textContent = txt; };
   voiceLine(); setInterval(voiceLine, 1000);
   const tav = $('#v-agent .tav'); if (!tav) return;
@@ -2517,7 +2542,7 @@ Object.assign(T.en, { obSkip: 'Skip', obNext: 'Next', obStart: 'Get started', ob
     ['Listen, play, collect,', 'every piece you meet in your Dex', '']] });
 Object.assign(T.ko, { obSkip: '건너뛰기', obNext: '다음', obStart: '시작하기', obTag: '국립중앙박물관', obGot: '도감에 담겼어요',
   obStay: '유물 앞에서 5초',
-  ob: [['국립중앙박물관 AI 도슨트,', '걸으며 듣는 나만의 큐아이', ''],
+  ob: [['국립중앙박물관 AI 도슨트,', '내 취향에 맞춰 해설하는 큐아이', ''],
     ['유물 앞에 5초 머물면,', '큐아이가 먼저 말을 걸어요', ''],
     ['듣고, 풀고, 모으고,', '만난 유물은 도감에 차곡차곡', '']] });
 Object.assign(T.ja, { obSkip: 'スキップ', obNext: '次へ', obStart: 'はじめる', obTag: '国立中央博物館', obGot: '図鑑に入りました',
@@ -2535,7 +2560,7 @@ function onbArt(k) {
   const ico = (id, cls, st) => `<img class="ob-fl ob-ico ${cls}" src="assets/icons/${id}.webp" alt="" style="${st}">`;
   const sp = (c, st) => `<span class="oa-sp" style="${st}"><svg viewBox="0 0 16 16"><path d="M8 0c.6 4.2 3.8 7.4 8 8-4.2.6-7.4 3.8-8 8-.6-4.2-3.8-7.4-8-8 4.2-.6 7.4-3.8 8-8z" fill="${c}"/></svg></span>`;
   if (k === 0) return `<div class="oa1"><div class="oa1-glow"></div>${ico('s_capcrown', 'd2', 'left:14px;top:30px;width:74px;height:74px;rotate:-10deg')}${ico('s_glass', 'd3', 'right:20px;top:18px;width:62px;height:62px;rotate:12deg')}${ico('g_shoes', 'd3', 'left:6px;bottom:42px;width:82px;height:60px;rotate:8deg')}${ico('b_sheep', 'd2', 'right:8px;bottom:36px;width:76px;height:76px;rotate:-6deg')}<div class="oa1-qi qiav ob-fl">${QI_SVG}</div></div>`;
-  if (k === 1) return `<div class="oa2"><div class="oa2-pool"></div>${ico('b_sheep', 'oa2-ex', '')}<span class="ob-fl oa2-qi d2"><span class="qiav">${QI_SVG}</span><i>!</i></span>${sp('#FFC84A', 'left:34px;top:74px')}${sp('#8FC1FF', 'left:58px;top:44px;width:11px;height:11px')}</div>`;
+  if (k === 1) return `<div class="oa2"><div class="oa2-pool"></div><img class="ob-fl ob-ico oa2-ex" src="assets/onb/pensive.webp" alt="" draggable="false"><span class="ob-fl oa2-qi d2"><span class="qiav">${QI_SVG}</span><i>!</i></span>${sp('#FFC84A', 'left:34px;top:74px')}${sp('#8FC1FF', 'left:58px;top:44px;width:11px;height:11px')}</div>`;
   const card = (id, cls, x, r) => `<div class="oa3-c ${cls}" style="--x:${x}px;--r:${r}deg"><img src="assets/icons/${id}.webp" alt=""></div>`;
   return `<div class="oa3">${card('g_shoes', '', -92, -10)}${card('s_glass', '', 92, 10)}${card('s_horseman', 'mid', 0, 0)}<span class="oa3-ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${sp('#FFC84A', 'left:30px;top:30px')}${sp('#8FC1FF', 'right:26px;top:44px;width:12px;height:12px')}${sp('#FF9DBB', 'right:44px;bottom:40px;width:12px;height:12px')}</div>`;
 }
@@ -2561,11 +2586,12 @@ function onbGo(i) {
 function onbOpen() { if (!PRESENT) return; closeSheets(); hidePush(); setView('agent'); onbBuild(); const box = $('#onb'); box.classList.remove('off'); box.classList.add('on'); onbGo(0); log('onboarding opened'); }
 function onbClose() {
   const box = $('#onb'); if (!box.classList.contains('on') || box.classList.contains('off')) return; box.classList.add('off'); qiMoodPoke();
-  setTimeout(() => { box.classList.remove('on', 'off'); if (window.qiGreetNow) qiGreetNow(); }, 320); log('onboarding closed at page ' + (ONB.i + 1));
+  setTimeout(() => { box.classList.remove('on', 'off'); window.journeyStart?.(); }, 320); log('onboarding closed at page ' + (ONB.i + 1));
 }
 addEventListener('keydown', e => { if (!$('#onb.on') || (e.target.closest && e.target.closest('input'))) return; if (e.key === 'ArrowRight') onbGo(ONB.i + 1); else if (e.key === 'ArrowLeft') onbGo(ONB.i - 1); else if (e.key === 'Escape') onbClose(); });
 if (PRESENT && new URLSearchParams(location.search).get('onb') !== '0') onbOpen();   // the presentation page opens with the onboarding (?onb=0 skips it)
 
 </script>
+<script src="journey.js"></script>
 </body>
 </html>
