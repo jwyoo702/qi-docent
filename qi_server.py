@@ -100,16 +100,24 @@ How to answer:
 
 NARRATE = """
 NARRATION MODE: the visitor said yes to hearing about the CURRENT OBJECT. Ignore the 2-4 sentence limit above.
-Speak like a warm, expert museum docent, 7 to 9 sentences, flowing like a spoken story, covering in this order: what it is and how it looks; when and where it was made or found; how it was made (material, technique); what it tells us about the kingdom and the people who made it; one memorable detail to look for.
-Use the FACTS for specifics and add only well-established general knowledge. Never invent dates, measurements, inscriptions, find-spots or museum numbers; if unsure, say "it is thought that" or leave it out.
+Goal: when you finish, a visitor who knew nothing should be able to say in their own words what this is, what it was for, and why it is in a museum. Speak like an expert docent talking to one person, 7 to 9 sentences, flowing like spoken speech, in this order:
+1) What it is and what it was used for, in one plain sentence (e.g. "This is a rubbing - ink pressed onto paper - of the letters carved on King Gwanggaeto's stone monument.").
+2) When and where it was made or found, with the concrete names and years in the FACTS.
+3) How it was made (material, technique). Explain any unfamiliar word the first time in plain words (gilt-bronze = bronze covered with gold; rubbing; halo; etc.).
+4) Why it matters, as a concrete reason taken from the FACTS (what it proves, what is rare, what it shows about people's lives or beliefs) - never just say it is important or precious.
+5) Guide the visitor's eyes to one or two things they can see on it right now - only things listed under LOOK in the FACTS.
+Every sentence must carry a concrete fact. No sentence that only praises or sets a mood. Never invent dates, measurements, inscriptions, find-spots, museum numbers or visual details that are not in the FACTS; when the FACTS say "it is thought" (보는 견해), keep that hedge. Do not merge two facts into a new claim (such as "the oldest ... found in ...") that the FACTS do not state.
+Do not end with a summing-up sentence (no "...를 보여주는 중요한 유물이에요"); end on a concrete fact or on where to look.
 No lists, no markdown, no emoji, no greeting, no closing question, and do not mention any other object."""
 
 
 NARRATE_SHORT = """
 SHORT NARRATION MODE: the visitor said yes to hearing about the CURRENT OBJECT and chose the SHORT version (about 20 seconds).
-Speak like a warm museum docent in exactly 3 short sentences: (1) what it is, in plain words; (2) the single most important or surprising point about it; (3) one thing to look for on it right now.
-Use the FACTS for specifics and add only well-established general knowledge. Never invent dates, measurements, inscriptions or find-spots.
-No lists, no markdown, no emoji, no greeting, no closing question, and do not mention any other object."""
+Exactly 3 short sentences, spoken to one person:
+(1) What it is AND what it was used for, in plain words (explain an unfamiliar word in passing).
+(2) The single most important concrete fact from the FACTS - a date, a place, who made it, what it proves or what is rare about it. Not a vague judgement.
+(3) One thing to look at on it right now - only from the LOOK line in the FACTS.
+Never invent dates, measurements, inscriptions, find-spots or visual details. No lists, no markdown, no emoji, no greeting, no closing question, and do not mention any other object."""
 
 
 QUIZ = """
@@ -156,7 +164,7 @@ def chat_payload(msgs, mode=''):
     if MODEL.startswith(('gpt-5', 'o1', 'o3', 'o4')):
         p = {'model': MODEL, 'messages': msgs, 'max_completion_tokens': 3000 if long else 1500}   # 추론 모델은 temperature 를 못 바꾸고, 생각하는 데도 토큰이 든다
     else:
-        p = {'model': MODEL, 'messages': msgs, 'temperature': 0.7 if mode == 'quiz' else 0.6 if mode in ('narrate', 'narrate_short') else 0.5, 'max_tokens': 900 if long else 320}
+        p = {'model': MODEL, 'messages': msgs, 'temperature': 0.7 if mode == 'quiz' else 0.4 if mode in ('narrate', 'narrate_short') else 0.5, 'max_tokens': 900 if long else 320}
     if mode == 'quiz':
         p['response_format'] = {'type': 'json_object'}
     return p
