@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- 이 파일은 tools/make3d.py가 present.html에서 만든다. 직접 고치지 말고 present.html을 고친 뒤 다시 만든다. -->
 <html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
@@ -469,20 +470,20 @@ button:focus-visible, input:focus-visible { outline:2px solid var(--primary-mid)
 .vbars i.done s { width:100%; } .vbars i.now s { animation:vbar var(--dur,6s) linear forwards; } @keyframes vbar { to { width:100%; } }
 .vtag { position:absolute; left:12px; top:22px; z-index:3; padding:3px 10px; border-radius:980px; background:rgba(0,0,0,.42); color:#fff; font-size:12px; line-height:18px; font-weight:600; backdrop-filter:blur(6px); }
 .vscene { position:absolute; inset:0; opacity:0; transition:opacity .7s ease; } .vscene.on { opacity:1; }
-.vscene img.kb { width:100%; height:100%; object-fit:cover; display:block; transform-origin:var(--fo,50% 50%); }
-.vscene.on img.kb { animation:kburns var(--kd,9s) ease-out forwards; } @keyframes kburns { from { transform:scale(1.02); } to { transform:scale(var(--kz,1.14)) translate(var(--kx,0), var(--ky,0)); } }
+.vscene img.kb { width:100%; height:100%; object-fit:cover; object-position:50% 50%; display:block; transform-origin:50% 50%; }   /* 2026-12-14f (user): photos no longer keep zooming, and the close-up is centred */
+.vs-zoom img.kb { transform:scale(1.5); } .vs-zoom.on img.kb { animation:zoomin .9s cubic-bezier(.2,.8,.2,1) both; } @keyframes zoomin { from { transform:scale(1); } to { transform:scale(1.5); } }
 .vs-zoom .lens2 { position:absolute; right:12px; bottom:12px; width:64px; height:64px; border-radius:12px; border:2px solid #fff; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.3); } .vs-zoom .lens2 img { width:100%; height:100%; object-fit:cover; display:block; }
 .vs-3d { background:radial-gradient(circle at 50% 40%, #fff 0%, var(--primary-soft) 70%); display:grid; place-items:center; } .vs-3d img { width:72%; height:84%; object-fit:contain; filter:drop-shadow(0 14px 16px rgba(25,31,40,.22)); }
 .vscene.on.vs-3d img { animation:turn3d 7s ease-in-out infinite; } @keyframes turn3d { 0%,100% { transform:perspective(700px) rotateY(-22deg) translateY(0); } 50% { transform:perspective(700px) rotateY(22deg) translateY(-6px); } }
-.vs-map { background:#EAF2FB; display:grid; place-items:center; } .vs-map svg { width:100%; height:100%; display:block; }
-.vs-map .vcap { position:absolute; right:12px; bottom:10px; font-size:12px; line-height:18px; color:var(--body); background:rgba(255,255,255,.85); padding:2px 8px; border-radius:980px; }
+.vs-map { background:linear-gradient(180deg, #F9FBFD 0%, #EDF3FA 100%); display:grid; place-items:center; } .vs-map svg { width:100%; height:100%; display:block; }
+.vs-map .vcap { position:absolute; right:12px; bottom:10px; font-size:12px; line-height:18px; font-weight:500; color:var(--mut); background:#fff; padding:3px 10px; border-radius:980px; box-shadow:0 2px 8px rgba(25,31,40,.06); } .vs-map .vcap { top:22px; bottom:auto; }
 .vs-map .pin { transform-box:fill-box; transform-origin:center; animation:pinp 1.6s ease-out infinite; } @keyframes pinp { 0% { transform:scale(.6); opacity:.9; } 100% { transform:scale(2.4); opacity:0; } }
 .vbody { padding:16px 20px 18px; display:flex; flex-direction:column; gap:10px; }
 .vhead { display:flex; align-items:center; gap:8px; font-size:12px; line-height:18px; color:var(--mut); } .vhead b { color:var(--primary-strong); font-weight:600; } .vhead .vnm { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .vhead .vlen { margin-left:auto; flex:none; padding:2px 8px; border-radius:980px; background:var(--chip); color:var(--body); font-weight:500; }
 .vsub { margin:0; min-height:51px; font-size:17px; line-height:25.5px; letter-spacing:-.2px; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere; } .vsub.in { animation:subin .45s ease; } @keyframes subin { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 .vfoot { display:flex; gap:8px; } .vfoot button { height:36px; padding:0 14px; border-radius:980px; background:var(--chip); font-size:14px; line-height:21px; font-weight:500; color:var(--ink); } .vfoot .vre { display:none; } .card-viz.done .vfoot .vre { display:block; }
 .vfull { display:none; margin:0; padding:14px 16px; border-radius:14px; background:var(--bg); font-size:15px; line-height:24px; color:var(--body); white-space:pre-line; } .card-viz.open .vfull { display:block; }
-.card-viz.paused .vbars i.now s, .card-viz.done .vbars i.now s { animation-play-state:paused; } .card-viz.done .vscene.on img.kb, .card-viz.paused .vscene.on img.kb { animation-play-state:paused; }
+.card-viz.paused .vbars i.now s, .card-viz.done .vbars i.now s { animation-play-state:paused; } 
 #qpush { position:absolute; left:12px; right:12px; top:52px; z-index:68; transform:translateY(-130%); opacity:0; transition:transform .5s cubic-bezier(.2,.9,.25,1.12), opacity .3s; pointer-events:none; }
 #qpush.on { transform:none; opacity:1; pointer-events:auto; }
 #qpush .qp { display:flex; gap:12px; align-items:center; width:100%; padding:14px 12px 14px 14px; border-radius:22px; background:#fff; box-shadow:0 12px 32px rgba(25,31,40,.2), 0 0 0 1px rgba(25,31,40,.05); text-align:left; cursor:pointer; }
@@ -548,6 +549,7 @@ body.present #btn-stop { width:36px; height:36px; padding:0; margin:0; border-ra
 body.present #btn-stop span { display:none; } body.present #btn-stop i { width:12px; height:12px; border-radius:3px; }
 body.present #phone[data-speak="1"][data-started="1"] #btn-mic { display:none; } body.present #sendbtn.show ~ #btn-stop { display:none !important; }
 body.present #msgs { padding-top:146px; }
+body.present #msgs > :first-child { margin-top:0; }   /* QI 2.0 (user 2026-12-15): the conversation starts at the top, like other chat apps */
 .qi-fx { display:none; } body.present .qi-fx { display:block; position:absolute; inset:0; pointer-events:none; }
 .qi-fx > * { position:absolute; opacity:0; transition:opacity .25s; }
 .fx-hold { left:-44px; top:14px; width:42px; height:42px; padding:4px; box-sizing:border-box; border-radius:12px; background:#fff; box-shadow:0 4px 12px rgba(25,31,40,.16); } .fx-hold img { width:100%; height:100%; object-fit:contain; display:block; }
@@ -596,89 +598,63 @@ body.present #onb.on { display:flex; }
 .ob-pg em { font-style:normal; font-size:15px; line-height:22px; font-weight:600; color:var(--primary); }
 .ob-pg h2 { margin:6px 0 0; font-size:26px; line-height:36px; font-weight:700; letter-spacing:-.6px; color:var(--ink); white-space:pre-line; word-break:keep-all; }
 .ob-pg p { margin:10px 0 0; font-size:16px; line-height:24px; color:var(--body); word-break:keep-all; letter-spacing:-.2px; }
-.ob-pg.cur > em, .ob-pg.cur > h2, .ob-pg.cur > p { animation:obUp .5s cubic-bezier(.2,.8,.2,1) both; } .ob-pg.cur > h2 { animation-delay:.06s; } .ob-pg.cur > p { animation-delay:.12s; }
+.ob-pg.cur .ob-tx > * { animation:obUp .5s cubic-bezier(.2,.8,.2,1) both; } .ob-pg.cur .ob-tx > h2 { animation-delay:.06s; } .ob-pg.cur .ob-tx > p { animation-delay:.12s; }
 @keyframes obUp { from { opacity:0; transform:translateY(10px); } }
 .ob-art { flex:1; min-height:0; position:relative; display:flex; align-items:center; justify-content:center; pointer-events:none; }
 .ob-foot { flex:none; padding:12px var(--m) 8px; display:flex; flex-direction:column; align-items:center; gap:20px; }
 .ob-dots { display:flex; gap:6px; } .ob-dots i { width:6px; height:6px; border-radius:3px; background:#D1D6DB; transition:width .3s, background .3s; } .ob-dots i.on { width:18px; background:var(--primary); }
 .ob-tile { display:grid; place-items:center; background:#fff; border-radius:18px; box-shadow:0 6px 20px rgba(25,31,40,.08); } .ob-tile img { width:78%; height:78%; object-fit:contain; display:block; }
-/* 1 · hello */
+/* 2026-12-14g (user): 3 pages, centred, one quiet motion per page — QI is the docent of the National Museum of Korea */
+.ob-pg { align-items:center; text-align:center; padding:0 var(--m); }
+.ob-pg .ob-art { order:-1; width:100%; }
+.ob-pg .ob-tx p { white-space:pre-line; }
+.ob-pg .ob-tx { flex:none; display:flex; flex-direction:column; align-items:center; padding:8px 0 4px; }
+.ob-step { visibility:hidden; }
+.ob-tile { display:grid; place-items:center; background:#fff; border-radius:18px; box-shadow:0 6px 20px rgba(25,31,40,.08); } .ob-tile img { width:80%; height:80%; object-fit:contain; display:block; }
+/* 2026-12-14j (user, like a banking-app reference): two lines of text on top (light + bold), one clean picture, no paragraph */
+#onb { background:#fff; }
+.ob-pg { padding:0 var(--m); }
+.ob-pg .ob-tx { order:-1; padding:36px 0 0; }
+.ob-pg .ob-art { order:0; }
+.ob-pg .ob-tx em { font-size:22px; line-height:32px; font-weight:500; color:var(--body); letter-spacing:-.5px; word-break:keep-all; }
+.ob-pg .ob-tx h2 { margin:2px 0 0; font-size:22px; line-height:32px; font-weight:700; letter-spacing:-.5px; }
+.ob-pg .ob-tx p:empty { display:none; }
+.ob-fl { position:absolute; display:block; }
+.ob-pg.cur .ob-fl { animation:obFloat 4.2s ease-in-out infinite; } .ob-pg.cur .ob-fl.d2 { animation-delay:-1.4s; } .ob-pg.cur .ob-fl.d3 { animation-delay:-2.8s; }
+@keyframes obFloat { 0%,100% { translate:0 0; } 50% { translate:0 -7px; } }
+.ob-ico { object-fit:contain; filter:drop-shadow(0 10px 14px rgba(25,31,40,.14)); }
+/* 1 · QI among a few pieces */
 .oa1 { position:relative; width:300px; height:300px; }
-.oa1-glow { position:absolute; left:50%; top:50%; width:220px; height:220px; margin:-110px 0 0 -110px; border-radius:50%; background:radial-gradient(circle, #DCEBFF 0%, #EAF3FF 45%, rgba(242,244,246,0) 70%); }
-.oa1-qi { position:absolute; left:50%; top:50%; width:150px; height:150px; margin:-80px 0 0 -75px; }
-.oa1 .ob-tile { position:absolute; left:50%; top:50%; width:64px; height:64px; margin:-32px 0 0 -32px; transform:translate(var(--x), var(--y)); }
-.ob-pg.cur .oa1 .ob-tile { animation:oa1In .6s cubic-bezier(.3,1.5,.5,1) both, oa1Float 3.2s ease-in-out infinite; animation-delay:var(--d), calc(var(--d) + .6s); }
-@keyframes oa1In { from { opacity:0; transform:translate(0,0) scale(.3); } } @keyframes oa1Float { 0%,100% { transform:translate(var(--x), var(--y)); } 50% { transform:translate(var(--x), calc(var(--y) - 8px)); } }
-.oa1-chips { position:absolute; left:0; right:0; bottom:4px; display:flex; justify-content:center; gap:6px; } .oa1-chips span { padding:5px 12px; border-radius:980px; background:#fff; font-size:13px; line-height:19px; font-weight:600; color:var(--body); }
-.ob-pg.cur .oa1-chips span { animation:obUp .4s ease both; } .ob-pg.cur .oa1-chips span:nth-child(2) { animation-delay:.08s; } .ob-pg.cur .oa1-chips span:nth-child(3) { animation-delay:.16s; } .ob-pg.cur .oa1-chips span:nth-child(4) { animation-delay:.24s; }
-/* 2 · notices you first: a 5-second ring, then the phone buzzes with the question */
-.oa2 { width:100%; display:flex; flex-direction:column; align-items:center; gap:18px; }
-.oa2-ex { position:relative; width:112px; height:112px; } .oa2-ex .ob-tile { position:absolute; inset:12px; border-radius:50%; }
-.oa2-ex svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); } .oa2-ex circle { fill:none; stroke-width:5; stroke-linecap:round; } .oa2-ex .bg { stroke:#E5E8EB; } .oa2-ex .fg { stroke:var(--primary); stroke-dasharray:327; stroke-dashoffset:327; }
-.ob-pg.cur .oa2-ex .fg { animation:oa2Ring 5s linear infinite; } @keyframes oa2Ring { 0% { stroke-dashoffset:327; } 50%,100% { stroke-dashoffset:0; } }
-.oa2-sec { position:absolute; right:-6px; bottom:4px; padding:2px 8px; border-radius:980px; background:var(--ink); color:#fff !important; font-size:12px !important; line-height:18px !important; font-weight:700; font-style:normal; }
-.oa2-card { width:100%; box-sizing:border-box; padding:20px; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(25,31,40,.08); display:flex; flex-direction:column; gap:12px; opacity:0; }
-.ob-pg.cur .oa2-card { animation:oa2Card 5s ease infinite; }
-@keyframes oa2Card { 0%,50% { opacity:0; transform:translateY(16px); } 54% { opacity:1; transform:translateY(0); } 56% { transform:translateX(-5px); } 58% { transform:translateX(5px); } 60% { transform:translateX(-4px); } 62% { transform:translateX(3px); } 64%,94% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
-.oa2-lead { display:flex; align-items:center; gap:6px; font-size:14px; line-height:21px; font-weight:600; color:var(--primary-strong); } .oa2-lead svg { width:18px; height:18px; flex:none; }
-.ob-pg.cur .oa2-lead svg { animation:oa2Buzz 5s linear infinite; } @keyframes oa2Buzz { 0%,54% { transform:none; } 55%,59%,63% { transform:rotate(-14deg); } 57%,61% { transform:rotate(14deg); } 65%,100% { transform:none; } }
-.oa2-q { font-size:17px; line-height:25.5px; font-weight:600; color:var(--ink); letter-spacing:-.3px; word-break:keep-all; }
-.oa2-acts { display:flex; gap:8px; } .oa2-acts span { flex:1; height:48px; border-radius:14px; display:grid; place-items:center; font-size:16px; font-weight:600; background:#F2F4F6; color:var(--body); } .oa2-acts span.y { background:var(--primary); color:#fff; }
-.ob-pg.cur .oa2-acts span.y { animation:oa2Tap 5s ease infinite; } @keyframes oa2Tap { 0%,76% { transform:none; } 80% { transform:scale(.94); background:var(--primary-strong); } 84%,100% { transform:none; } }
-/* 3 · choose the length, watch as you listen */
-.oa3 { width:100%; display:flex; flex-direction:column; gap:12px; }
-.oa3-len { display:flex; gap:8px; } .oa3-len span { flex:1; min-width:0; padding:12px 14px; border-radius:16px; background:#fff; display:flex; flex-direction:column; } .oa3-len b { font-size:15px; line-height:22px; font-weight:600; color:var(--ink); } .oa3-len small { font-size:12px; line-height:18px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.oa3-len span.on { box-shadow:inset 0 0 0 1.5px var(--primary); background:var(--primary-soft); } .oa3-len span.on b { color:var(--primary-strong); }
-.oa3-card { border-radius:20px; background:#fff; overflow:hidden; box-shadow:0 10px 30px rgba(25,31,40,.08); }
-.oa3-stage { position:relative; height:190px; background:#F2F4F6; overflow:hidden; }
-.oa3-bars { position:absolute; left:12px; right:12px; top:10px; z-index:3; display:flex; gap:4px; } .oa3-bars i { flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.55); overflow:hidden; position:relative; box-shadow:0 0 0 .5px rgba(25,31,40,.08); } .oa3-bars i::after { content:""; position:absolute; inset:0; background:var(--primary); transform-origin:0 50%; transform:scaleX(0); }
-.ob-pg.cur .oa3-bars i:nth-child(1)::after { animation:oa3B1 9s linear infinite; } .ob-pg.cur .oa3-bars i:nth-child(2)::after { animation:oa3B2 9s linear infinite; } .ob-pg.cur .oa3-bars i:nth-child(3)::after { animation:oa3B3 9s linear infinite; }
-@keyframes oa3B1 { 0% { transform:scaleX(0); } 33.3%,100% { transform:scaleX(1); } } @keyframes oa3B2 { 0%,33.3% { transform:scaleX(0); } 66.6%,100% { transform:scaleX(1); } } @keyframes oa3B3 { 0%,66.6% { transform:scaleX(0); } 100% { transform:scaleX(1); } }
-.oa3-sc { position:absolute; inset:0; opacity:0; display:flex; align-items:center; justify-content:center; } .oa3-sc .tg { position:absolute; left:12px; top:22px; z-index:2; padding:3px 9px; border-radius:980px; background:rgba(25,31,40,.62); color:#fff; font-size:12px; line-height:18px; font-weight:600; font-style:normal; }
-.oa3-sc.s1 img { width:100%; height:100%; object-fit:cover; } .oa3-sc.s2 { background:#EEF4FB; } .oa3-sc.s2 svg { height:92%; width:auto; } .oa3-sc.s3 { background:radial-gradient(circle at 50% 60%, #fff 0%, #E8F3FF 70%); } .oa3-sc.s3 img { width:62%; height:80%; object-fit:contain; }
-.oa3-sc.s1 { opacity:1; } .ob-pg.cur .oa3-sc.s1 { animation:oa3S1 9s ease infinite; } .ob-pg.cur .oa3-sc.s2 { animation:oa3S2 9s ease infinite; } .ob-pg.cur .oa3-sc.s3 { animation:oa3S3 9s ease infinite; }
-.ob-pg.cur .oa3-sc.s1 img { animation:oa3Ken 9s ease-out infinite; } .ob-pg.cur .oa3-sc.s3 img { animation:lspin 3s ease-in-out infinite; }
-@keyframes oa3S1 { 0%,30% { opacity:1; } 34%,96% { opacity:0; } 100% { opacity:1; } } @keyframes oa3S2 { 0%,30% { opacity:0; } 34%,63% { opacity:1; } 67%,100% { opacity:0; } } @keyframes oa3S3 { 0%,63% { opacity:0; } 67%,96% { opacity:1; } 100% { opacity:0; } }
-@keyframes oa3Ken { 0% { transform:scale(1); } 33% { transform:scale(1.12); } 100% { transform:scale(1.12); } }
-.oa3-cap { position:relative; height:66px; } .oa3-cap span { position:absolute; inset:0; padding:14px 18px; font-size:15px; line-height:22px; color:var(--ink); opacity:0; word-break:keep-all; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.oa3-cap span:nth-child(1) { opacity:1; } .ob-pg.cur .oa3-cap span:nth-child(1) { animation:oa3S1 9s ease infinite; } .ob-pg.cur .oa3-cap span:nth-child(2) { animation:oa3S2 9s ease infinite; } .ob-pg.cur .oa3-cap span:nth-child(3) { animation:oa3S3 9s ease infinite; }
-/* 4 · quiz + puzzle */
-.oa4 { position:relative; width:100%; height:390px; }
-.oa4-quiz { position:absolute; left:0; top:0; width:250px; padding:18px; box-sizing:border-box; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(25,31,40,.08); display:flex; flex-direction:column; gap:10px; z-index:1; }
-.oa4-quiz .tg { align-self:flex-start; padding:2px 9px; border-radius:980px; background:var(--primary-soft); color:var(--primary-strong); font-size:12px; line-height:18px; font-weight:700; font-style:normal; }
-.oa4-quiz b { font-size:16px; line-height:23px; font-weight:600; color:var(--ink); letter-spacing:-.3px; word-break:keep-all; }
-.oa4-quiz span { height:40px; padding:0 14px; border-radius:12px; background:#F2F4F6; display:flex; align-items:center; justify-content:space-between; font-size:15px; font-weight:500; color:var(--body); } .oa4-quiz span i { font-style:normal; font-weight:700; opacity:0; }
-.ob-pg.cur .oa4-quiz span.ok { animation:oa4Ok 5s ease infinite; } .ob-pg.cur .oa4-quiz span.ok i { animation:oa4Chk 5s ease infinite; }
-@keyframes oa4Ok { 0%,34% { background:#F2F4F6; color:var(--body); transform:none; } 38% { transform:scale(.96); } 42%,92% { background:#E5F8EF; color:#03894F; transform:none; } 100% { background:#F2F4F6; color:var(--body); } }
-@keyframes oa4Chk { 0%,40% { opacity:0; transform:scale(.4); } 46%,92% { opacity:1; transform:none; } 100% { opacity:0; } }
-.oa4-puz { position:absolute; right:0; bottom:0; width:172px; padding:14px; box-sizing:border-box; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(25,31,40,.1); transform:rotate(3deg); display:flex; flex-direction:column; gap:10px; z-index:2; }
-.oa4-puz small { font-size:12px; line-height:18px; font-weight:600; color:var(--mut); }
-.oa4-grid { position:relative; display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; } .oa4-grid i { aspect-ratio:1; border-radius:6px; background-color:#E8F3FF; background-repeat:no-repeat; background-size:300% 300%; }
-.oa4-grid i.gap { background-image:none !important; background-color:transparent; box-shadow:inset 0 0 0 1.5px #C9E2FF; }
-.oa4-grid i.fly { position:absolute; width:calc((100% - 6px) / 3); z-index:2; box-shadow:0 6px 14px rgba(25,31,40,.18); opacity:0; }
-.ob-pg.cur .oa4-grid i.fly { animation:oa4Fly 5s cubic-bezier(.3,1.2,.5,1) infinite; animation-delay:var(--dl); }
-@keyframes oa4Fly { 0%,20% { opacity:0; transform:translate(var(--fx), 70px) rotate(-12deg); } 26% { opacity:1; } 46%,90% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
-/* 5 · Dex + "see this next" */
-.oa5 { width:100%; display:flex; flex-direction:column; gap:12px; }
-.oa5-push { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:18px; background:#fff; box-shadow:0 10px 30px rgba(25,31,40,.1); opacity:0; }
-.ob-pg.cur .oa5-push { animation:oa5Push 6s cubic-bezier(.2,.8,.2,1) infinite; } @keyframes oa5Push { 0%,30% { opacity:0; transform:translateY(-14px); } 36%,92% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-6px); } }
-.oa5-push .av { width:34px; height:34px; flex:none; } .oa5-push > div:not(.av) { flex:1; min-width:0; } .oa5-push small { display:block; font-size:12px; line-height:18px; color:var(--mut); } .oa5-push small b { color:var(--ink); font-weight:600; margin-right:4px; }
-.oa5-push p { margin:0; font-size:14px; line-height:20px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.2px; } .oa5-push img { width:40px; height:40px; border-radius:10px; background:#F2F4F6; object-fit:contain; flex:none; }
-.oa5-dex { padding:18px; border-radius:20px; background:#fff; box-shadow:0 10px 30px rgba(25,31,40,.08); display:flex; flex-direction:column; gap:10px; }
-.oa5-hd { display:flex; align-items:baseline; justify-content:space-between; } .oa5-hd b { font-size:16px; line-height:23px; font-weight:700; color:var(--ink); } .oa5-hd span { font-size:13px; line-height:19px; font-weight:600; color:var(--primary-strong); }
-.oa5-bar { height:6px; border-radius:3px; background:#F2F4F6; overflow:hidden; } .oa5-bar i { display:block; height:100%; width:16%; border-radius:3px; background:var(--primary); }
-.ob-pg.cur .oa5-bar i { animation:oa5Bar 6s ease infinite; } @keyframes oa5Bar { 0%,10% { width:12%; } 22%,100% { width:16%; } }
-.oa5-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
-.oa5-grid .c { position:relative; aspect-ratio:1; border-radius:14px; background:#F2F4F6; display:grid; place-items:center; overflow:hidden; } .oa5-grid .c img { width:74%; height:74%; object-fit:contain; }
-.ob-pg.cur .oa5-grid .c img { animation:var(--mo) 2.4s ease-in-out infinite; } .oa5-grid .c.lock { color:#B0B8C1; font-size:22px; font-weight:700; }
-.oa5-grid .c.new { background:var(--primary-soft); } .oa5-grid .c .nb { position:absolute; left:6px; top:6px; z-index:2; padding:1px 6px; border-radius:980px; background:var(--danger); color:#fff; font-size:10px; line-height:15px; font-weight:700; font-style:normal; }
-.ob-pg.cur .oa5-grid .c.new { animation:oa5New 6s cubic-bezier(.3,1.5,.5,1) infinite; } @keyframes oa5New { 0%,8% { transform:scale(.6); opacity:0; } 16%,100% { transform:none; opacity:1; } }
-.oa5-grid .c.new::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%); transform:translateX(-120%); }
-.ob-pg.cur .oa5-grid .c.new::after { animation:lshine 2.6s ease-in-out infinite; }
+.oa1-glow { position:absolute; left:50%; top:50%; width:230px; height:230px; margin:-115px 0 0 -115px; border-radius:50%; background:radial-gradient(circle, #E3EEFF 0%, #EFF5FF 45%, rgba(255,255,255,0) 70%); }
+.oa1-qi { position:absolute; left:50%; top:50%; width:184px; height:184px; margin:-92px 0 0 -92px; }
+/* 2 · (12-14k, user: bubble + timer looked cheap) the piece standing in a soft pool of light, QI floating nearby having noticed it */
+.oa2 { position:relative; width:300px; height:300px; }
+.oa2-pool { position:absolute; left:50%; top:206px; width:240px; height:64px; margin-left:-120px; border-radius:50%; background:radial-gradient(closest-side, rgba(49,130,246,.30) 0%, rgba(49,130,246,.12) 55%, rgba(49,130,246,0) 100%); }
+.ob-pg.cur .oa2-pool { animation:oa2Pool 3.2s ease-in-out infinite; }
+@keyframes oa2Pool { 0%,100% { transform:scale(.92); opacity:.75; } 50% { transform:scale(1.05); opacity:1; } }
+.oa2-ex { left:50%; top:28px; width:96px; height:216px; margin-left:-62px; object-fit:contain; }   /* 12-15d (user): 금동 미륵보살 반가사유상 (83호), cut out from 유물 정리/사유의방 */
+.oa2-qi { right:14px; top:22px; width:96px; height:96px; }
+.oa2-qi .qiav { display:block; width:100%; height:100%; filter:drop-shadow(0 10px 16px rgba(25,31,40,.14)); }
+.oa2-qi i { position:absolute; right:8px; top:6px; width:26px; height:26px; border-radius:50%; background:var(--primary); border:3px solid #fff; box-sizing:border-box; display:grid; place-items:center; color:#fff; font:800 14px/1 system-ui, sans-serif; font-style:normal; box-shadow:0 4px 10px rgba(49,130,246,.35); }
+.ob-pg.cur .oa2-qi i { animation:oa3Ok .5s cubic-bezier(.3,1.5,.5,1) .6s both; }
+/* 3 · pieces landing in the Dex */
+.oa3 { position:relative; width:300px; height:300px; }
+.oa3-c { position:absolute; left:50%; top:50%; width:118px; height:150px; margin:-75px 0 0 -59px; border-radius:22px; background:#fff; box-shadow:0 12px 30px rgba(25,31,40,.12); display:grid; place-items:center; transform:translateX(var(--x)) rotate(var(--r)); }
+.oa3-c img { width:84%; height:70%; object-fit:contain; }
+.oa3-c.mid { z-index:2; width:132px; height:168px; margin:-90px 0 0 -66px; background:linear-gradient(180deg,#F2F8FF 0%,#fff 100%); }
+.oa3-ok { position:absolute; z-index:3; left:50%; top:50%; margin:52px 0 0 34px; width:46px; height:46px; border-radius:50%; background:var(--primary); box-shadow:0 8px 18px rgba(49,130,246,.35); display:grid; place-items:center; }
+.oa3-ok svg { width:24px; height:24px; }
+.oa-sp { position:absolute; width:16px; height:16px; } .oa-sp svg { width:100%; height:100%; display:block; }
+.ob-pg.cur .oa3-c { animation:oa3In .6s cubic-bezier(.2,.8,.2,1) both; } .ob-pg.cur .oa3-c.mid { animation-delay:.1s; }
+.ob-pg.cur .oa3-ok { animation:oa3Ok .5s cubic-bezier(.3,1.5,.5,1) .5s both; }
+@keyframes oa3In { from { opacity:0; transform:translateX(0) translateY(16px) rotate(0); } }
+@keyframes oa3Ok { from { opacity:0; transform:scale(.4); } }
 /* presenters can replay it from the simulator panel */
 .sp-onb { flex:none; align-self:center; padding:2px 4px; background:none; font-size:13px; line-height:19px; font-weight:500; color:var(--mut); text-decoration:underline; text-underline-offset:3px; }
-@media (prefers-reduced-motion:reduce) { #onb *, #onb *::after { animation-duration:.01s !important; animation-iteration-count:1 !important; } #onb .oa2-card, #onb .oa5-push, #onb .oa4-grid i.fly { opacity:1 !important; } }
+@media (prefers-reduced-motion:reduce) { #onb *, #onb *::after { animation-duration:.01s !important; animation-iteration-count:1 !important; } #onb .ob-fl { translate:none !important; } }
 </style>
+<link rel="stylesheet" href="journey.css">
+<style>body.w3d #simpanel { display:none !important; }</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -703,7 +679,7 @@ body.present #onb.on { display:flex; }
   <div id="worldmsg"></div>
   <div id="ctrlhint"></div>
 </div>
-<aside id="simpanel" aria-label="전시실 시뮬레이터"><div class="sp-hd"><em>발표용 · 전시실 시뮬레이터</em><b>관람객이 지금 어디 있나요?</b><p>유물을 누르면 관람객이 그 앞에 머무는 것으로 쳐요. 잠깐 뒤 휴대폰이 진동하고 큐아이가 먼저 말을 걸어요.</p></div><div class="sp-list" id="sp-list"></div><div class="sp-voice" id="sp-voice"></div><button type="button" class="sp-onb" id="sp-onb">온보딩 다시 보기</button><button type="button" class="sp-leave" id="sp-leave" disabled>유물에서 떨어지기</button></aside>
+<aside id="simpanel" aria-label="전시실 시뮬레이터"><div class="sp-hd"><em>발표용 · 전시실 시뮬레이터</em><b>관람객은 지금 어디에 있나요?</b><p>유물을 누르면 관람객이 그 앞에 머무는 상황이 돼요. 5초가 지나면 휴대폰이 떨리고 큐아이가 먼저 말을 걸어요.</p></div><div class="sp-list" id="sp-list"></div><div class="sp-voice" id="sp-voice"></div><button type="button" class="sp-leave" id="sp-ff">관람 시간 10분 지나가게 하기</button><button type="button" class="sp-onb" id="sp-onb">온보딩 다시 보기</button><button type="button" class="sp-leave" id="sp-leave" disabled>유물 앞에서 벗어나기</button></aside>
 <div id="box">
 <div id="phone" data-view="splash" data-sub="ask" data-state="idle" data-watch="0" data-hold="0" data-quiet="0" data-cam="0" data-simbar="0">
   <div id="sbar"><span>9:41</span><svg width="68" height="12" viewBox="0 0 68 12"><g fill="#191F28"><rect y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="8" rx="1"/><rect x="15" y="0.5" width="3" height="10.5" rx="1"/></g><g fill="none" stroke="#191F28" stroke-width="1.8" stroke-linecap="round"><path d="M23 4.4a8.6 8.6 0 0 1 12.2 0"/><path d="M25.8 7.3a4.7 4.7 0 0 1 6.6 0"/></g><circle cx="29.1" cy="9.6" r="1.3" fill="#191F28"/><rect x="42.5" y="0.5" width="22" height="11" rx="3.4" fill="none" stroke="#191F28" stroke-opacity=".4"/><rect x="44" y="2" width="19" height="8" rx="2.2" fill="#191F28"/><path d="M66 4v4" stroke="#191F28" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></svg></div>
@@ -1072,10 +1048,7 @@ function load() {
   try { const p = JSON.parse(localStorage.getItem('qa_prog') || 'null'); if (p) S.prog = p; } catch (e) {}
   for (const id of Object.keys(S.prog || {})) { const q = S.prog[id]; if (q && q.date && q.seen) { const pc = q.pieces || {}, n = ['listen', 'ask', 'quiz', 'puz'].filter(k => pc[k]).length; if (!(n >= 3 || (pc.quiz && pc.puz))) { delete q.date; delete q.pts; } } }   // old builds collected an exhibit just by looking at it
   const q = new URLSearchParams(location.search).get('lang'); if (q && LANGS.includes(q)) S.set.lang = q;
-  else if (!localStorage.getItem('qa_set')) { // first launch: English, unless the device itself is set to Japanese/Chinese
-    const nl = (navigator.languages && navigator.languages[0] || navigator.language || 'en').toLowerCase();
-    S.set.lang = nl.startsWith('ja') ? 'ja' : nl.startsWith('zh') ? 'zh' : 'en';
-  }
+  else S.set.lang = 'ko';   // QI 2.0 (user 2026-12-15): always opens in Korean; ?lang=en|ja|zh or the language picker changes it
 }
 function save() { try { localStorage.setItem('qa_stats', JSON.stringify(S.stats)); localStorage.setItem('qa_set', JSON.stringify(S.set)); localStorage.setItem('qa_prog', JSON.stringify(S.prog)); } catch (e) {} }
 function log(msg) { const el = $('#log'), d = document.createElement('div'), n = new Date(); d.textContent = `${String(n.getMinutes()).padStart(2, '0')}:${String(n.getSeconds()).padStart(2, '0')}  ${msg}`; el.prepend(d); while (el.children.length > 40) el.lastChild.remove(); }
@@ -1217,8 +1190,14 @@ let sp = { id: 0, fbRemain: 0, fbCb: null, paused: false, ttsFails: 0 };
 const HELLO_CLIP = { langs: ['ko', 'en', 'ja'], els: {},
   on() { return S.set.sound && LOCAL_FLAG !== 'off' && this.langs.includes(S.set.lang); },
   text() { return T[S.set.lang].hello + ' ' + T[S.set.lang].exploreFree; },
-  el() { const l = S.set.lang; if (!this.els[l]) { const a = new Audio('assets/voice/hello-' + l + '.m4a?v=' + QI_BUILD); a.preload = 'auto'; this.els[l] = a; } return this.els[l]; } };
+  el() { const l = S.set.lang; if (!this.els[l]) { const a = new Audio('assets/voice/hello-' + (l === 'ko' ? 'ko-p' : l) + '.m4a?v=' + QI_BUILD); /* ko: re-recorded for the presentation wording (2026-12-14h) */ a.preload = 'auto'; this.els[l] = a; } return this.els[l]; } };
 try { if (HELLO_CLIP.on()) HELLO_CLIP.el(); } catch (e) {}
+/* QI 2.0 · one voice (user 2026-12-15: "채팅 목소리가 전체 목소리가 되게"): QI's fixed Korean lines are pre-recorded in the same
+   on-device voice (Supertonic 3 · F1, like the hello) → assets/voice/p/<hash of the exact text>.m4a. Change a line's wording and its
+   hash no longer matches: it is then simply synthesized live (record again with the scratch e2e/mkclips.mjs). */
+const oneVoice = () => document.body.classList.contains('present');   // checked when speaking: the class is set later in the page
+const QI_CLIPS = new Set(["72abc1b8", "0445b3e2", "f8d531e7", "630620f5", "bf3da59a", "4c733392", "094b921f", "59cbf39f", "67c46983", "13fd08cb", "ae5bde8b", "a1593343", "db78ebc7", "86b34017", "c60feade", "ee576648", "912264e6", "76236880", "8703acf8", "b540ecca", "c1e72c16", "9179fa90", "e3c7ead8", "96b9063a", "e8a61cb7", "4e329fc7", "5df8cbc1", "ae2c1809", "04f9ad9d", "b260fa4d"]);
+function clipHash(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 /* speak text; calls onend when done. Falls back to a reading-speed timer when speech is off / unavailable. */
 function speak(text, onend, prof) {
   prof = prof || QIVOICE; if (document.body.classList.contains('present')) prof = QIVOICE;   // presentation page: QI is the one speaking, so always QI's natural voice — the per-kingdom fallback profiles bend the pitch a lot (2026-12-14c)
@@ -1227,6 +1206,16 @@ function speak(text, onend, prof) {
   const finish = () => { if (sp.id !== myId) return; S.speaking = false; phone.dataset.speak = '0'; sp.fbCb = null; sp.audio = null; onend && onend(); if (S.voiceMode) setTimeout(startListen, 320); };
   const browser = () => {
     if (browserOnce) return; browserOnce = true;   // audio error + play() rejection can both land here: speak only once
+    // presentation page: never switch to the browser's robot voice for en/ko/ja — wait for QI's own voice while it downloads
+    // (re-entering speak once it is ready), otherwise stay silent on a reading-speed timer; the words are on screen anyway
+    if (oneVoice() && S.set.sound && LOCAL_LANGS.includes(S.set.lang)) {
+      const t0 = Date.now(), waitable = () => LOCAL.st === 'loading' || LOCAL.st === 'idle';
+      if (waitable()) {
+        const tick = () => { if (sp.id !== myId) return; if (LOCAL.st === 'ready') return speak(text, onend, prof); if (waitable() && Date.now() - t0 < 20000) return setTimeout(tick, 250); sp.fbRemain = speechEst(text); sp.fbCb = finish; };
+        log('waiting for QI voice (' + LOCAL.st + ')'); return tick();
+      }
+      log('QI voice ' + LOCAL.st + ': silent (no robot voice on the presentation page)'); sp.fbRemain = speechEst(text); sp.fbCb = finish; return;
+    }
     const canSpeak = S.set.sound && window.speechSynthesis;
     const v = canSpeak ? bestVoice(S.set.lang, prof.gender, prof.pick, prof.id) : null;
     if (!canSpeak) { sp.fbRemain = speechEst(text); sp.fbCb = finish; return; }   // sound off / no speech engine: reading-speed timer only
@@ -1246,6 +1235,11 @@ function speak(text, onend, prof) {
     const au = HELLO_CLIP.el(); sp.audio = au; try { au.currentTime = 0; } catch (e) {}
     au.onended = finish; au.onerror = () => { if (sp.id === myId) browser(); };
     au.play().then(() => log('hello played (recorded new voice)')).catch(() => { if (sp.id === myId) browser(); }); return;
+  }
+  if (oneVoice() && S.set.sound && S.set.lang === 'ko' && QI_CLIPS.has(clipHash(text))) {   // pre-recorded line: instant, even before the voice model is ready
+    const au = new Audio('assets/voice/p/' + clipHash(text) + '.m4a?v=' + QI_BUILD); sp.audio = au; let gone = false;
+    const live = () => { if (gone || sp.id !== myId) return; gone = true; QI_CLIPS.delete(clipHash(text)); speak(text, onend, prof); };   // missing file / blocked: say it live instead
+    au.onended = finish; au.onerror = live; au.play().catch(live); return;
   }
   // en/ko/ja + on-device voice ready: synthesize sentence by sentence in the worker and play each as it arrives
   if (S.set.sound && LOCAL_LANGS.includes(S.set.lang) && LOCAL.st === 'ready' && LOCAL.w) {
@@ -1876,8 +1870,8 @@ load(); renderSplashLang(); applyI18n(); setView('splash');
    QI v2 — ONE conversation thread (Figma "2차"). Everything the visitor does happens as messages/cards in #msgs.
    This block replaces the old orb screen, story screen, quiz screen, puzzle screen and result screen.
    ================================================================================================== */
-const PRESENT = new URLSearchParams(location.search).get('present') === '1';   // presentation page (present.html): no 3D world, exhibits are buttons beside the phone, QI sits at the top centre with moods
-if (PRESENT) document.body.classList.add('present');
+const PRESENT = true;   // present.html is its own copy of the app (2026-12-14f): edits here do not touch the 3D page (index.html) until they are ported   // presentation page (present.html): no 3D world, exhibits are buttons beside the phone, QI sits at the top centre with moods
+if (PRESENT) document.body.classList.add('present', 'w3d');   // 3D page: QI 2.0 phone screens, real 3D gallery instead of the simulator (built by tools/make3d.py)
 Object.assign(T.en, { llmOn: 'AI answers are on. Ask me anything about what you see.', chipMore: 'Tell me more', chipMade: 'Who made it, and why?', chipEasy: 'Explain it simply', thinking: 'Thinking…', detailTitle: 'Dex entry', laterOk: 'Okay. Ask me anytime you are curious.', alreadyDex: 'Already in your Dex', facilityMsg: "I don't know exactly where facilities such as restrooms or cafés are. Please check the information desk or the floor map.", stopTalk: 'Stop', stopped: 'Paused. Ask me anything about this piece.', 
   heroTitle: 'Explore\nfreely', heroSub: "Linger on anything that catches your eye.\nI'll speak up first if you look for a while.", chipToday: 'What should I see today?', chipLang: 'English · 한국어', chipVoice: 'Ask by voice',
   todayReply: "Start wherever you like. Stay in front of a piece for a few seconds and I'll tell you its story.", stListening: 'Listening', stLooking: 'Looking at an artifact', stSpeaking: 'Speaking', stExplain: (n, m) => `Telling the story · ${n}/${m}`, stQuiz: 'Quiz time', stPuzzle: 'Puzzle time',
@@ -2005,7 +1999,7 @@ function startFree(opt) {   // opt.silent: called on page open — browsers bloc
 // The very first tap/click/key on the page (the moment the browser allows sound): QI says the hello it already showed —
 // unless the visitor has already moved on to an exhibit.
 (function greetOnFirstTouch() {
-  const go = () => { if (document.querySelector('#onb.on')) return;   /* onboarding is open: QI says hello when it closes (qiGreetNow) */ ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, go, true));
+  const go = () => { if (document.querySelector('#onb.on') || document.querySelector('#journey:not([hidden])')) return;   /* onboarding is open: QI says hello when it closes (qiGreetNow) */ ['pointerdown', 'keydown', 'touchstart'].forEach(ev => removeEventListener(ev, go, true));
     const g = S.greetPending; S.greetPending = null; if (!g) return; unlockAudio(); play('greet'); haptic([30], .2);
     // wait for the new on-device voice (it needs a few seconds to load even when it is already saved on the device) — 2026-12-06: the hello was said in the old voice
     const t0 = performance.now(), sayIt = () => { if (S.speaking || $('#msgs .tcard, #msgs .msg.me')) return; /* the visitor already moved on to an exhibit or asked something */
@@ -2117,13 +2111,13 @@ function factsRaw(id) {
 }
 async function askLLM(text, id, mode) {
   let ep = window.QI_LLM_ENDPOINT; try { ep = ep || localStorage.getItem('qi_llm'); } catch (x) {} if (!ep && LLM.ok) ep = '/api/qi'; if (!ep) return null; id = id || curId(); if (LLM.hid !== id) { LLM.hist = []; LLM.hid = id; } if (LLM.needCode && !getCode()) return 'NEEDCODE';
-  try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-QI-Code': encodeURIComponent(getCode()) }, body: JSON.stringify({ text, lang: S.set.lang, current: id || '', facts: factsFor(id), history: mode ? [] : LLM.hist.slice(-8), mode: mode || '' }) }); if (r.status === 401) { try { localStorage.removeItem('qi_code'); } catch (x) {} return 'NEEDCODE'; } if (!r.ok) return null; const j = await r.json(); if (j.reply) { if (!mode) LLM.hist.push({ role: 'user', content: text }, { role: 'assistant', content: j.reply }); return j.reply; } } catch (x) {} return null;
+  try { const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-QI-Code': encodeURIComponent(getCode()) }, body: JSON.stringify({ text, lang: S.set.lang, current: id || '', facts: factsFor(id), history: mode ? [] : LLM.hist.slice(-8), mode: mode || '', style: 'curator' }) }); if (r.status === 401) { try { localStorage.removeItem('qi_code'); } catch (x) {} return 'NEEDCODE'; } if (!r.ok) return null; const j = await r.json(); if (j.reply) { if (!mode) LLM.hist.push({ role: 'user', content: text }, { role: 'assistant', content: j.reply }); return j.reply; } } catch (x) {} return null;
 }
 /* ---- docent narration: a proper 40-second explanation of the exhibit's key points (AI), curated text as the fallback ---- */
 const NARR = {};
 async function getNarration(id, mode) {   // mode 'short' (about 20 s, the key point) or 'long' (about 1 minute) — the visitor chooses (2026-12-14)
-  mode = mode === 'short' ? 'short' : 'long'; const key = id + '|' + S.set.lang + '|' + mode; if (NARR[key]) return NARR[key];
-  const r = await askLLM(mode === 'short' ? 'Tell me the key point about this object, briefly.' : 'Narrate this object as a museum docent.', id, mode === 'short' ? 'narrate_short' : 'narrate');
+  mode = mode === 'short' ? 'short' : 'long'; const lens = window.qiLensFor ? qiLensFor(id) : ''; const key = id + '|' + S.set.lang + '|' + mode + '|' + lens; if (NARR[key]) return NARR[key];
+  const r = await askLLM(lens + (mode === 'short' ? 'Tell me the key point about this object, briefly.' : 'Narrate this object as a museum docent.'), id, mode === 'short' ? 'narrate_short' : 'narrate');
   if (r === 'NEEDCODE') { promptCodeOnce(); return null; } if (!r) return null;
   const sents = sentSplit(r.replace(/\s+/g, ' ').trim()).slice(0, mode === 'short' ? 4 : 10), out = []; for (let i = 0; i < sents.length; i += 2) out.push(sents.slice(i, i + 2).join(' '));
   return out.length ? (NARR[key] = out) : null;
@@ -2261,8 +2255,11 @@ function askLength(id) {
 async function explainFree(id, mode) {
   mode = mode === 'short' ? 'short' : 'long'; const e = exhOf(id); if (!e) return; S.focus = id; const tok = S.introTok = (S.introTok || 0) + 1; S.intro = true; let lines = null;
   if (llmOn()) { const ty = addMsg('qa typing', '···'); lines = await getNarration(id, mode); ty.remove(); if (S.introTok !== tok) return; }
-  if (!lines || !lines.length) lines = fallbackLines(id, mode);
-  narrateViz(id, lines, mode, tok, () => { if (S.introTok === tok) S.intro = false; addPiece(id, 'listen');
+  if (!lines || !lines.length) {
+    lines = fallbackLines(id, mode);
+    const tip = window.journeyTip ? journeyTip(id) : ''; if (tip) lines = [tip, ...lines];   // QI 2.0: the visitor's own viewing point first
+  }
+  narrateViz(id, lines, mode, tok, () => { if (S.introTok === tok) S.intro = false; addPiece(id, 'listen'); window.journeyHeard?.(id);
     setTimeout(() => { offerNext(id, 'listen'); setTimeout(() => { if (S.introTok === tok) pushRelated(id); }, 2600); }, 500); });
 }
 function fallbackLines(id, mode) { const a = ART[id], e = exhOf(id); if (mode === 'long' && a) return (a.story[S.set.lang] || a.story.en).slice(); return [L(e.note)]; }
@@ -2271,13 +2268,28 @@ function fallbackLines(id, mode) { const a = ART[id], e = exhOf(id); if (mode ==
 const KAREA = { gogu: 'M0 0H200V146L152 146 122 148 84 152 0 152Z', baek: 'M0 152 84 152 122 148 112 172 104 190 100 240 0 240Z', silla: 'M122 148 152 146 200 146 200 240 143 240 144 197 140 186 132 170 112 172Z', gaya: 'M112 172 132 170 140 186 144 197 143 240 100 240 104 190Z' };
 const KLAND = 'M0 0H200V18L187 22 164 34 148 60 104 79 101 96 133 120 140 131 148 139 153 149 158 170 153 185 143 194 133 202 109 204 99 209 78 214 73 202 75 190 81 173 68 155 86 150 81 138 75 132 57 125 31 122 49 108 47 86 23 77 0 72Z';
 let mapN = 0;
-function mapSvg(nation) {   // schematic map of the four kingdoms (approximate, 5th–6th c.), the exhibit's kingdom in blue
-  const hi = nation === 'absent' ? 'baek' : nation, N = t('nations'), uid = 'qimap' + (++mapN);
-  const PIN = { gogu: [62, 100], baek: [89, 166], silla: [148, 181], gaya: [124, 182] }, LAB = { gogu: [104, 52], baek: [91, 195], silla: [142, 165], gaya: [121, 201] };
-  const areas = Object.keys(KAREA).map(k => `<path d="${KAREA[k]}" fill="${k === hi ? '#3182F6' : '#D1D6DB'}" stroke="#fff" stroke-width="1.2"/>`).join('');
-  const labs = Object.keys(LAB).map(k => `<text x="${LAB[k][0]}" y="${LAB[k][1]}" text-anchor="middle" font-size="${k === hi ? 12 : 10}" font-weight="${k === hi ? 700 : 500}" fill="${k === hi ? '#ffffff' : '#6B7684'}" font-family="Pretendard, -apple-system, sans-serif">${esc(N[k] || '')}</text>`).join('');
+function mapSvg(nation) {   // 2026-12-14f (user: "make it refined"): dot-matrix map of the four kingdoms (approximate, 5th–6th c.) — the exhibit's kingdom in blue dots with a soft glow
+  const hi = nation === 'absent' ? 'baek' : nation, N = t('nations'), u = 'qimap' + (++mapN);
+  const PIN = { gogu: [70, 104], baek: [92, 170], silla: [146, 180], gaya: [124, 186] }, LAB = { gogu: [114, 92], baek: [84, 196], silla: [142, 168], gaya: [124, 207] };
+  const lands = `<path d="${KLAND}"/><ellipse cx="78" cy="233" rx="9" ry="3.6"/>`;
+  const borders = Object.keys(KAREA).map(k => `<path d="${KAREA[k]}" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>`).join('');
+  const pill = (k, x, y) => { const on = k === hi, txt = String(N[k] || ''), w = Math.max(26, txt.length * (on ? 11 : 10) + 14);
+    return `<g filter="url(#${u}-sh)"><rect x="${(x - w / 2).toFixed(1)}" y="${y - 9}" width="${w}" height="18" rx="9" fill="${on ? '#3182F6' : '#FFFFFF'}"/></g><text x="${x}" y="${y + 3.6}" text-anchor="middle" font-size="${on ? 10.5 : 9.5}" font-weight="${on ? 700 : 600}" fill="${on ? '#FFFFFF' : '#6B7684'}" font-family="Pretendard, -apple-system, sans-serif">${esc(txt)}</text>`; };
   const pn = PIN[hi];
-  return `<svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="${uid}"><path d="${KLAND}"/></clipPath></defs><path d="${KLAND}" fill="#E5E8EB"/><ellipse cx="78" cy="233" rx="9" ry="3.6" fill="#E5E8EB"/><g clip-path="url(#${uid})">${areas}</g><path d="${KLAND}" fill="none" stroke="#B0B8C1" stroke-width=".8"/>${labs}${pn ? `<circle class="pin" cx="${pn[0]}" cy="${pn[1]}" r="5" fill="#ffffff"/><circle cx="${pn[0]}" cy="${pn[1]}" r="3.6" fill="#ffffff" stroke="#1B64DA" stroke-width="2"/>` : ''}</svg>`;
+  return `<svg viewBox="6 40 188 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>
+    <pattern id="${u}-g" width="4.6" height="4.6" patternUnits="userSpaceOnUse"><circle cx="2.3" cy="2.3" r="1.15" fill="#C3CBD5"/></pattern>
+    <pattern id="${u}-b" width="4.6" height="4.6" patternUnits="userSpaceOnUse"><circle cx="2.3" cy="2.3" r="1.45" fill="#3182F6"/></pattern>
+    <clipPath id="${u}-l">${lands}</clipPath><clipPath id="${u}-h"><path d="${KAREA[hi] || ''}"/></clipPath>
+    <linearGradient id="${u}-f" x1="0" y1="0" x2="0" y2="1"><stop offset=".14" stop-color="#fff" stop-opacity="0"/><stop offset=".36" stop-color="#fff" stop-opacity="1"/></linearGradient>
+    <linearGradient id="${u}-fx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff" stop-opacity="1"/></linearGradient>
+    <mask id="${u}-m"><rect width="200" height="240" fill="url(#${u}-f)"/></mask><mask id="${u}-mx"><rect width="200" height="240" fill="url(#${u}-fx)"/></mask>
+    <radialGradient id="${u}-gl"><stop offset="0" stop-color="#3182F6" stop-opacity=".28"/><stop offset="1" stop-color="#3182F6" stop-opacity="0"/></radialGradient>
+    <filter id="${u}-sh" x="-30%" y="-50%" width="160%" height="220%"><feDropShadow dx="0" dy="1" stdDeviation="1.4" flood-color="#191F28" flood-opacity=".14"/></filter></defs>
+    <g mask="url(#${u}-m)"><g mask="url(#${u}-mx)"><g clip-path="url(#${u}-l)"><rect width="200" height="240" fill="#F3F6F9"/><rect width="200" height="240" fill="url(#${u}-g)"/>
+      <g clip-path="url(#${u}-h)"><rect width="200" height="240" fill="#E1EDFF"/><rect width="200" height="240" fill="url(#${u}-b)"/></g>${borders}</g></g></g>
+    ${pn ? `<circle cx="${pn[0]}" cy="${pn[1]}" r="30" fill="url(#${u}-gl)"/>` : ''}
+    ${Object.keys(LAB).map(k => pill(k, LAB[k][0], LAB[k][1])).join('')}
+    ${pn ? `<circle class="pin" cx="${pn[0]}" cy="${pn[1]}" r="6" fill="#3182F6" fill-opacity=".35"/><circle cx="${pn[0]}" cy="${pn[1]}" r="5" fill="#FFFFFF" filter="url(#${u}-sh)"/><circle cx="${pn[0]}" cy="${pn[1]}" r="2.8" fill="#3182F6"/>` : ''}</svg>`;
 }
 const FOCI = [['32% 38%', 1.85], ['68% 42%', 1.8], ['50% 68%', 1.9], ['42% 28%', 1.75]];
 function vizCard(id, lines, mode) {
@@ -2303,7 +2315,7 @@ function vizShow(c, i, txt) {
   c.querySelectorAll('.vbars i').forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'now' : ''; if (k === i) b.style.setProperty('--dur', dur.toFixed(1) + 's'); });
   const sc = vizSceneAt(c, i); c.querySelectorAll('.vscene').forEach(n => n.classList.toggle('on', n === sc.el));
   const im = sc.el && sc.el.querySelector('img.kb');
-  if (im) { if (sc.kind === 'zoom') { const f = FOCI[(c._v.zn++) % FOCI.length]; im.style.setProperty('--fo', f[0]); im.style.setProperty('--kz', f[1]); } im.style.setProperty('--kd', (dur + 2).toFixed(1) + 's'); im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; }
+  if (im) { im.style.animation = 'none'; void im.offsetWidth; im.style.animation = ''; }   // replay the one-time close-up step (no drifting focus points any more)
   c.querySelector('.vtag').textContent = t({ photo: 'vzPhoto', zoom: 'vzZoom', map: 'vzMap', '3d': 'vz3D' }[sc.kind]);
   const sub = c.querySelector('.vsub'); sub.textContent = txt; sub.classList.remove('in'); void sub.offsetWidth; sub.classList.add('in');
   const m = $('#msgs'); if (c === m.lastElementChild) requestAnimationFrame(() => { m.scrollTop = m.scrollHeight; });
@@ -2333,31 +2345,31 @@ const REL = { g_stele: ['gogu', 'g_sanggo'], gogu: ['g_stele'], g_sanggo: ['g_st
   s_horseman: ['gaya', 's_boat', 's_toou'], s_boat: ['s_horseman'], s_toou: ['s_horseman', 's_pottery'], gaya: ['s_horseman'],
   silla: ['s_belt', 's_earring', 's_capcrown'], s_belt: ['silla'], baek: ['absent'], absent: ['baek'] };
 const RELWHY = {
-  'g_stele|gogu': { ko: '둘 다 광개토대왕의 이름이 새겨져 있어요. 하나는 고구려의 거대한 비석, 하나는 신라 무덤에서 나온 그릇이에요.', en: "Both carry King Gwanggaeto's name — one on Goguryeo's giant stele, the other on a bowl found in a Silla tomb.", ja: 'どちらにも広開土王の名が刻まれています。一つは高句麗の巨大な石碑、もう一つは新羅の古墳から出た器です。', zh: '两件都刻有广开土王的名字——一件是高句丽的巨碑，另一件是新罗古墓出土的器皿。' },
-  'g_sanggo|g_stele': { ko: '고구려 사람들이 남긴 글자를 볼 수 있어요. 큰 비석과 작은 토기 조각의 글씨를 비교해 보세요.', en: 'Both show writing left by the people of Goguryeo — compare the letters on a huge stele and a small pottery shard.', ja: '高句麗の人々が残した文字が見られます。巨大な石碑と小さな土器片の文字を比べてみてください。', zh: '都能看到高句丽人留下的文字，比较一下巨碑和小陶片上的字吧。' },
-  'g_crown1|s_capcrown': { ko: '같은 시대 고구려와 신라의 관이에요. 모양과 꾸밈이 어떻게 다른지 비교해 보세요.', en: 'Headwear from the same era in Goguryeo and Silla — compare their shapes and decoration.', ja: '同じ時代の高句麗と新羅の冠です。形や飾りの違いを比べてみてください。', zh: '同一时代高句丽与新罗的冠，比较一下形状和装饰的不同吧。' },
-  'g_crown1|g_crown2': { ko: '고구려 금동관이 하나 더 있어요. 두 관의 무늬를 나란히 비교해 보세요.', en: "There's another Goguryeo gilt-bronze crown — compare the two side by side.", ja: '高句麗の金銅冠がもう一つあります。二つの文様を見比べてみてください。', zh: '还有一顶高句丽鎏金铜冠，把两顶的纹样对照看看吧。' },
-  'b_cap|g_crown2': { ko: '둘 다 금속판에 구멍을 뚫어 무늬를 냈어요. 고구려와 백제의 솜씨를 비교해 보세요.', en: 'Both have patterns made by piercing holes in metal sheet — compare Goguryeo and Baekje craftsmanship.', ja: 'どちらも金属板に穴を開けて文様を表しています。高句麗と百済の技を比べてみてください。', zh: '两件都是在金属板上镂孔做出纹样，比较一下高句丽和百济的手艺吧。' },
-  'b_cap|s_capcrown': { ko: '백제와 신라의 관모예요. 같은 모자 모양이라도 나라마다 꾸밈이 달라요.', en: 'Caps from Baekje and Silla — the same kind of headgear, decorated differently in each kingdom.', ja: '百済と新羅の冠帽です。同じ帽子の形でも国ごとに飾りが違います。', zh: '百济与新罗的冠帽，同样是帽子的形状，各国装饰却不同。' },
-  'b_crownorn|s_capcrown': { ko: '둘 다 관을 꾸미던 장식이에요. 백제 왕비의 것과 신라의 것을 비교해 보세요.', en: "Both decorated a crown or cap — compare the Baekje queen's ornament with Silla's.", ja: 'どちらも冠を飾った装飾です。百済の王妃のものと新羅のものを比べてみてください。', zh: '两件都是装饰冠帽的饰物，比较一下百济王妃的和新罗的吧。' },
-  'b_crownorn|b_flower': { ko: '둘 다 얇은 금으로 만든 백제의 꾸미개예요. 불꽃무늬와 꽃무늬를 함께 보세요.', en: 'Both are Baekje ornaments of thin gold — see the flame pattern and the flower pattern together.', ja: 'どちらも薄い金で作った百済の飾りです。炎の文様と花の文様を一緒に見てください。', zh: '两件都是用薄金片做的百济饰物，火焰纹和花纹一起看看吧。' },
-  'g_shoes|s_shoes': { ko: '둘 다 금동으로 만든 신발이에요. 고구려와 신라 신발의 무늬와 바닥 장식을 비교해 보세요.', en: 'Both are gilt-bronze shoes — compare the patterns and sole studs of Goguryeo and Silla.', ja: 'どちらも金銅の履物です。高句麗と新羅の文様や底の飾りを比べてみてください。', zh: '两件都是鎏金铜鞋，比较一下高句丽和新罗鞋子的纹样和鞋底装饰吧。' },
-  'g_clay|g_yeonga': { ko: '둘 다 고구려의 불상이에요. 금동으로 만든 부처와 흙으로 빚은 부처를 비교해 보세요.', en: 'Both are Goguryeo Buddhas — one cast in gilt bronze, one modelled in clay.', ja: 'どちらも高句麗の仏像です。金銅の仏と土で作った仏を比べてみてください。', zh: '两件都是高句丽佛像，一尊鎏金铜造，一尊泥塑。' },
-  'b_chimi|g_tile': { ko: '둘 다 기와예요. 고구려 무덤에서 나온 기와와 백제 지붕을 꾸미던 장식 기와를 비교해 보세요.', en: 'Both are roof tiles — compare tiles from a Goguryeo tomb with a Baekje roof-ridge ornament.', ja: 'どちらも瓦です。高句麗の古墳の瓦と百済の屋根飾りの瓦を比べてみてください。', zh: '两件都是瓦，比较一下高句丽古墓的瓦和百济屋脊上的装饰瓦。' },
-  'g_tripod|s_pottery': { ko: '고구려와 신라의 토기예요. 나라마다 그릇 모양이 어떻게 다른지 비교해 보세요.', en: 'Pottery from Goguryeo and Silla — see how vessel shapes differ between kingdoms.', ja: '高句麗と新羅の土器です。国ごとの器の形の違いを比べてみてください。', zh: '高句丽和新罗的陶器，看看各国器形有什么不同。' },
-  'b_ossuary|g_tripod': { ko: '고구려와 백제의 토기예요. 쓰임에 따라 모양이 어떻게 달라졌는지 보세요.', en: 'Pottery from Goguryeo and Baekje — see how the shape follows the use.', ja: '高句麗と百済の土器です。用途によって形がどう違うか見てください。', zh: '高句丽和百济的陶器，看看用途不同，形状怎样不同。' },
-  'b_ossuary|s_pottery': { ko: '둘 다 흙으로 빚은 그릇이에요. 신라의 여러 토기와 백제의 뼈단지를 비교해 보세요.', en: "Both are clay vessels — compare Silla's many pots with a Baekje bone urn.", ja: 'どちらも土で作った器です。新羅の様々な土器と百済の骨壺を比べてみてください。', zh: '都是陶土器皿，比较一下新罗的各式陶器和百济的骨灰罐吧。' },
-  's_pottery|s_toou': { ko: '둘 다 신라 사람들이 흙으로 빚은 거예요. 그릇과 작은 흙 인형을 함께 보세요.', en: 'Both were shaped from clay by Silla people — vessels and tiny figurines.', ja: 'どちらも新羅の人々が土でこしらえたものです。器と小さな人形を一緒に見てください。', zh: '都是新罗人用泥土捏制的，器皿和小泥偶一起看看吧。' },
-  'b_cauldron|g_stove': { ko: '부뚜막에는 솥을 걸었어요. 고구려의 부뚜막과 백제의 청동 솥을 함께 보세요.', en: "A pot sat on a stove like this — see Goguryeo's stove with Baekje's bronze cauldron.", ja: 'かまどには釜を掛けました。高句麗のかまどと百済の青銅の釜を一緒に見てください。', zh: '灶上要架锅，高句丽的灶和百济的青铜锅一起看吧。' },
-  'b_sheep|s_glass': { ko: '둘 다 바다 건너 다른 나라에서 들어온 것으로 여겨져요. 그때의 교류를 떠올려 보세요.', en: 'Both are thought to have come from abroad — a glimpse of trade in those days.', ja: 'どちらも海を越えて外国から来たと考えられています。当時の交流を思い浮かべてみてください。', zh: '两件都被认为是从海外传入的，想象一下当时的交流吧。' },
-  'b_beads|s_earring': { ko: '둘 다 금으로 만든 장신구예요. 백제와 신라의 금 세공 솜씨를 비교해 보세요.', en: 'Both are gold jewellery — compare Baekje and Silla goldsmithing.', ja: 'どちらも金の装身具です。百済と新羅の金細工を比べてみてください。', zh: '两件都是金饰，比较一下百济和新罗的金工手艺吧。' },
-  'b_beads|b_flower': { ko: '둘 다 백제의 작은 금 장식이에요. 작은 조각을 수없이 이어 만들었어요.', en: 'Both are small Baekje gold pieces, made by joining many tiny parts.', ja: 'どちらも百済の小さな金の飾りで、小さな部品をたくさんつないで作られています。', zh: '两件都是百济的小金饰，由许多小部件连缀而成。' },
-  's_earring|silla': { ko: '신라는 ‘황금의 나라’라고 불려요. 금관과 금허리띠도 함께 보세요.', en: 'Silla is called the kingdom of gold — see its gold crown and belt too.', ja: '新羅は「黄金の国」と呼ばれます。金冠と金の帯も一緒に見てください。', zh: '新罗被称为“黄金之国”，金冠和金腰带也一起看看吧。' },
-  's_belt|silla': { ko: '같은 신라의 금허리띠예요. 길게 늘어진 장식을 서로 비교해 보세요.', en: 'Another Silla gold belt — compare the long dangling ornaments.', ja: '同じ新羅の金の帯です。長い垂れ飾りを比べてみてください。', zh: '同为新罗金腰带，比较一下长长的垂饰吧。' },
-  's_capcrown|silla': { ko: '신라의 관모와 금관이에요. 신라 왕족의 머리 장식을 함께 보세요.', en: "Silla's cap and its gold crown — royal headwear side by side.", ja: '新羅の冠帽と金冠です。王族の頭飾りを一緒に見てください。', zh: '新罗的冠帽与金冠，一起看看王族的头饰。' },
-  'gaya|s_horseman': { ko: '말을 타던 사람들의 시대예요. 가야 무사의 투구와 갑옷도 함께 보세요.', en: 'An age of riders — see the helmet and armour of a Gaya warrior too.', ja: '馬に乗る人々の時代です。加耶の武人の兜と鎧も見てください。', zh: '那是骑马的时代，再看看伽倻武士的头盔和铠甲吧。' },
-  's_boat|s_horseman': { ko: '둘 다 무언가를 본떠 만든 신라 토기예요. 말 탄 사람과 배를 비교해 보세요.', en: 'Both are Silla pots shaped like something — a rider and a boat.', ja: 'どちらも何かをかたどった新羅の土器です。馬に乗る人と舟を比べてみてください。', zh: '两件都是仿形的新罗陶器——骑马人和船。' },
-  's_horseman|s_toou': { ko: '사람과 동물의 모습을 흙으로 빚었어요. 작은 토우들도 함께 보세요.', en: 'People and animals shaped in clay — see the little clay figurines too.', ja: '人や動物の姿を土でこしらえています。小さな土偶も一緒に見てください。', zh: '用泥土塑出人和动物的样子，小泥偶也一起看看吧。' },
+  'g_stele|gogu': { ko: '두 유물 모두 광개토대왕의 이름이 새겨져 있어요. 고구려의 거대한 비석과, 신라 무덤에서 나온 그릇이에요.', en: "Both carry King Gwanggaeto's name — one on Goguryeo's giant stele, the other on a bowl found in a Silla tomb.", ja: 'どちらにも広開土王の名が刻まれています。一つは高句麗の巨大な石碑、もう一つは新羅の古墳から出た器です。', zh: '两件都刻有广开土王的名字——一件是高句丽的巨碑，另一件是新罗古墓出土的器皿。' },
+  'g_sanggo|g_stele': { ko: '고구려 사람들이 남긴 글자가 있어요. 커다란 비석의 글씨와 작은 토기 조각의 글씨, 느낌이 사뭇 달라요.', en: 'Both show writing left by the people of Goguryeo — compare the letters on a huge stele and a small pottery shard.', ja: '高句麗の人々が残した文字が見られます。巨大な石碑と小さな土器片の文字を比べてみてください。', zh: '都能看到高句丽人留下的文字，比较一下巨碑和小陶片上的字吧。' },
+  'g_crown1|s_capcrown': { ko: '같은 시대 고구려와 신라의 관이에요. 두 나라가 관을 어떻게 꾸몄는지 견주어 볼 만해요.', en: 'Headwear from the same era in Goguryeo and Silla — compare their shapes and decoration.', ja: '同じ時代の高句麗と新羅の冠です。形や飾りの違いを比べてみてください。', zh: '同一时代高句丽与新罗的冠，比较一下形状和装饰的不同吧。' },
+  'g_crown1|g_crown2': { ko: '고구려 금동관이 하나 더 있어요. 두 관의 무늬를 나란히 놓고 보시면 좋아요.', en: "There's another Goguryeo gilt-bronze crown — compare the two side by side.", ja: '高句麗の金銅冠がもう一つあります。二つの文様を見比べてみてください。', zh: '还有一顶高句丽鎏金铜冠，把两顶的纹样对照看看吧。' },
+  'b_cap|g_crown2': { ko: '둘 다 금속판에 구멍을 뚫어 무늬를 냈어요. 같은 기법을 고구려와 백제는 어떻게 썼을까요?', en: 'Both have patterns made by piercing holes in metal sheet — compare Goguryeo and Baekje craftsmanship.', ja: 'どちらも金属板に穴を開けて文様を表しています。高句麗と百済の技を比べてみてください。', zh: '两件都是在金属板上镂孔做出纹样，比较一下高句丽和百济的手艺吧。' },
+  'b_cap|s_capcrown': { ko: '백제와 신라의 관모예요. 모자 모양은 비슷해도 꾸밈은 나라마다 달라요.', en: 'Caps from Baekje and Silla — the same kind of headgear, decorated differently in each kingdom.', ja: '百済と新羅の冠帽です。同じ帽子の形でも国ごとに飾りが違います。', zh: '百济与新罗的冠帽，同样是帽子的形状，各国装饰却不同。' },
+  'b_crownorn|s_capcrown': { ko: '둘 다 관을 꾸미던 장식이에요. 백제 왕비의 관 장식 옆에 신라의 것을 두고 보세요.', en: "Both decorated a crown or cap — compare the Baekje queen's ornament with Silla's.", ja: 'どちらも冠を飾った装飾です。百済の王妃のものと新羅のものを比べてみてください。', zh: '两件都是装饰冠帽的饰物，比较一下百济王妃的和新罗的吧。' },
+  'b_crownorn|b_flower': { ko: '둘 다 얇은 금으로 만든 백제의 꾸미개예요. 하나는 불꽃무늬, 하나는 꽃무늬예요.', en: 'Both are Baekje ornaments of thin gold — see the flame pattern and the flower pattern together.', ja: 'どちらも薄い金で作った百済の飾りです。炎の文様と花の文様を一緒に見てください。', zh: '两件都是用薄金片做的百济饰物，火焰纹和花纹一起看看吧。' },
+  'g_shoes|s_shoes': { ko: '둘 다 금동으로 만든 신발이에요. 고구려 것과 신라 것, 바닥 장식부터 살펴보세요.', en: 'Both are gilt-bronze shoes — compare the patterns and sole studs of Goguryeo and Silla.', ja: 'どちらも金銅の履物です。高句麗と新羅の文様や底の飾りを比べてみてください。', zh: '两件都是鎏金铜鞋，比较一下高句丽和新罗鞋子的纹样和鞋底装饰吧。' },
+  'g_clay|g_yeonga': { ko: '둘 다 고구려의 불상이에요. 하나는 금동으로 만들었고, 하나는 흙으로 빚었어요.', en: 'Both are Goguryeo Buddhas — one cast in gilt bronze, one modelled in clay.', ja: 'どちらも高句麗の仏像です。金銅の仏と土で作った仏を比べてみてください。', zh: '两件都是高句丽佛像，一尊鎏金铜造，一尊泥塑。' },
+  'b_chimi|g_tile': { ko: '둘 다 기와예요. 고구려 무덤에서 나온 기와와, 백제 지붕을 꾸미던 장식 기와예요.', en: 'Both are roof tiles — compare tiles from a Goguryeo tomb with a Baekje roof-ridge ornament.', ja: 'どちらも瓦です。高句麗の古墳の瓦と百済の屋根飾りの瓦を比べてみてください。', zh: '两件都是瓦，比较一下高句丽古墓的瓦和百济屋脊上的装饰瓦。' },
+  'g_tripod|s_pottery': { ko: '고구려와 신라의 토기예요. 그릇 모양에서 두 나라의 차이가 드러나요.', en: 'Pottery from Goguryeo and Silla — see how vessel shapes differ between kingdoms.', ja: '高句麗と新羅の土器です。国ごとの器の形の違いを比べてみてください。', zh: '高句丽和新罗的陶器，看看各国器形有什么不同。' },
+  'b_ossuary|g_tripod': { ko: '고구려와 백제의 토기예요. 어디에 썼느냐에 따라 모양도 달라졌어요.', en: 'Pottery from Goguryeo and Baekje — see how the shape follows the use.', ja: '高句麗と百済の土器です。用途によって形がどう違うか見てください。', zh: '高句丽和百济的陶器，看看用途不同，形状怎样不同。' },
+  'b_ossuary|s_pottery': { ko: '둘 다 흙으로 빚은 그릇이에요. 신라의 여러 토기와 백제의 뼈단지는 쓰임부터 달랐어요.', en: "Both are clay vessels — compare Silla's many pots with a Baekje bone urn.", ja: 'どちらも土で作った器です。新羅の様々な土器と百済の骨壺を比べてみてください。', zh: '都是陶土器皿，比较一下新罗的各式陶器和百济的骨灰罐吧。' },
+  's_pottery|s_toou': { ko: '둘 다 신라 사람들이 흙으로 빚었어요. 그릇 곁에 작은 흙 인형도 함께 보세요.', en: 'Both were shaped from clay by Silla people — vessels and tiny figurines.', ja: 'どちらも新羅の人々が土でこしらえたものです。器と小さな人形を一緒に見てください。', zh: '都是新罗人用泥土捏制的，器皿和小泥偶一起看看吧。' },
+  'b_cauldron|g_stove': { ko: '부뚜막에는 솥을 걸었죠. 고구려의 부뚜막 옆에 백제의 청동 솥을 놓고 보세요.', en: "A pot sat on a stove like this — see Goguryeo's stove with Baekje's bronze cauldron.", ja: 'かまどには釜を掛けました。高句麗のかまどと百済の青銅の釜を一緒に見てください。', zh: '灶上要架锅，高句丽的灶和百济的青铜锅一起看吧。' },
+  'b_sheep|s_glass': { ko: '둘 다 바다 건너 들어온 것으로 여겨져요. 그 시절 오가던 교류의 흔적이에요.', en: 'Both are thought to have come from abroad — a glimpse of trade in those days.', ja: 'どちらも海を越えて外国から来たと考えられています。当時の交流を思い浮かべてみてください。', zh: '两件都被认为是从海外传入的，想象一下当时的交流吧。' },
+  'b_beads|s_earring': { ko: '둘 다 금으로 만든 장신구예요. 백제와 신라의 금 세공 솜씨를 견주어 보세요.', en: 'Both are gold jewellery — compare Baekje and Silla goldsmithing.', ja: 'どちらも金の装身具です。百済と新羅の金細工を比べてみてください。', zh: '两件都是金饰，比较一下百济和新罗的金工手艺吧。' },
+  'b_beads|b_flower': { ko: '둘 다 백제의 작은 금 장식이에요. 작은 조각을 수없이 이어 붙여 만들었어요.', en: 'Both are small Baekje gold pieces, made by joining many tiny parts.', ja: 'どちらも百済の小さな金の飾りで、小さな部品をたくさんつないで作られています。', zh: '两件都是百济的小金饰，由许多小部件连缀而成。' },
+  's_earring|silla': { ko: '신라는 ‘황금의 나라’로 불려요. 귀걸이를 보셨다면 금관과 금허리띠도 보세요.', en: 'Silla is called the kingdom of gold — see its gold crown and belt too.', ja: '新羅は「黄金の国」と呼ばれます。金冠と金の帯も一緒に見てください。', zh: '新罗被称为“黄金之国”，金冠和金腰带也一起看看吧。' },
+  's_belt|silla': { ko: '같은 신라의 금허리띠예요. 길게 늘어진 장식을 나란히 놓고 보세요.', en: 'Another Silla gold belt — compare the long dangling ornaments.', ja: '同じ新羅の金の帯です。長い垂れ飾りを比べてみてください。', zh: '同为新罗金腰带，比较一下长长的垂饰吧。' },
+  's_capcrown|silla': { ko: '신라의 관모와 금관이에요. 신라 왕족이 머리에 쓰던 것들이에요.', en: "Silla's cap and its gold crown — royal headwear side by side.", ja: '新羅の冠帽と金冠です。王族の頭飾りを一緒に見てください。', zh: '新罗的冠帽与金冠，一起看看王族的头饰。' },
+  'gaya|s_horseman': { ko: '말을 타던 사람들의 시대예요. 말 탄 사람 토기와 가야 무사의 투구·갑옷을 함께 보세요.', en: 'An age of riders — see the helmet and armour of a Gaya warrior too.', ja: '馬に乗る人々の時代です。加耶の武人の兜と鎧も見てください。', zh: '那是骑马的时代，再看看伽倻武士的头盔和铠甲吧。' },
+  's_boat|s_horseman': { ko: '둘 다 무언가를 본떠 만든 신라 토기예요. 하나는 말 탄 사람, 하나는 배예요.', en: 'Both are Silla pots shaped like something — a rider and a boat.', ja: 'どちらも何かをかたどった新羅の土器です。馬に乗る人と舟を比べてみてください。', zh: '两件都是仿形的新罗陶器——骑马人和船。' },
+  's_horseman|s_toou': { ko: '사람과 동물의 모습을 흙으로 빚었어요. 작은 토우들도 곁에 두고 보세요.', en: 'People and animals shaped in clay — see the little clay figurines too.', ja: '人や動物の姿を土でこしらえています。小さな土偶も一緒に見てください。', zh: '用泥土塑出人和动物的样子，小泥偶也一起看看吧。' },
   'absent|baek': { ko: '둘 다 산과 구름이 어우러진, 백제 사람들이 꿈꾼 세계를 담았어요.', en: 'Both show mountains and clouds — the ideal world Baekje people imagined.', ja: 'どちらも山と雲が織りなす、百済の人々が思い描いた世界を表しています。', zh: '两件都表现了山峦与云气交织、百济人心中的理想世界。' },
 };
 const relWhy = (a, b) => RELWHY[[a, b].sort().join('|')] || null;
@@ -2365,10 +2377,12 @@ function pickRelated(id) { S.pushed = S.pushed || new Set(); const c = (REL[id] 
 let pushT = 0;
 function pushRelated(id) {
   if ($('#msgs .card-nudge[data-ask], #msgs .card-len') || vizLive()) return;   // QI is already asking or explaining something new
+  const nx = window.journeyNext ? journeyNext(id) : null; if (nx) { S.pushed = S.pushed || new Set(); showPush(id, nx); return; }   // QI 2.0: the next piece on the visitor's tour
   const to = pickRelated(id); if (!to) return; S.pushed.add(to); showPush(id, to);
 }
 function showPush(from, to) {
-  const P = $('#qpush'), e = exhOf(to); if (!P || !e) return; P.querySelector('.qp-now').textContent = t('pushNow'); P.querySelector('.qp-msg').textContent = t('pushMsg')(L(e.name)); P.querySelector('.qp-why').textContent = L(relWhy(from, to));
+  const P = $('#qpush'), e = exhOf(to); if (!P || !e) return; P.querySelector('.qp-now').textContent = t('pushNow'); P.querySelector('.qp-msg').textContent = (window.journeyPushMsg && journeyPushMsg(from, to)) || t('pushMsg')(L(e.name).replace(/\s*[（(][^()（）]*[)）]\s*$/, ''));   // 2026-12-14f: no "(held elsewhere)" in the banner
+  P.querySelector('.qp-why').textContent = (relWhy(from, to) ? L(relWhy(from, to)) : '') || (window.journeyWhy ? journeyWhy(from, to) : '');   // 2026-12-15: this line used to sit inside the comment above and never showed
   const th = P.querySelector('.qp-th'), ic = iconImg(to) || dexImg(to); if (ic) { th.src = ic; th.style.display = ''; } else th.style.display = 'none';
   P._from = from; P._to = to; P.classList.add('on'); haptic([30], .2); play('soft', .7); clearTimeout(pushT); pushT = setTimeout(hidePush, 9000); log('push: ' + from + ' → ' + to);
 }
@@ -2376,7 +2390,7 @@ function hidePush() { clearTimeout(pushT); const P = $('#qpush'); if (P) P.class
 function exDivider(id) { const e = exhOf(id), ic = iconImg(id); addMsg('chdiv', `${ic ? `<img class="icon" src="${ic}" alt="">` : '<span class="ph32"></span>'}<div><b>${esc(L(e.name))}</b><span>${esc(t('nations')[e.nation] || '')}</span></div>`, false); }
 function openPush(from, to) {   // tapping the banner: why they belong together + where it is + way-finding dots
   const e = exhOf(to); if (!e) return; closeSheets(); setView('agent'); vizHalt(); stopSpeak(); exDivider(to);
-  const W = window.WORLD_API && WORLD_API.where ? WORLD_API.where(to) : null; let msg = L(relWhy(from, to)) || '';
+  const W = window.WORLD_API && WORLD_API.where ? WORLD_API.where(to) : null; let msg = (relWhy(from, to) ? L(relWhy(from, to)) : '') || (window.journeyWhy ? journeyWhy(from, to) : '');
   if (!W && PRESENT && ROOMNO[e.nation]) msg += ' ' + t('whereRoom')(t('nations')[e.nation] || '', ROOMNO[e.nation]);
   if (W) msg += ' ' + t('whereTxt')(Object.assign({}, W, { side: t('sides')[W.side] || W.side }), t('nations')[W.key] || '');
   addMsg('qa', msg); speak(msg, null, voiceOf(to));
@@ -2431,7 +2445,7 @@ function talkAbout(id) {
 
 /* ---- wiring ---- */
 $('#btn-start').onclick = e => { e.stopPropagation(); startFree(); };
-$('#btn-dex').onclick = e => { e.stopPropagation(); openDex(); }; $('#dex-back').onclick = () => setView('agent'); $('#det-back').onclick = () => { setView('dex'); renderDex(); };
+$('#btn-dex').onclick = e => { e.stopPropagation(); openDex(); }; $('#dex-back').onclick = () => { setView('agent'); window.journeyBack?.(); }; $('#det-back').onclick = () => { setView('dex'); renderDex(); };
 $('#det-talk').onclick = () => talkAbout(S.detailId); $('#btn-taste').onclick = () => { closeSheets(); showCard(); };
 $('#m-dex').onclick = openDex;
 setView('agent'); applyI18n(); renderStatus();
@@ -2443,7 +2457,7 @@ Object.assign(T.ja, { stYawn: 'ふあぁ〜', stSleep: 'うとうと…', wakeUp
 Object.assign(T.zh, { stYawn: '哈欠~', stSleep: '打瞌睡中…', wakeUp: '哎呀，我打了个盹！到感兴趣的展品前站一站吧。', whereRoom: (nat, room) => `在${nat}展厅（${room}）。` });
 const ROOMNO = { gogu: '105', baek: '106', gaya: '107', silla: '108–110' };
 const SIM_IDS = ['g_stele', 'g_shoes', 'gogu', 'b_sheep', 'baek', 'gaya', 's_horseman', 's_shoes', 'silla'];
-const SIM_STAY = Math.max(0, Math.min(10, +(new URLSearchParams(location.search).get('stay') || 2)));   // seconds the visitor "stays" before QI notices (real app: 5 s; shortened for the stage, ?stay=5 to match)
+const SIM_STAY = Math.max(0, Math.min(10, +(new URLSearchParams(location.search).get('stay') || 5)));   // seconds the visitor "stays" before QI notices — 5 s like the real app (QI 2.0, user 2026-12-15); ?stay=2 for a faster stage
 const SIM = { here: null, timer: 0, raf: 0 };
 const KO_NAT = { gogu: '고구려', baek: '백제', gaya: '가야', silla: '신라' };
 function simItem(id, rec) {
@@ -2454,27 +2468,31 @@ function simItem(id, rec) {
 }
 function renderSimPanel() { const box = $('#sp-list'); if (!box) return; box.innerHTML = ''; SIM_IDS.forEach(id => { const b = simItem(id); if (b) box.appendChild(b); }); }
 function simLabel(b, txt) { const sm = b && b.querySelector('small'); if (sm) { const e = exhOf(b.dataset.id); sm.textContent = txt || `${KO_NAT[e.nation] || ''}실 · ${ROOMNO[e.nation] || ''}`; } }
-function simLeave() { clearTimeout(SIM.timer); cancelAnimationFrame(SIM.raf); $$('#sp-list .sp-it').forEach(b => { b.classList.remove('here'); b.style.setProperty('--sp', 0); simLabel(b); }); SIM.here = null; const l = $('#sp-leave'); if (l) l.disabled = true; }
+function simLeave() { phone.dataset.dwell = '0'; clearTimeout(SIM.timer); cancelAnimationFrame(SIM.raf); $$('#sp-list .sp-it').forEach(b => { b.classList.remove('here'); b.style.setProperty('--sp', 0); simLabel(b); }); SIM.here = null; const l = $('#sp-leave'); if (l) l.disabled = true; }
 function simGo(id) {   // "the visitor is now standing near this piece": a short stay bar, then the same flow as the 3D world (vibrate → question)
   if (!exhOf(id)) return; if ($('#onb.on')) onbClose(); simLeave(); let b = $(`#sp-list .sp-it[data-id="${id}"]`);
   if (!b) { b = simItem(id, true); if (!b) return; $('#sp-list').appendChild(b); }
-  b.classList.add('here'); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); SIM.here = id; $('#sp-leave').disabled = false; simLabel(b, '머무는 중…');
+  b.classList.add('here'); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); SIM.here = id; phone.dataset.dwell = '1'; window.journeyDwell?.(id); $('#sp-leave').disabled = false; simLabel(b, '머무는 중…');
   const t0 = performance.now(), dur = SIM_STAY * 1000;
   const step = () => { const k = dur ? Math.min(1, (performance.now() - t0) / dur) : 1; b.style.setProperty('--sp', k); if (k < 1) SIM.raf = requestAnimationFrame(step); };
   step(); SIM.timer = setTimeout(() => { b.style.setProperty('--sp', 0); simLabel(b, '지금 여기 서 있어요'); simFire(id); }, dur);
 }
+// 3D gallery (index.html, built from this file): world.js calls this after a 5-second stay; false = not now (it retries while the visitor stays)
+window.qiNear = id => { if (!exhOf(id) || $('#onb.on') || (window.journeyBusy && journeyBusy())) return false;
+  try { if (window.WORLD_API && WORLD_API.debug().near !== id) return false; } catch (e) {}   /* the visitor has already walked on: don't ask about a piece they left */ if (!window.journeyMeet) return qiIntroduce(id); simFire(id); return true; };
 function simFire(id) {
+  phone.dataset.dwell = '0';
   if (!S.started) startFree({ silent: true }); closeSheets(); hidePush(); setView('agent'); qiMoodPoke(); S.noticeAt = performance.now();
-  qiIntroduce(id); log('presentation: visitor stays near ' + id);
+  if (window.journeyMeet) window.journeyMeet(id); else qiIntroduce(id); log('presentation: visitor stays near ' + id);
 }
 /* QI's mood at the top of the chat: explaining / talking / thinking / noticing / listening, and when nothing happens: idle → yawn → doze */
 let qiMoodLast = performance.now();
 function qiMoodPoke() { qiMoodLast = performance.now(); }
 (function qiMood() {
   if (!PRESENT) return; { const f = $('#askform .field'), st = $('#btn-stop'); if (f && st) { f.appendChild(st); st.setAttribute('aria-label', t('stopTalk')); st.title = t('stopTalk'); } }   // stop button replaces the mic while QI speaks
-  renderSimPanel(); $('#sp-onb').onclick = e => { e.stopPropagation(); unlockAudio(); onbOpen(); }; $('#sp-leave').onclick = e => { e.stopPropagation(); simLeave(); };
+  renderSimPanel(); $('#sp-onb').onclick = e => { e.stopPropagation(); unlockAudio(); onbOpen(); }; $('#sp-leave').onclick = e => { e.stopPropagation(); simLeave(); window.journeyRefresh?.(); }; { const ff = $('#sp-ff'); if (ff) ff.onclick = e => { e.stopPropagation(); unlockAudio(); window.journeyFF?.(10); }; }
   const sv = $('#sp-voice'), voiceLine = () => { const st = LOCAL_LANGS.includes(S.set.lang) ? LOCAL.st : 'off';   // tells the presenters whether QI's real voice is ready yet
-    const [cls, txt] = st === 'ready' ? ['ok', '큐아이 목소리 준비 완료'] : st === 'loading' || st === 'idle' ? ['wait', `큐아이 목소리 준비 중 ${Math.round((LOCAL.prog || 0) * 100)}% · 끝나기 전엔 기본 목소리로 말해요`] : ['', '기본 목소리로 말해요 (새 목소리를 쓸 수 없는 환경)'];
+    const [cls, txt] = st === 'ready' ? ['ok', '큐아이 목소리 준비 완료'] : st === 'loading' || st === 'idle' ? ['wait', `큐아이 목소리 준비 중 ${Math.round((LOCAL.prog || 0) * 100)}% · 짧은 안내만 먼저 들려요`] : ['', S.set.lang === 'zh' ? '중국어는 기본 목소리로 말해요' : '큐아이 목소리를 쓸 수 없는 환경이에요 (글자로만 안내) · QI-compare로 열어 주세요'];
     sv.className = 'sp-voice ' + cls; sv.innerHTML = '<i></i><span></span>'; sv.querySelector('span').textContent = txt; };
   voiceLine(); setInterval(voiceLine, 1000);
   const tav = $('#v-agent .tav'); if (!tav) return;
@@ -2499,56 +2517,62 @@ function qiMoodPoke() { qiMoodLast = performance.now(); }
     if (phone.dataset.mood === 'sleep') { qiMoodPoke(); S.noticeAt = performance.now(); const m = t('wakeUp'); addMsg('qa', m); speak(m); return; }
     tav.classList.remove('hop'); void tav.offsetWidth; tav.classList.add('hop'); play('soft', .5); setTimeout(() => tav.classList.remove('hop'), 600); });
 })();
+/* ---- UX writing pass (2026-12-14h, user: "no AI feel — kind, and asking like a real curator would"). Korean only; the other languages keep their text. ---- */
+Object.assign(T.ko, {
+  exploreFree: '편하게 둘러보세요. 마음에 드는 유물 앞에 잠깐 서 계시면 제가 먼저 말씀드릴게요.', ph: '궁금한 걸 물어보세요',
+  hiReply: '안녕하세요, 국립중앙박물관 도슨트 큐아이예요. 걷다가 궁금한 유물이 보이면 편하게 물어보세요.',
+  whoAmI: '저는 국립중앙박물관 도슨트 큐아이예요. 유물 앞에 머무르시면 먼저 말을 건네고, 이야기와 퀴즈로 함께 감상하도록 도와드려요.',
+  fallbackMsg: '제가 잘 못 알아들었어요. 지금 보고 계신 유물에 대해 물어봐 주시면 답해 드릴게요.', helpMsg: '궁금한 유물 앞에 잠깐 머무르시거나, “이거 설명해 줘”처럼 말씀해 주세요.',
+  thanksMsg: '천만에요. 천천히 보세요.', byeMsg: '오늘 관람 즐거우셨길 바라요. 또 뵈어요.', noAnswer: '그 부분은 제가 아직 정확히 몰라요. 아래에서 다른 걸 골라 보시겠어요?',
+  quietOnMsg: '네, 부르실 때까지 조용히 있을게요.', quietOffMsg: '네, 유물 앞에 머무르시면 다시 말씀드릴게요.', micDenied: '마이크 사용이 막혀 있어요. 브라우저 설정에서 마이크를 허용해 주세요.',
+  right: '맞아요.', wrong: '아쉽지만 아니에요.', added: '도감에 담았어요', puzzleHelp: '빠진 조각을 고른 다음, 들어갈 자리를 눌러 주세요.', notFound: '아직 못 만났어요',
+  chipMore: '더 듣고 싶어요', chipMade: '누가, 왜 만들었어요?', chipEasy: '쉽게 풀어 주세요', chipToday: '오늘 뭐부터 볼까요?',
+  laterOk: '네, 편하게 보세요. 궁금한 게 생기면 불러 주세요.', alreadyDex: '이미 도감에 있는 유물이에요', stopped: '잠시 멈출게요. 궁금한 점이 있으면 편하게 물어보세요.',
+  facilityMsg: '화장실이나 식당 위치는 제가 정확히 알지 못해요. 안내 데스크나 층별 안내도에서 확인해 주세요.',
+  todayReply: '마음 가는 곳부터 천천히 보세요. 유물 가까이 잠깐 머무르시면 휴대폰이 살짝 떨리고, 제가 먼저 여쭤볼게요.',
+  piecesNote: '듣기·질문·퀴즈·퍼즐 중 세 가지를 하시거나, 퀴즈와 퍼즐을 모두 푸시면 도감에 담겨요.', stSpeaking: '이야기하는 중', gotPiece: n => `조각 하나를 모았어요 · ${n} / 3`, pieceDone: '조각 3개를 다 모으셨어요.', dexGot: '도감에 담겼어요',
+  keepTalking: '이야기 더 나누기', chipAskGo: '더 물어보기', quizLead: '방금 들으신 이야기로 문제를 내 볼게요.', quizGood: (r, n) => `${n}문제 중 ${r}문제 맞히셨어요.`,
+  quizTry: '조금 까다로웠죠. 퍼즐을 맞춰 보시거나, 궁금한 걸 더 물어보셔도 좋아요.', puzzleLead: '이번엔 빠진 조각을 맞춰 보실래요?', puzzleDone: '다 맞추셨어요. 원래 모습 그대로예요.',
+  qNear: '지금 보고 계신 유물, 이야기 들려드릴까요?', yesN: '네, 들을래요', noN: '괜찮아요', nearLead: '이 유물 앞에 멈추셨네요',
+  lenQ: '얼마나 들려드릴까요?', lenShort: '짧게, 핵심만', lenShortSub: '20초쯤', lenLongSub: '만든 배경까지, 1분쯤', vzText: '글로 읽기',
+  pushMsg: n => `‘${n}’도 함께 보시면 좋아요`, pushGo: '보러 갈게요', pushLater: '다음에 볼게요', pushOk: '네, 천천히 둘러보세요.',
+  stSleep: '꾸벅꾸벅…', wakeUp: '앗, 잠깐 졸았네요. 궁금한 유물 앞에 서 계시면 바로 말씀드릴게요.' });
+applyI18n();
 startFree({ silent: true });   // 2026-12-06: QI starts with "안녕하세요, 큐아이예요." the moment the app opens (no Start button needed)
-/* ---- onboarding (2026-12-14e, presentation page): what QI offers and what makes it different — 5 pages, swipe or tap ---- */
-Object.assign(T.en, { obSkip: 'Skip', obNext: 'Next', obStart: 'Get started', obQuiz: 'Quiz', obQ: 'What are these shoes made of?', obOpts: ['Gilt bronze', 'Iron', 'Clay'], obSec: '5 s',
-  ob: [['QI', 'The museum docent\nthat comes to you', 'Walk the Goguryeo, Baekje, Gaya and Silla galleries together and hear the story behind each piece.'],
-    ['Notices you first', "Linger by a piece\nand I'll speak up first", 'Stay about 5 seconds and your phone gives a gentle buzz. You decide whether to listen.'],
-    ['Watch as you listen', 'Your length,\nwith pictures', 'Just the key point, or in detail. Photos, maps and 3D views change with the story.'],
-    ['Never boring', 'Quizzes and puzzles\nto try yourself', 'Answer a question and fit the missing pieces — the piece stays with you longer.'],
-    ['The joy of collecting', 'Everything you collect\ngoes into your Dex', "Gather 3 pieces to add it to your Dex. When you finish, I'll suggest what to see next."]] });
-Object.assign(T.ko, { obSkip: '건너뛰기', obNext: '다음', obStart: '시작하기', obQuiz: '퀴즈', obQ: '이 신발은 무엇으로 만들었을까요?', obOpts: ['금동', '철', '흙'], obSec: '5초',
-  ob: [['QI · 큐아이', '먼저 다가오는\n박물관 도슨트', '고구려·백제·가야·신라 전시실을 함께 걸으며, 유물마다 숨은 이야기를 들려드려요.'],
-    ['먼저 알아채는 안내', '유물 앞에 머물면\n제가 먼저 말을 걸어요', '5초쯤 머무르면 휴대폰이 살짝 떨려요. 설명을 들을지는 직접 골라 주세요.'],
-    ['보면서 듣는 설명', '원하는 길이로,\n눈으로 보며 들어요', '짧게 핵심만, 또는 자세히. 사진·지도·입체 장면이 설명에 맞춰 바뀌어요.'],
-    ['지루할 틈 없이', '퀴즈와 퍼즐로\n직접 풀어 봐요', '문제를 풀고 빠진 조각을 맞추다 보면, 유물이 더 오래 기억에 남아요.'],
-    ['모으는 재미', '모은 유물은\n나만의 도감에 담겨요', '조각 3개를 모으면 도감 획득! 다 보고 나면 이어서 볼 유물도 추천해 드려요.']] });
-Object.assign(T.ja, { obSkip: 'スキップ', obNext: '次へ', obStart: 'はじめる', obQuiz: 'クイズ', obQ: 'この履物は何でできている？', obOpts: ['金銅', '鉄', '土'], obSec: '5秒',
-  ob: [['QI · キューアイ', '自分から声をかける\n博物館ドーセント', '高句麗・百済・加耶・新羅の展示室を一緒に歩き、展示ごとの物語をお話しします。'],
-    ['先に気づく案内', '展示の前で立ち止まると\n私から声をかけます', '5秒ほどとどまるとスマホが軽く震えます。聞くかどうかはご自身で選べます。'],
-    ['見ながら聞く解説', '好きな長さで、\n目で見ながら', '要点だけでも、詳しくでも。写真・地図・立体の場面が解説に合わせて変わります。'],
-    ['飽きさせない', 'クイズとパズルで\n自分で解いてみよう', '問題を解き、欠けたピースをはめていくと、展示がもっと記憶に残ります。'],
-    ['集める楽しさ', '集めた展示は\nあなたの図鑑に', 'ピースを3つ集めると図鑑に入ります。見終わったら、次に見たい展示もおすすめします。']] });
-Object.assign(T.zh, { obSkip: '跳过', obNext: '下一步', obStart: '开始', obQuiz: '测验', obQ: '这双鞋是用什么做的？', obOpts: ['鎏金铜', '铁', '陶土'], obSec: '5秒',
-  ob: [['QI', '主动走近你的\n博物馆讲解员', '和你一起走过高句丽、百济、伽倻、新罗展厅，讲述每件展品背后的故事。'],
-    ['主动发现', '在展品前停留\n我会先跟你打招呼', '停留约5秒，手机会轻轻震动。要不要听讲解，由你决定。'],
-    ['边看边听', '想听多长都行，\n还能边看边听', '只听重点或详细讲解。照片、地图和立体画面会随讲解切换。'],
-    ['一点也不无聊', '用测验和拼图\n亲手试一试', '答题、补上缺失的拼块，展品会在记忆中留得更久。'],
-    ['收集的乐趣', '收集的展品\n都会放进你的图鉴', '集齐3块碎片即可收入图鉴。看完后，我还会推荐接下来值得看的展品。']] });
-const ONB = { i: 0, n: 5, built: '' };
+/* ---- onboarding (2026-12-14g, presentation page): 3 centred pages — QI is the National Museum of Korea's AI docent; it notices when you stay by a piece; you listen and collect pieces into your Dex ---- */
+Object.assign(T.en, { obSkip: 'Skip', obNext: 'Next', obStart: 'Get started', obTag: 'National Museum of Korea', obGot: 'Added to your Dex',
+  obStay: 'Stayed 5 seconds',
+  ob: [['National Museum of Korea AI docent,', 'QI walks the galleries with you', ''],
+    ['Stay by a piece for 5 seconds,', 'and QI speaks up first', ''],
+    ['Listen, play, collect,', 'every piece you meet in your Dex', '']] });
+Object.assign(T.ko, { obSkip: '건너뛰기', obNext: '다음', obStart: '시작하기', obTag: '국립중앙박물관', obGot: '도감에 담겼어요',
+  obStay: '유물 앞에서 5초',
+  ob: [['국립중앙박물관 AI 도슨트,', '내 취향에 맞춰 해설하는 큐아이', ''],
+    ['유물 앞에 5초 머물면,', '큐아이가 먼저 말을 걸어요', ''],
+    ['듣고, 풀고, 모으고,', '만난 유물은 도감에 차곡차곡', '']] });
+Object.assign(T.ja, { obSkip: 'スキップ', obNext: '次へ', obStart: 'はじめる', obTag: '国立中央博物館', obGot: '図鑑に入りました',
+  obStay: '展示の前で5秒',
+  ob: [['国立中央博物館のAIドーセント、', '歩きながら聴くキューアイ', ''],
+    ['展示の前で5秒とどまると、', 'キューアイから声をかけます', ''],
+    ['聞いて、解いて、集めて、', '出会った展示を図鑑に', '']] });
+Object.assign(T.zh, { obSkip: '跳过', obNext: '下一步', obStart: '开始', obTag: '韩国国立中央博物馆', obGot: '已收入图鉴',
+  obStay: '停留5秒',
+  ob: [['国立中央博物馆 AI讲解员，', '陪你边走边听的 QI', ''],
+    ['在展品前停留5秒，', 'QI会先跟你打招呼', ''],
+    ['听讲解、做游戏，', '把遇见的展品收进图鉴', '']] });
+const ONB = { i: 0, n: 3, built: '' };
 function onbArt(k) {
-  const ic = id => `assets/icons/${id}.webp`, tile = (id, st) => `<span class="ob-tile" style="${st || ''}"><img src="${ic(id)}" alt=""></span>`;
-  if (k === 0) return `<div class="oa1"><div class="oa1-glow"></div>${[['g_shoes', -112, -92, .1], ['b_sheep', 104, -100, .2], ['s_horseman', -116, 66, .3], ['gaya', 112, 58, .4]].map(([id, x, y, d]) => tile(id, `--x:${x}px;--y:${y}px;--d:${d}s`)).join('')}<div class="oa1-qi qiav">${QI_SVG}</div><div class="oa1-chips">${['gogu', 'baek', 'gaya', 'silla'].map(n => `<span>${esc(t('nations')[n])}</span>`).join('')}</div></div>`;
-  if (k === 1) return `<div class="oa2"><div class="oa2-ex"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="52"/><circle class="fg" cx="56" cy="56" r="52"/></svg>${tile('s_horseman')}<em class="oa2-sec">${esc(t('obSec'))}</em></div>
-    <div class="oa2-card"><div class="oa2-lead">${ICON_VIB}<span>${esc(t('nearLead'))}</span></div><div class="oa2-q">${esc(t('qNear'))}</div><div class="oa2-acts"><span>${esc(t('noN'))}</span><span class="y">${esc(t('yesN'))}</span></div></div></div>`;
-  if (k === 2) { const ex = EXHMAP.g_shoes, ss = (ex ? L(ex.note) : '').split(/(?<=[.!?。！？])\s*/).filter(Boolean);
-    return `<div class="oa3"><div class="oa3-len"><span class="on"><b>${esc(t('lenShort'))}</b><small>${esc(t('lenShortSub'))}</small></span><span><b>${esc(t('lenLong'))}</b><small>${esc(t('lenLongSub'))}</small></span></div>
-    <div class="oa3-card"><div class="oa3-stage"><div class="oa3-bars"><i></i><i></i><i></i></div><div class="oa3-sc s1"><em class="tg">${esc(t('vzPhoto'))}</em><img src="assets/exhibits/g_shoes.jpg" alt=""></div><div class="oa3-sc s2"><em class="tg">${esc(t('vzMap'))}</em>${mapSvg('gogu')}</div><div class="oa3-sc s3"><em class="tg">${esc(t('vz3D'))}</em><img src="${ic('g_shoes')}" alt=""></div></div>
-    <div class="oa3-cap"><span>${esc(ss[0] || (ex ? L(ex.name) : ''))}</span><span>${esc(t('vzMapCap'))}</span><span>${esc(ss[1] || ss[0] || '')}</span></div></div></div>`; }
-  if (k === 3) { const bg = `background-image:url(${ic('b_sheep')})`, pos = n => `background-position:${(n % 3) * 50}% ${Math.floor(n / 3) * 50}%`;
-    const cells = [...Array(9)].map((_, n) => `<i class="${n === 4 || n === 6 ? 'gap' : ''}" style="${bg};${pos(n)}"></i>`).join('');
-    const fly = (n, fx, dl) => `<i class="fly" style="${bg};${pos(n)};left:calc(${n % 3} * (100% + 3px) / 3);top:calc(${Math.floor(n / 3)} * (100% + 3px) / 3);--fx:${fx}px;--dl:${dl}s"></i>`;
-    return `<div class="oa4"><div class="oa4-quiz"><em class="tg">${esc(t('obQuiz'))}</em><b>${esc(t('obQ'))}</b>${t('obOpts').map((o, n) => `<span class="${n ? '' : 'ok'}">${esc(o)}<i>✓</i></span>`).join('')}</div>
-    <div class="oa4-puz"><small>${esc(t('puzzleTitle'))}</small><div class="oa4-grid">${cells}${fly(4, 40, .4)}${fly(6, -30, 1.1)}</div></div></div>`; }
-  const ids = [['g_shoes', 'lhop'], ['b_sheep', 'lrock'], ['s_horseman', 'lgallop'], ['s_glass', 'lspin', 1]], to = EXHMAP.s_shoes;
-  return `<div class="oa5"><div class="oa5-push"><div class="av qiav">${QI_SVG}</div><div><small><b>QI · 큐아이</b>${esc(t('pushNow'))}</small><p>${esc(t('pushMsg')(to ? L(to.name) : ''))}</p></div><img src="${ic('s_shoes')}" alt=""></div>
-    <div class="oa5-dex"><div class="oa5-hd"><b>${esc(t('dexTitle'))}</b><span>${esc(t('dexCount')(5, dexIds().length))}</span></div><div class="oa5-bar"><i></i></div>
-    <div class="oa5-grid">${ids.map(([id, mo, nw]) => `<div class="c${nw ? ' new' : ''}" style="--mo:${mo}">${nw ? '<em class="nb">NEW</em>' : ''}<img src="${ic(id)}" alt=""></div>`).join('')}<div class="c lock">?</div><div class="c lock">?</div></div></div></div>`;
+  const ico = (id, cls, st) => `<img class="ob-fl ob-ico ${cls}" src="assets/icons/${id}.webp" alt="" style="${st}">`;
+  const sp = (c, st) => `<span class="oa-sp" style="${st}"><svg viewBox="0 0 16 16"><path d="M8 0c.6 4.2 3.8 7.4 8 8-4.2.6-7.4 3.8-8 8-.6-4.2-3.8-7.4-8-8 4.2-.6 7.4-3.8 8-8z" fill="${c}"/></svg></span>`;
+  if (k === 0) return `<div class="oa1"><div class="oa1-glow"></div>${ico('s_capcrown', 'd2', 'left:14px;top:30px;width:74px;height:74px;rotate:-10deg')}${ico('s_glass', 'd3', 'right:20px;top:18px;width:62px;height:62px;rotate:12deg')}${ico('g_shoes', 'd3', 'left:6px;bottom:42px;width:82px;height:60px;rotate:8deg')}${ico('b_sheep', 'd2', 'right:8px;bottom:36px;width:76px;height:76px;rotate:-6deg')}<div class="oa1-qi qiav ob-fl">${QI_SVG}</div></div>`;
+  if (k === 1) return `<div class="oa2"><div class="oa2-pool"></div><img class="ob-fl ob-ico oa2-ex" src="assets/onb/pensive.webp" alt="" draggable="false"><span class="ob-fl oa2-qi d2"><span class="qiav">${QI_SVG}</span><i>!</i></span>${sp('#FFC84A', 'left:34px;top:74px')}${sp('#8FC1FF', 'left:58px;top:44px;width:11px;height:11px')}</div>`;
+  const card = (id, cls, x, r) => `<div class="oa3-c ${cls}" style="--x:${x}px;--r:${r}deg"><img src="assets/icons/${id}.webp" alt=""></div>`;
+  return `<div class="oa3">${card('g_shoes', '', -92, -10)}${card('s_glass', '', 92, 10)}${card('s_horseman', 'mid', 0, 0)}<span class="oa3-ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${sp('#FFC84A', 'left:30px;top:30px')}${sp('#8FC1FF', 'right:26px;top:44px;width:12px;height:12px')}${sp('#FF9DBB', 'right:44px;bottom:40px;width:12px;height:12px')}</div>`;
 }
 function onbBuild() {
-  const box = $('#onb'), key = S.set.lang; if (ONB.built === key) return; ONB.built = key; const ob = t('ob');
+  const box = $('#onb'), key = S.set.lang; if (ONB.built === key) return; ONB.built = key; const ob = t('ob'); ONB.n = ob.length;
   box.innerHTML = `<div class="ob-top"><span class="ob-step"></span><button type="button" class="ob-skip">${esc(t('obSkip'))}</button></div>
-    <div class="ob-view"><div class="ob-track">${ob.map(([e, h, p], k) => `<div class="ob-pg"><em>${esc(e)}</em><h2>${esc(h)}</h2><p>${esc(p)}</p><div class="ob-art">${onbArt(k)}</div></div>`).join('')}</div></div>
+    <div class="ob-view"><div class="ob-track">${ob.map(([e, h, p], k) => `<div class="ob-pg"><div class="ob-art">${onbArt(k)}</div><div class="ob-tx"><em>${esc(e)}</em><h2>${esc(h)}</h2><p>${esc(p)}</p></div></div>`).join('')}</div></div>
     <div class="ob-foot"><div class="ob-dots">${ob.map(() => '<i></i>').join('')}</div><button type="button" class="cta ob-next"></button></div>`;
   box.querySelector('.ob-skip').onclick = e => { e.stopPropagation(); unlockAudio(); onbClose(); };
   box.querySelector('.ob-next').onclick = e => { e.stopPropagation(); unlockAudio(); if (ONB.i >= ONB.n - 1) onbClose(); else onbGo(ONB.i + 1); };
@@ -2567,12 +2591,13 @@ function onbGo(i) {
 function onbOpen() { if (!PRESENT) return; closeSheets(); hidePush(); setView('agent'); onbBuild(); const box = $('#onb'); box.classList.remove('off'); box.classList.add('on'); onbGo(0); log('onboarding opened'); }
 function onbClose() {
   const box = $('#onb'); if (!box.classList.contains('on') || box.classList.contains('off')) return; box.classList.add('off'); qiMoodPoke();
-  setTimeout(() => { box.classList.remove('on', 'off'); if (window.qiGreetNow) qiGreetNow(); }, 320); log('onboarding closed at page ' + (ONB.i + 1));
+  setTimeout(() => { box.classList.remove('on', 'off'); window.journeyStart?.(); }, 320); log('onboarding closed at page ' + (ONB.i + 1));
 }
 addEventListener('keydown', e => { if (!$('#onb.on') || (e.target.closest && e.target.closest('input'))) return; if (e.key === 'ArrowRight') onbGo(ONB.i + 1); else if (e.key === 'ArrowLeft') onbGo(ONB.i - 1); else if (e.key === 'Escape') onbClose(); });
 if (PRESENT && new URLSearchParams(location.search).get('onb') !== '0') onbOpen();   // the presentation page opens with the onboarding (?onb=0 skips it)
 
 </script>
-<script type="module" src="world.js?v=20261214"></script>
+<script src="journey.js"></script>
+<script type="module" src="world.js?v=20261215"></script>
 </body>
 </html>

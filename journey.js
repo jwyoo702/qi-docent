@@ -335,6 +335,7 @@ panel.onclick = e => {
 /* ---- hooks from present.html ---- */
 window.journeyStart = () => { if (J.started) return go(J.page === 'setup' || J.page === 'plan' ? 'home' : J.page); J.page = 'setup'; panel.hidden = false; setView('agent'); render(); };
 window.journeyMeet = meet;
+window.journeyBusy = () => !panel.hidden && (J.page === 'setup' || J.page === 'plan');   // 3D: don't interrupt while the visitor sets up the visit
 window.journeyBack = () => { if (!panel.hidden) render(); };
 window.journeyRefresh = () => { if (!panel.hidden) render(); };
 window.journeyDwell = () => {};

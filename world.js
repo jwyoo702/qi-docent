@@ -367,7 +367,7 @@ import * as THREE from './vendor/three/three.module.js';
     if (!S.prog[id]) { S.prog[id] = { seen: true }; save(); log('seen: ' + id); }
     const fresh = !S.started; if (fresh) { try { startFree(); } catch (x) {} }
     // QI may be busy (answering, quiz…): keep trying for 30 s while the visitor is still there; if it never fits, forget it
-    let tries = 0; const go = () => { if (window.qiIntroduce && qiIntroduce(id)) { shownAt[id] = performance.now(); return; } if (++tries < 60 && (tries < 14 || dwell.id === id)) setTimeout(go, 500); else { delete shownAt[id]; log('intro skipped (QI busy): ' + id); } };
+    let tries = 0; const go = () => { const ask = window.qiNear || window.qiIntroduce; if (ask && ask(id)) {   /* qiNear: QI 2.0 flow (2026-12-15) */ shownAt[id] = performance.now(); return; } if (++tries < 60 && (tries < 14 || dwell.id === id)) setTimeout(go, 500); else { delete shownAt[id]; log('intro skipped (QI busy): ' + id); } };
     if (fresh) { setTimeout(() => { try { stopSpeak(); } catch (x) {} go(); }, 900); } else go();
   }
   function updateAgentLink(dt, realDt = dt) {
@@ -382,12 +382,13 @@ import * as THREE from './vendor/three/three.module.js';
       // once per stay: leave its circle and come back to be asked again (qiIntroduce itself skips it when QI is already explaining/asking that one)
       if (best) { S.stats.gaze[best.nation] = (S.stats.gaze[best.nation] || 0) + dt * 1000;
         if (dwell.t > NEAR_S && !dwell.fired) { dwell.fired = true; dwell.firedAt = performance.now(); nearBuzz(); showItemCard(best.id); } }
+      { const ph = document.getElementById('phone'), dw = best && !dwell.fired ? '1' : '0'; if (ph && ph.dataset.dwell !== dw) ph.dataset.dwell = dw; }   // QI 2.0: blue ripple on QI while the visitor stays
       if (pill) { const show = !!best && (!dwell.fired || performance.now() - dwell.firedAt < 3500);
         pill.classList.toggle('on', show);
         if (best) { const e = typeof exhOf === 'function' ? exhOf(best.id) : null, nm = e ? L(e.name) : '';
           const lab = dwell.fired ? t('nearCheck') : nm; if (pill._lab !== lab) { pill._lab = lab; pill.querySelector('b').textContent = lab; }
           pill.classList.toggle('done', dwell.fired); pill.style.setProperty('--np', Math.min(100, dwell.t / NEAR_S * 100) + '%'); } }
-    } else if (pill) pill.classList.remove('on');
+    } else { if (pill) pill.classList.remove('on'); const ph = document.getElementById('phone'); if (ph && ph.dataset.dwell === '1') ph.dataset.dwell = '0'; }
     for (const id of Object.keys(ARTW)) { const w = ARTW[id], isNear = S.focus === id; let target = 0.0; if (isNear) target = S.intro ? 1.6 : .8; w.light.intensity += (target * 5 - w.light.intensity) * Math.min(1, dt * 4);
       const pulse = isNear && S.state === 'guide' ? 1 + S.lvl * .25 : 1; w.group.scale.setScalar(pulse); if (w.billboard) w.billboard.material.uniforms.glow.value = isNear ? S.lvl + .3 : 0; }
   }
@@ -517,7 +518,7 @@ import * as THREE from './vendor/three/three.module.js';
     const sized = b.w > 0 && b.h > 0; if (sized && !(b.x < cl[2] && b.y < cl[3] && b.x + b.w > cl[0] && b.y + b.h > cl[1])) return;   // scrolled out / off the phone
     c.save(); c.globalAlpha = a; const rad = sized ? radOf(g, b) : [0, 0, 0, 0];
     if (sized) paintBg(c, g, b, rad);
-    if (tag === 'IMG') { if (el.complete && el.naturalWidth && sized) { const iw = el.naturalWidth, ih = el.naturalHeight, fit = g.objectFit; let dw = b.w, dh = b.h; if (fit === 'cover' || fit === 'contain' || fit === 'scale-down') { const f = fit === 'cover' ? Math.max(b.w / iw, b.h / ih) : Math.min(b.w / iw, b.h / ih, fit === 'scale-down' ? 1 : 1e9); dw = iw * f; dh = ih * f; } const op = (g.objectPosition || '50% 50%').split(/\s+/); c.save(); rr(c, b, rad); c.clip(); c.drawImage(el, b.x + posv(op[0], b.w - dw), b.y + posv(op[1] || '50%', b.h - dh), dw, dh); c.restore(); } else if (!el.complete) el.addEventListener('load', () => { VR.dirty = true; }, { once: true }); }
+    if (tag === 'IMG') { if (el.complete && el.naturalWidth && sized) { const iw = el.naturalWidth, ih = el.naturalHeight, fit = g.objectFit; let dw = b.w, dh = b.h; if (fit === 'cover' || fit === 'contain' || fit === 'scale-down') { const f = fit === 'cover' ? Math.max(b.w / iw, b.h / ih) : Math.min(b.w / iw, b.h / ih, fit === 'scale-down' ? 1 : 1e9); dw = iw * f; dh = ih * f; } const op = (g.objectPosition || '50% 50%').split(/\s+/); c.save(); rr(c, b, rad); c.clip(); { const fb = /blur\(([\d.]+)px\)/.exec(g.filter || ''); if (fb) c.filter = 'blur(' + (+fb[1] * (c.getTransform().a || 1)) + 'px)'; }   /* QI 2.0 photo frames: soft blurred fill */ c.drawImage(el, b.x + posv(op[0], b.w - dw), b.y + posv(op[1] || '50%', b.h - dh), dw, dh); c.restore(); } else if (!el.complete) el.addEventListener('load', () => { VR.dirty = true; }, { once: true }); }
     else if (tag === 'SVG') { if (sized) { const im = svgFor(el, g.color, b.w, b.h); if (im) c.drawImage(im, b.x, b.y, b.w, b.h); } }
     else if (tag === 'CANVAS') { try { if (sized && el.width && el.height) c.drawImage(el, b.x, b.y, b.w, b.h); } catch (e) {} }
     else if (tag === 'INPUT' || tag === 'TEXTAREA') { const v = el.value, ph = el.placeholder || ''; if (v || ph) { const pg = v ? g : getComputedStyle(el, '::placeholder'); c.font = fontOf(g); c.fillStyle = (v ? g.color : pg.color) || '#8B95A1'; c.textBaseline = 'middle'; c.save(); rr(c, b, rad); c.clip(); c.fillText(v ? (el.type === 'password' ? '•'.repeat(v.length) : v) : ph, b.x + px(g.paddingLeft) + px(g.borderLeftWidth), b.y + b.h / 2); c.restore(); } }

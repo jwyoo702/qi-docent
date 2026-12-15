@@ -2475,6 +2475,9 @@ function simGo(id) {   // "the visitor is now standing near this piece": a short
   const step = () => { const k = dur ? Math.min(1, (performance.now() - t0) / dur) : 1; b.style.setProperty('--sp', k); if (k < 1) SIM.raf = requestAnimationFrame(step); };
   step(); SIM.timer = setTimeout(() => { b.style.setProperty('--sp', 0); simLabel(b, '지금 여기 서 있어요'); simFire(id); }, dur);
 }
+// 3D gallery (index.html, built from this file): world.js calls this after a 5-second stay; false = not now (it retries while the visitor stays)
+window.qiNear = id => { if (!exhOf(id) || $('#onb.on') || (window.journeyBusy && journeyBusy())) return false;
+  try { if (window.WORLD_API && WORLD_API.debug().near !== id) return false; } catch (e) {}   /* the visitor has already walked on: don't ask about a piece they left */ if (!window.journeyMeet) return qiIntroduce(id); simFire(id); return true; };
 function simFire(id) {
   phone.dataset.dwell = '0';
   if (!S.started) startFree({ silent: true }); closeSheets(); hidePush(); setView('agent'); qiMoodPoke(); S.noticeAt = performance.now();
